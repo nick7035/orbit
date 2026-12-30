@@ -1,0 +1,30 @@
+/* 대시보드를 볼 때 위 막대에 글자로 띄우는 시계(왼쪽)와 오늘 날씨(오른쪽) (TopStrip.jsx). 카드 모양 없이 글만 있어요 */
+.hd-top {
+  container: hd-top / inline-size; flex: 1; min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.hd-top-clock { display: flex; align-items: baseline; gap: 10px; min-width: 0; white-space: nowrap; }
+.hd-top-time { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: var(--ink); }
+.hd-top-date { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+
+/* 오늘 날씨: 누르면 자세한 날씨 창이 열려요 */
+.hd-top-wx {
+  display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 36px; padding: 0 8px;
+  border: 0; border-radius: 10px; background: transparent; box-shadow: none; color: var(--ink);
+  font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.hd-top-wx:hover { background: var(--surface-2); }
+.hd-top-wx:focus-visible { outline: 2.5px solid var(--accent); outline-offset: -2px; }
+.hd-top-wx > .wx-icon { flex: none; }
+.hd-top-wx-low { color: var(--muted); font-weight: 500; }
+
+/* 자리가 좁으면 덜 중요한 것부터 빼요 (시각·날씨 그림·기온은 늘 보여요) */
+@container hd-top (max-width: 380px) { .hd-top-wx-text { display: none; } }
+@container hd-top (max-width: 300px) {
+  .hd-top-date, .hd-top-wx-low { display: none; }
+  .hd-top-time { font-size: 17px; }
+  .hd-top-wx { padding: 0 4px; gap: 4px; }
+}
+
+/* 넓은 화면에서는 메뉴 버튼이 없어서, 그 빈칸만큼 당겨 아래 위젯과 왼쪽 줄을 맞춰요 */
+@media (min-width: 961px) { .hd-top { margin-left: -12px; } }

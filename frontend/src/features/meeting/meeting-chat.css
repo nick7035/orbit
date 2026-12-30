@@ -1,0 +1,73 @@
+/* 회의 채팅: 카카오톡처럼 같은 사람·같은 분의 메시지를 묶어 보여 줘요. 기존 meeting.css 는 그대로 두고 여기에만 더해요 */
+.mt-chat { position: relative; }
+.mt-chat-list.mt-cm-list { gap: 3px; }
+.mt-cm-row { display: flex; align-items: flex-start; gap: 8px; }
+.mt-cm-row.is-head:not(:first-child) { margin-top: 12px; }
+.mt-cm-row.mine { justify-content: flex-end; }
+
+/* 프로필: 묶음의 첫 줄에만 보이고, 나머지 줄은 같은 너비만큼 비워서 말풍선 줄을 맞춰요 */
+.mt-cm-avatar { flex: none; width: 32px; display: flex; justify-content: center; }
+.mt-cm-avatar .avatar { width: 32px; height: 32px; font-size: 13px; }
+
+.mt-cm-body { min-width: 0; max-width: calc(100% - 40px); display: flex; flex-direction: column; gap: 4px; }
+.mt-cm-row.mine .mt-cm-body { align-items: flex-end; max-width: 86%; }
+.mt-cm-name { font-size: 12.5px; font-weight: 600; color: var(--mt-ink-2); padding-left: 2px; }
+
+/* 말풍선 + 시간: 시간은 묶음의 마지막 말풍선 아래쪽 옆에 (내 메시지는 왼쪽, 다른 사람은 오른쪽) */
+.mt-cm-line { display: flex; align-items: flex-end; gap: 5px; min-width: 0; }
+.mt-cm-row.mine .mt-cm-line { flex-direction: row-reverse; }
+.mt-cm-time { flex: none; font-size: 10.5px; color: var(--mt-dim); font-variant-numeric: tabular-nums; white-space: nowrap; padding-bottom: 1px; }
+
+.mt-cm-bubble {
+  margin: 0; min-width: 0; padding: 7px 11px; border-radius: 4px 14px 14px 14px;
+  background: var(--mt-tile); color: var(--mt-text);
+  font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
+}
+.mt-cm-row:not(.is-head) .mt-cm-bubble { border-radius: 14px; }
+.mt-cm-row.mine .mt-cm-bubble { border-radius: 14px 4px 14px 14px; background: #3182f6; color: #ffffff; }
+.mt-cm-row.mine:not(.is-head) .mt-cm-bubble { border-radius: 14px; }
+.mt-cm-bubble.is-deleted,
+.mt-cm-row.mine .mt-cm-bubble.is-deleted { background: transparent; border: 1px dashed var(--mt-line-strong); color: var(--mt-dim); font-style: italic; }
+
+/* 파일 말풍선 */
+.mt-cm-file {
+  display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 236px; min-height: 0; padding: 9px 12px;
+  border: 1px solid var(--mt-line-strong); border-radius: 12px; background: var(--mt-well); color: var(--mt-text);
+  text-align: left; cursor: pointer; font: inherit;
+}
+.mt-cm-file:hover:not(:disabled) { background: var(--mt-tile-hover); color: var(--mt-text); }
+.mt-cm-file:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.mt-cm-file:disabled { opacity: 0.6; cursor: default; }
+.mt-cm-file-info { display: flex; flex-direction: column; min-width: 0; }
+.mt-cm-file-info b { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-cm-file-info small { font-size: 11.5px; color: var(--mt-dim); font-variant-numeric: tabular-nums; }
+
+/* 위로 올려 읽는 중에 새 메시지가 오면 */
+.mt-cm-new {
+  position: absolute; left: 50%; bottom: 72px; translate: -50% 0; z-index: 2;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; border-radius: 999px;
+  border: 0; background: #3182f6; color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.mt-cm-new:hover:not(:disabled) { background: #1b64da; color: #ffffff; }
+
+/* 올리는 중인 파일 */
+.mt-cm-uploads { flex: none; list-style: none; margin: 0; padding: 6px 12px 0; display: flex; flex-direction: column; gap: 4px; }
+.mt-cm-uploads li {
+  display: flex; align-items: center; gap: 6px; min-width: 0; padding: 5px 6px 5px 10px; border-radius: 9px;
+  background: var(--mt-well); color: var(--mt-ink-2); font-size: 12px;
+}
+.mt-cm-uploads li.is-error { background: var(--mt-bad-soft); color: var(--mt-bad); }
+.mt-cm-up-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mt-text); }
+.mt-cm-up-meta { flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mt-cm-up-btn {
+  flex: none; min-height: 24px; min-width: 24px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mt-cm-up-btn:hover:not(:disabled) { background: var(--mt-tile-hover); color: var(--mt-text); }
+
+/* 파일 버튼 · 끌어다 놓기 */
+.mt-chat-form .mt-cm-attach { flex: none; padding: 0 10px; background: transparent; border: 0; color: var(--mt-dim); }
+.mt-chat-form .mt-cm-attach:hover:not(:disabled) { background: var(--mt-tile); color: var(--mt-text); }
+.mt-cm-dropping .mt-chat-list { outline: 2px dashed var(--accent); outline-offset: -6px; background: color-mix(in srgb, var(--accent) 8%, transparent); }

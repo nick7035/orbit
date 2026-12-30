@@ -1,0 +1,67 @@
+{
+  "name": "orbit-desktop",
+  "productName": "Orbit",
+  "version": "0.3.4",
+  "description": "Orbit 데스크톱 앱 (Orbit 웹 화면을 창으로 띄우고 트레이·알림·화상 회의를 지원해요)",
+  "private": true,
+  "main": "src/main.js",
+  "author": "Orbit 팀",
+  "scripts": {
+    "prestart": "node scripts/dev-electron.js",
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win nsis portable --publish never",
+    "dist:dir": "electron-builder --dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "resedit": "^1.7.2"
+  },
+  "build": {
+    "appId": "com.orbit.desktop",
+    "productName": "Orbit",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "win": {
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Orbit",
+      "artifactName": "Orbit-${version}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "Orbit-${version}-portable.exe"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://orbitstation.co.kr/downloads/"
+      }
+    ]
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron-updater": "^6.8.11",
+    "node-pty": "^1.1.0"
+  },
+  "orbit": {
+    "defaultServerUrl": "https://orbitstation.co.kr"
+  }
+}

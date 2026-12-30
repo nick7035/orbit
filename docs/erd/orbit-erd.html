@@ -1,0 +1,890 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit ERD 초안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky domain index on wide screens, single column of diagram panels; diagrams sit on a fixed paper panel so they read in both themes */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #ffffff;
+  --fg: #16181d;
+  --muted: #5b6270;
+  --line: #dfe2e8;
+  --accent: #2f5bd3;
+  --accent-soft: #e8eefc;
+  --later: #8a6d1f;
+  --later-soft: #fbf3dc;
+  --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --surface: #1a1d24; --paper: #f4f5f7; --fg: #e8eaef; --muted: #9aa1ae;
+    --line: #2c313b; --accent: #8aa8ff; --accent-soft: #1f2a47; --later: #e2c271; --later-soft: #3a3018;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1a1d24; --paper: #f4f5f7; --fg: #e8eaef; --muted: #9aa1ae;
+  --line: #2c313b; --accent: #8aa8ff; --accent-soft: #1f2a47; --later: #e2c271; --later-soft: #3a3018;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } nav.toc { position: static !important; } }
+header { grid-column: 1 / -1; display: grid; gap: 8px; }
+h1 { font-size: 28px; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip.later { background: var(--later-soft); color: var(--later); }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: grid; gap: 2px; }
+nav.toc .label { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+nav.toc a { display: flex; justify-content: space-between; gap: 8px; color: var(--fg); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface); outline: none; }
+nav.toc a:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+nav.toc a span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+main { display: grid; gap: 40px; min-width: 0; }
+section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 16px; }
+section h2 { font-size: 19px; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+section h2 .n { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-weight: 500; }
+section p { margin: 0; color: var(--muted); max-width: 72ch; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; padding: 16px; }
+.panel pre.mermaid { margin: 0; background: transparent; color: #16181d; font-family: var(--font-body); min-width: max-content; display: flex; justify-content: center; }
+.rules { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 8px; }
+.rules h2 { font-size: 16px; margin: 0; }
+.rules ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend code { background: transparent; color: var(--fg); padding: 0; }
+table.tables { border-collapse: collapse; font-size: 13.5px; width: 100%; max-width: 760px; }
+table.tables th, table.tables td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tables th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; }
+table.tables td:first-child { white-space: nowrap; width: 1%; }
+.panel .mermaid-error { color: #b42318; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Orbit ERD 초안</h1>
+    <p class="sub">기획서와 역할분담을 기준으로 만든 전체 테이블 구조예요. 처음에 다 만들어 두고, 각자 개발하면서 Flyway 파일을 추가해 고쳐 나가요. 다른 영역의 테이블은 <code>id</code>만 적은 작은 상자로 표시했어요.</p>
+    <div class="meta">
+      <span class="chip">테이블 65개</span>
+      <span class="chip">PostgreSQL 18 · Flyway</span>
+      <span class="chip later">⑩ 외주·마켓은 2단계</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="영역 목록">
+    <div class="label">영역</div>
+    <a href="#overview"><span>전체 지도</span><span></span></a>
+    <a href="#member"><span>① 회원·팀</span><span>9개</span></a>
+    <a href="#task"><span>② 할 일 보드</span><span>4개</span></a>
+    <a href="#chat"><span>③ 채팅·투표</span><span>7개</span></a>
+    <a href="#cloud"><span>④ 팀 클라우드</span><span>7개</span></a>
+    <a href="#noti"><span>⑤ 알림·모바일</span><span>5개</span></a>
+    <a href="#github"><span>⑥ GitHub·실시간 코딩</span><span>9개</span></a>
+    <a href="#meeting"><span>⑦ 회의실</span><span>4개</span></a>
+    <a href="#ai"><span>⑧ AI·기여도</span><span>6개</span></a>
+    <a href="#calendar"><span>⑨ 캘린더</span><span>2개</span></a>
+    <a href="#market"><span>⑩ 외주·마켓 (2단계)</span><span>12개</span></a>
+  </nav>
+
+  <main>
+    <div class="rules">
+      <h2>공통 규칙</h2>
+      <ul>
+        <li>PK는 <code>bigint generated always as identity</code>, 시간은 모두 <code>timestamptz</code></li>
+        <li>상태 값은 enum 대신 <code>varchar</code> + <code>check</code> (JPA와 맞추기 쉽고 값 추가가 편해요)</li>
+        <li>팀을 지우면 팀 데이터도 함께 지워져요 (<code>on delete cascade</code>). 휴지통·메시지 삭제는 <code>deleted_at</code>으로 표시만 해요</li>
+        <li><code>document_chunks.embedding</code>은 pgvector가 필요해서 DB 이미지를 <code>pgvector/pgvector:pg18-trixie</code>로 바꿨어요 (postgres:18과 같은 OS)</li>
+        <li>컬럼 옆 설명은 DB 주석(<code>V12__comments.sql</code>)과 같아요. 원본은 <code>docs/erd/comments.txt</code>이고 <code>python docs/erd/generate.py</code>로 다시 만들어요</li>
+      </ul>
+      <div class="legend"><span><code>PK</code> 기본 키</span><span><code>FK</code> 다른 테이블 참조</span><span><code>UK</code> 중복 불가</span><span><code>||--o{</code> 1 : 여러 개</span><span><code>|o--o{</code> 없거나 1 : 여러 개</span></div>
+    </div>
+    <section id="overview"><h2>전체 지도</h2><p>users와 teams가 중심이고, 영역들은 대부분 팀에 붙어요. 점선은 영역끼리 이어지는 곳이에요.</p><div class="panel"><pre class="mermaid">flowchart LR
+  classDef hub fill:#1f2937,color:#fff,stroke:#1f2937
+  classDef later fill:#f3f4f6,stroke:#9ca3af,color:#374151,stroke-dasharray:4 3
+  U[&quot;users&lt;br/&gt;회원&quot;]:::hub
+  T[&quot;teams&lt;br/&gt;팀&quot;]:::hub
+  U --- M[&quot;① 회원·팀&lt;br/&gt;oauth · team_members · invites&quot;]
+  T --- M
+  T --- K[&quot;② 할 일 보드&lt;br/&gt;sprints · columns · tasks&quot;]
+  T --- C[&quot;③ 채팅·투표&lt;br/&gt;rooms · messages · votes&quot;]
+  T --- F[&quot;④ 팀 클라우드&lt;br/&gt;folders · files · versions&quot;]
+  U --- N[&quot;⑤ 알림·모바일&lt;br/&gt;notifications · push_tokens&quot;]
+  T --- G[&quot;⑥ GitHub·코딩&lt;br/&gt;repos · commits · code_documents&quot;]
+  T --- R[&quot;⑦ 회의실&lt;br/&gt;meetings · recordings · minutes&quot;]
+  T --- A[&quot;⑧ AI·기여도&lt;br/&gt;summaries · chunks · activity_logs&quot;]
+  T --- Cal[&quot;⑨ 캘린더&lt;br/&gt;events · attendees&quot;]
+  T -.- Mk[&quot;⑩ 외주·마켓 (2단계)&lt;br/&gt;requests · contracts · milestones&quot;]:::later
+  K -. &quot;카드 ↔ 파일&quot; .- F
+  G -. &quot;#번호 → 카드&quot; .- K
+  C -. &quot;투표·파일 알림&quot; .- F
+  A -. &quot;읽기만 함&quot; .- C
+</pre></div></section>
+    <section id="member"><h2>① 회원·팀 <span class="n">9 tables</span></h2><p>1단계. 회원가입·소셜 로그인, 템플릿으로 팀 만들기, 팀 가입 주소, 리더·팀원 권한.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>users</code></td><td>회원</td></tr><tr><td><code>user_oauth_accounts</code></td><td>소셜 로그인 연결 (구글·GitHub)</td></tr><tr><td><code>teams</code></td><td>팀 (프로젝트 하나 = 팀 하나)</td></tr><tr><td><code>team_members</code></td><td>팀원 (누가 어느 팀에 속하는지)</td></tr><tr><td><code>team_member_logs</code></td><td>팀원 변동 기록 (가입·내보내기·나가기·역할 변경·팀장 넘기기)</td></tr><tr><td><code>team_invites</code></td><td>팀 초대 링크 (V25 부터 안 씀)</td></tr><tr><td><code>team_join_requests</code></td><td>팀 가입 신청</td></tr><tr><td><code>templates</code></td><td>프로젝트 템플릿 (조별 과제, 개발 프로젝트, 공모전, 빈 템플릿)</td></tr><tr><td><code>template_columns</code></td><td>템플릿의 기본 보드 칸 (팀을 만들 때 task_columns 로 복사)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  users ||--o{ user_oauth_accounts : &quot;소셜 로그인&quot;
+  users ||--o{ team_members : &quot;참여&quot;
+  teams ||--o{ team_members : &quot;팀원&quot;
+  teams ||--o{ team_invites : &quot;초대 링크 (V25 부터 안 씀)&quot;
+  teams ||--o{ team_member_logs : &quot;팀원 변동 기록&quot;
+  teams ||--o{ team_join_requests : &quot;가입 신청&quot;
+  users ||--o{ team_join_requests : &quot;신청&quot;
+  team_invites |o--o{ team_join_requests : &quot;사용한 링크 (V25 부터 안 씀)&quot;
+  users ||--o{ teams : &quot;만듦(리더)&quot;
+  templates ||--o{ template_columns : &quot;기본 보드 열&quot;
+  templates ||--o{ teams : &quot;골라서 만듦&quot;
+  users {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    varchar email UK &quot;로그인 이메일 (중복 불가)&quot;
+    varchar password_hash &quot;비밀번호 해시 (BCrypt 등). 소셜 로그인만 쓰면 null&quot;
+    varchar name &quot;이름 (화면에 보이는 이름)&quot;
+    varchar nickname &quot;닉네임 (화면에 보여 줄 별명, 없으면 name 을 보여 줌)&quot;
+    varchar avatar_url &quot;프로필 사진 주소&quot;
+    time dnd_start &quot;방해 금지 시작 시각&quot;
+    time dnd_end &quot;방해 금지 끝 시각&quot;
+    boolean dnd_allow_mention &quot;방해 금지 중에도 멘션 알림은 받을지&quot;
+    smallint dnd_days &quot;방해 금지 요일 (월=1 화=2 수=4 목=8 금=16 토=32 일=64 의 합, 127 = 매일)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz updated_at &quot;마지막으로 고친 시각&quot;
+  }
+  user_oauth_accounts {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint user_id FK &quot;회원 (users.id)&quot;
+    varchar provider &quot;로그인 제공자: GOOGLE, GITHUB&quot;
+    varchar provider_user_id &quot;제공자 쪽 회원 번호 (provider 와 묶어 중복 불가)&quot;
+    text access_token_enc &quot;제공자 접근 토큰 (암호화해서 저장, GitHub 연동용)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    varchar login &quot;GitHub 아이디&quot;
+    varchar avatar_url &quot;제공자 프로필 사진 주소&quot;
+    varchar scopes &quot;받은 권한 (repo, read:user)&quot;
+    timestamptz updated_at &quot;마지막으로 고친 시각&quot;
+  }
+  teams {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    varchar name &quot;팀 이름&quot;
+    varchar project_name &quot;프로젝트 이름&quot;
+    varchar intro &quot;한 줄 소개&quot;
+    varchar slug UK &quot;가입 주소 /join/{slug}, 정하지 않으면 랜덤 10자&quot;
+    varchar image_url &quot;팀 이미지 주소 (없으면 팀 이름 첫 글자로 기본 이미지)&quot;
+    varchar template &quot;시작 템플릿: STUDY(조별 과제), DEV(개발 프로젝트), CONTEST(공모전), BLANK(빈 템플릿)&quot;
+    date final_deadline &quot;최종 마감일&quot;
+    int sprint_length_days &quot;스프린트 길이 (일, 기본 7)&quot;
+    jsonb features &quot;팀 기능 설정 (JSON). menus: 사이드바 메뉴 순서와 켜기·끄기, aiFileSummary: 자료 자동 요약&quot;
+    int next_task_number &quot;다음 할 일 카드 번호 (#번호 발급용)&quot;
+    bigint created_by FK &quot;팀을 만든 사람 = 처음 리더 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  team_members {
+    bigint team_id PK, FK &quot;팀 (teams.id)&quot;
+    bigint user_id PK, FK &quot;회원 (users.id)&quot;
+    varchar role &quot;역할: LEADER(팀장), MANAGER(관리자), MEMBER(팀원)&quot;
+    jsonb hidden_menus &quot;나에게만 숨긴 사이드바 메뉴 키 (JSON 배열)&quot;
+    timestamptz joined_at &quot;팀에 들어온 시각&quot;
+  }
+  team_member_logs {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar action &quot;종류: JOINED(가입), KICKED(내보냄), LEFT(스스로 나감), ROLE_CHANGED(역할 변경), LEADER_TRANSFERRED(팀장 넘김)&quot;
+    bigint target_id FK &quot;대상 팀원 (users.id)&quot;
+    bigint actor_id FK &quot;한 사람 (users.id, 스스로 나가면 대상과 같음)&quot;
+    varchar from_role &quot;이전 역할 (역할이 바뀐 경우)&quot;
+    varchar to_role &quot;새 역할 (역할이 바뀐 경우)&quot;
+    timestamptz created_at &quot;기록한 시각&quot;
+  }
+  team_invites {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar token UK &quot;초대 코드 (링크에 들어가는 랜덤 문자열, 중복 불가)&quot;
+    bigint created_by FK &quot;초대 링크를 만든 사람 (users.id)&quot;
+    timestamptz expires_at &quot;만료 시각 (null 이면 무제한)&quot;
+    int max_uses &quot;최대 사용 횟수 (null 이면 무제한)&quot;
+    int use_count &quot;이 링크로 가입 신청한 횟수&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  team_join_requests {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint user_id FK &quot;신청한 회원 (users.id)&quot;
+    bigint invite_id FK &quot;예전 초대 링크 기록 (team_invites.id, V25 부터는 null)&quot;
+    bigint inviter_id FK &quot;예전 초대 링크로 초대한 사람 (users.id, V25 부터는 null)&quot;
+    varchar status &quot;상태: PENDING(대기), APPROVED(수락), REJECTED(거절)&quot;
+    bigint reviewed_by FK &quot;수락·거절한 사람 (users.id)&quot;
+    timestamptz reviewed_at &quot;수락·거절한 시각&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  templates {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    varchar code UK &quot;템플릿 코드: STUDY, DEV, CONTEST, BLANK (teams.template 에 들어가는 값, 중복 불가)&quot;
+    varchar name &quot;화면에 보이는 템플릿 이름&quot;
+    varchar description &quot;템플릿 설명&quot;
+    int sort_order &quot;목록 순서 (작을수록 앞)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    jsonb default_menus &quot;이 템플릿으로 팀을 만들 때 켜지는 사이드바 메뉴 키 (JSON 배열, 순서대로)&quot;
+  }
+  template_columns {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint template_id FK &quot;템플릿 (templates.id)&quot;
+    varchar name &quot;칸 이름 (할 일·진행 중·완료 등)&quot;
+    int position &quot;칸 순서 (1부터)&quot;
+    boolean is_done &quot;완료 칸인지 (이 칸으로 옮기면 완료)&quot;
+  }
+</pre></div></section>
+    <section id="task"><h2>② 할 일 보드 <span class="n">4 tables</span></h2><p>1~2단계. 스프린트 칸반. 템플릿마다 열이 달라서 열도 테이블로 둬요. 카드 번호는 팀 안에서 #1부터 매겨요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>sprints</code></td><td>스프린트 (주차)</td></tr><tr><td><code>task_columns</code></td><td>할 일 보드의 칸 (할 일·진행 중·완료 등)</td></tr><tr><td><code>tasks</code></td><td>할 일 카드</td></tr><tr><td><code>task_files</code></td><td>할 일 카드와 파일 연결</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ sprints : &quot;스프린트&quot;
+  teams ||--o{ task_columns : &quot;보드 열&quot;
+  teams ||--o{ tasks : &quot;할 일&quot;
+  sprints |o--o{ tasks : &quot;포함&quot;
+  task_columns ||--o{ tasks : &quot;현재 열&quot;
+  users |o--o{ tasks : &quot;담당자&quot;
+  tasks ||--o{ task_files : &quot;연결&quot;
+  files ||--o{ task_files : &quot;연결된 파일&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  files { bigint id PK }
+  sprints {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    int number &quot;몇 주차인지 (1주차 = 1, 팀 안에서 중복 불가)&quot;
+    date start_date &quot;시작일&quot;
+    date end_date &quot;종료일&quot;
+  }
+  task_columns {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar name &quot;칸 이름 (템플릿마다 다름)&quot;
+    int position &quot;화면 표시 순서 (작을수록 위)&quot;
+    boolean is_done &quot;완료 칸인지 (이 칸으로 옮기면 완료 처리)&quot;
+  }
+  tasks {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    int number &quot;카드 번호 #1, #2 (팀 안에서 중복 불가)&quot;
+    bigint sprint_id FK &quot;속한 스프린트 (sprints.id, 없으면 null)&quot;
+    bigint column_id FK &quot;지금 있는 보드 칸 (task_columns.id)&quot;
+    varchar title &quot;제목&quot;
+    text description &quot;내용&quot;
+    varchar tag &quot;분야 태그 (기획, 디자인, 백엔드 등)&quot;
+    bigint assignee_id FK &quot;담당자 (users.id)&quot;
+    timestamptz due_at &quot;마감 시각&quot;
+    int position &quot;칸 안에서의 순서&quot;
+    boolean review_requested &quot;리뷰 요청 여부&quot;
+    bigint reviewer_id FK &quot;리뷰어 (users.id)&quot;
+    bigint created_by FK &quot;만든 사람 (users.id)&quot;
+    timestamptz completed_at &quot;완료한 시각 (null 이면 미완료)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz updated_at &quot;마지막으로 고친 시각&quot;
+  }
+  task_files {
+    bigint task_id PK, FK &quot;할 일 카드 (tasks.id)&quot;
+    bigint file_id PK, FK &quot;파일 (files.id)&quot;
+  }
+</pre></div></section>
+    <section id="chat"><h2>③ 채팅·투표 <span class="n">7 tables</span></h2><p>2단계. 팀 채팅, 회의 중 채팅, 편집기 옆 채팅을 방으로 나눠요. chat_read_status는 안 읽은 대화 요약에 써요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>chat_rooms</code></td><td>채팅방</td></tr><tr><td><code>chat_messages</code></td><td>채팅 메시지</td></tr><tr><td><code>message_mentions</code></td><td>메시지 멘션 (@이름)</td></tr><tr><td><code>chat_read_status</code></td><td>채팅방별로 어디까지 읽었는지</td></tr><tr><td><code>votes</code></td><td>투표 (채팅 안에서 만듦)</td></tr><tr><td><code>vote_options</code></td><td>투표 선택지</td></tr><tr><td><code>vote_responses</code></td><td>투표 응답 (누가 무엇을 골랐는지)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ chat_rooms : &quot;채팅방&quot;
+  chat_rooms ||--o{ chat_messages : &quot;메시지&quot;
+  users |o--o{ chat_messages : &quot;보냄(시스템은 null)&quot;
+  chat_messages ||--o{ message_mentions : &quot;멘션&quot;
+  users ||--o{ message_mentions : &quot;멘션됨&quot;
+  chat_rooms ||--o{ chat_read_status : &quot;읽음&quot;
+  users ||--o{ chat_read_status : &quot;어디까지 읽음&quot;
+  chat_messages ||--o| votes : &quot;투표 카드&quot;
+  votes ||--|{ vote_options : &quot;선택지&quot;
+  vote_options ||--o{ vote_responses : &quot;응답&quot;
+  users ||--o{ vote_responses : &quot;투표함&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar type &quot;방 종류: TEAM(팀 채팅), MEETING(회의 중 채팅), CODE(편집기 옆 채팅)&quot;
+    varchar name &quot;방 이름&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  chat_messages {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint room_id FK &quot;채팅방 (chat_rooms.id)&quot;
+    bigint sender_id FK &quot;보낸 사람 (users.id). 시스템 메시지는 null&quot;
+    varchar type &quot;메시지 종류: TEXT, SYSTEM, FILE, VOTE, COMMIT, AI&quot;
+    text content &quot;메시지 내용&quot;
+    varchar ref_type &quot;연결된 대상 종류 (FILE, VOTE, COMMIT 등)&quot;
+    bigint ref_id &quot;연결된 대상의 id&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz edited_at &quot;수정한 시각&quot;
+    timestamptz deleted_at &quot;삭제한 시각 (null 이면 삭제 안 됨)&quot;
+  }
+  message_mentions {
+    bigint message_id PK, FK &quot;메시지 (chat_messages.id)&quot;
+    bigint user_id PK, FK &quot;멘션된 회원 (users.id)&quot;
+  }
+  chat_read_status {
+    bigint room_id PK, FK &quot;채팅방 (chat_rooms.id)&quot;
+    bigint user_id PK, FK &quot;회원 (users.id)&quot;
+    bigint last_read_message_id FK &quot;마지막으로 읽은 메시지 (chat_messages.id)&quot;
+    timestamptz updated_at &quot;마지막으로 읽은 시각&quot;
+  }
+  votes {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint message_id FK &quot;투표 카드가 담긴 메시지 (chat_messages.id, 중복 불가)&quot;
+    varchar title &quot;투표 제목&quot;
+    boolean multiple &quot;복수 선택 가능 여부&quot;
+    boolean anonymous &quot;익명 투표 여부&quot;
+    timestamptz closes_at &quot;마감 시각 (null 이면 마감 없음)&quot;
+    bigint created_by FK &quot;만든 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  vote_options {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint vote_id FK &quot;투표 (votes.id)&quot;
+    varchar label &quot;선택지 내용&quot;
+    int position &quot;화면 표시 순서 (작을수록 위)&quot;
+  }
+  vote_responses {
+    bigint option_id PK, FK &quot;고른 선택지 (vote_options.id)&quot;
+    bigint user_id PK, FK &quot;투표한 회원 (users.id)&quot;
+    bigint vote_id FK &quot;투표 (votes.id, 집계·단일 선택 확인용)&quot;
+    timestamptz voted_at &quot;투표한 시각&quot;
+  }
+</pre></div></section>
+    <section id="cloud"><h2>④ 팀 클라우드 <span class="n">7 tables</span></h2><p>2단계. 폴더, 버전 기록, 파일 댓글, 휴지통(30일). 파일 내용은 DB(file_blobs)에 1MB 조각으로 저장해요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>folders</code></td><td>팀 클라우드 폴더</td></tr><tr><td><code>files</code></td><td>팀 클라우드 파일</td></tr><tr><td><code>file_versions</code></td><td>파일 버전 기록</td></tr><tr><td><code>file_comments</code></td><td>파일 댓글</td></tr><tr><td><code>file_previews</code></td><td>문서 미리보기: PPT·워드·엑셀을 PDF 로 바꾼 결과 (파일 버전마다 하나)</td></tr><tr><td><code>file_blobs</code></td><td>파일 내용 (DB 저장). 내용은 file_blob_chunks 에 조각으로 있어요</td></tr><tr><td><code>file_blob_chunks</code></td><td>파일 내용 조각 (1MB 씩)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ folders : &quot;폴더&quot;
+  folders |o--o{ folders : &quot;하위 폴더&quot;
+  folders |o--o{ files : &quot;담김&quot;
+  teams ||--o{ files : &quot;파일&quot;
+  files ||--|{ file_versions : &quot;버전 기록&quot;
+  files ||--o{ file_comments : &quot;댓글&quot;
+  users ||--o{ file_comments : &quot;작성&quot;
+  users ||--o{ file_versions : &quot;올림&quot;
+  file_versions ||--o| file_previews : &quot;미리보기&quot;
+  file_blobs ||--o{ file_blob_chunks : &quot;내용 조각&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  folders {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint parent_id FK &quot;상위 폴더 (folders.id, null 이면 최상위)&quot;
+    varchar name &quot;폴더 이름&quot;
+    bigint created_by FK &quot;만든 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  files {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint folder_id FK &quot;들어 있는 폴더 (folders.id, null 이면 최상위)&quot;
+    varchar name &quot;파일 이름&quot;
+    bigint current_version_id FK &quot;지금 버전 (file_versions.id)&quot;
+    text ai_summary &quot;AI 세 줄 요약&quot;
+    jsonb ai_tags &quot;AI 가 붙인 태그 (JSON 배열)&quot;
+    bigint uploaded_by FK &quot;처음 올린 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz deleted_at &quot;휴지통에 넣은 시각 (30일 뒤 완전 삭제)&quot;
+    varchar ai_status &quot;AI 요약 상태: PENDING, RUNNING, DONE, FAILED, SKIPPED (null 이면 요청한 적 없음)&quot;
+    bigint ai_version_id FK &quot;AI 가 요약한 버전 (file_versions.id)&quot;
+    int ai_attempts &quot;AI 요약을 시도한 횟수&quot;
+    varchar ai_error &quot;AI 요약에 실패했거나 건너뛴 이유&quot;
+    varchar ai_model &quot;AI 요약에 쓴 모델&quot;
+    timestamptz ai_started_at &quot;AI 요약을 시작한 시각&quot;
+    timestamptz ai_updated_at &quot;AI 요약이 끝난 시각&quot;
+  }
+  file_versions {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint file_id FK &quot;파일 (files.id)&quot;
+    int version_no &quot;버전 번호 (1부터, 파일 안에서 중복 불가)&quot;
+    varchar storage_key &quot;저장 위치 (file_blobs.storage_key)&quot;
+    bigint size_bytes &quot;파일 크기 (바이트, 팀 사용 용량 계산)&quot;
+    varchar mime_type &quot;파일 종류 (image/png 등)&quot;
+    bigint uploaded_by FK &quot;이 버전을 올린 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  file_comments {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint file_id FK &quot;파일 (files.id)&quot;
+    bigint user_id FK &quot;댓글 쓴 사람 (users.id)&quot;
+    text content &quot;댓글 내용&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz deleted_at &quot;삭제한 시각 (null 이면 삭제 안 됨)&quot;
+  }
+  file_previews {
+    bigint version_id PK, FK &quot;파일 버전 (file_versions.id)&quot;
+    varchar status &quot;변환 상태: PENDING(바꾸는 중), READY(완료), FAILED(실패)&quot;
+    varchar storage_key &quot;변환된 PDF 저장 위치 (READY 일 때만)&quot;
+    varchar error &quot;실패 이유 (FAILED 일 때만)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz updated_at &quot;마지막으로 고친 시각&quot;
+  }
+  file_blobs {
+    varchar storage_key PK &quot;저장 위치 (file_versions.storage_key 등과 같은 값)&quot;
+    bigint size_bytes &quot;파일 크기 (바이트). 비어 있으면 아직 다 쓰지 않은 것&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  file_blob_chunks {
+    varchar storage_key PK, FK &quot;어느 파일의 조각인지 (file_blobs.storage_key)&quot;
+    int chunk_no PK &quot;조각 순서 (0 부터)&quot;
+    bytea data &quot;조각 내용&quot;
+  }
+</pre></div></section>
+    <section id="noti"><h2>⑤ 알림·모바일 <span class="n">5 tables</span></h2><p>3~4단계. 알림 센터, 종류·채널별 설정, 푸시 토큰, 마감 알림 중복 발송 방지.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>notifications</code></td><td>알림 (알림 센터)</td></tr><tr><td><code>notification_settings</code></td><td>알림 종류별 받을 채널 (행이 없으면 기본값)</td></tr><tr><td><code>push_subscriptions</code></td><td>휴대폰 웹 푸시 구독</td></tr><tr><td><code>push_tokens</code></td><td>휴대폰 푸시 토큰 (기기마다 하나)</td></tr><tr><td><code>deadline_alerts_sent</code></td><td>마감 알림 보낸 기록 (같은 알림 두 번 방지)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  users ||--o{ notifications : &quot;받음&quot;
+  teams |o--o{ notifications : &quot;팀 알림&quot;
+  users ||--o{ notification_settings : &quot;종류별 설정&quot;
+  users ||--o{ push_tokens : &quot;기기&quot;
+  users ||--o{ push_subscriptions : &quot;휴대폰 구독&quot;
+  tasks ||--o{ deadline_alerts_sent : &quot;중복 발송 방지&quot;
+  users ||--o{ deadline_alerts_sent : &quot;받음&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  tasks { bigint id PK }
+  notifications {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint user_id FK &quot;알림 받는 회원 (users.id)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar type &quot;알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING&quot;
+    varchar title &quot;알림 제목&quot;
+    text body &quot;알림 내용&quot;
+    varchar link_url &quot;누르면 이동할 화면 주소&quot;
+    timestamptz read_at &quot;읽은 시각 (null 이면 안 읽음)&quot;
+    boolean silent &quot;방해 금지 중에 만들어진 알림 (목록에만 남기고 화면에 바로 띄우지 않음)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  notification_settings {
+    bigint user_id PK, FK &quot;회원 (users.id)&quot;
+    varchar type PK &quot;알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING&quot;
+    boolean site &quot;사이트 알림 받기&quot;
+    boolean email &quot;이메일 알림 받기&quot;
+    boolean push &quot;휴대폰 푸시 받기&quot;
+  }
+  push_subscriptions {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint user_id FK &quot;마지막으로 켠 회원 (users.id)&quot;
+    varchar endpoint UK &quot;푸시를 받는 주소&quot;
+    varchar p256dh &quot;기기의 P-256 공개 열쇠&quot;
+    varchar auth &quot;기기의 인증 비밀값&quot;
+    varchar server_key &quot;등록 당시 서버 공개 열쇠&quot;
+    int token_version &quot;등록에 쓴 로그인 버전&quot;
+    timestamptz expires_at &quot;등록에 쓴 로그인 만료 시각&quot;
+    timestamptz updated_at &quot;마지막 등록 시각&quot;
+    timestamptz last_success_at &quot;마지막 전송 성공 시각&quot;
+  }
+  push_tokens {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint user_id FK &quot;회원 (users.id)&quot;
+    varchar token UK &quot;기기 푸시 토큰 (중복 불가)&quot;
+    varchar platform &quot;기기 종류: ANDROID, IOS&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    timestamptz last_used_at &quot;마지막으로 푸시를 보낸 시각&quot;
+  }
+  deadline_alerts_sent {
+    bigint task_id PK, FK &quot;할 일 카드 (tasks.id)&quot;
+    bigint user_id PK, FK &quot;알림 받은 회원 (users.id)&quot;
+    varchar kind PK &quot;알림 시점: D1(하루 전), DDAY(당일)&quot;
+    timestamptz sent_at &quot;보낸 시각&quot;
+  }
+</pre></div></section>
+    <section id="github"><h2>⑥ GitHub·실시간 코딩 <span class="n">9 tables</span></h2><p>4단계. 저장소 연결, 커밋의 #번호로 카드 연결, 공동 작성자, 실시간 코딩의 파일·브랜치·동시 편집 변경.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>github_repos</code></td><td>팀에 연결된 GitHub 저장소 (팀당 여러 개)</td></tr><tr><td><code>github_commits</code></td><td>GitHub 커밋</td></tr><tr><td><code>commit_coauthors</code></td><td>커밋 공동 작성자 (함께 편집한 팀원)</td></tr><tr><td><code>commit_tasks</code></td><td>커밋과 할 일 카드 연결 (커밋 메시지의 #번호)</td></tr><tr><td><code>code_documents</code></td><td>실시간 공동 편집 중인 코드 파일</td></tr><tr><td><code>code_edit_stats</code></td><td>팀원별 하루 코드 편집량 (기여도용)</td></tr><tr><td><code>code_branches</code></td><td>저장소·브랜치마다 마지막으로 맞춘 GitHub 커밋</td></tr><tr><td><code>code_live_updates</code></td><td>동시 편집 변경 (Yjs update). 세션이 새로 시작되면 지워요</td></tr><tr><td><code>code_doc_authors</code></td><td>커밋 전에 파일을 고친 사람 (커밋할 때 공동 작성자로 넣고 지워요)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ github_repos : &quot;저장소&quot;
+  github_repos ||--o{ github_commits : &quot;커밋&quot;
+  users |o--o{ github_commits : &quot;작성자(매칭되면)&quot;
+  github_commits ||--o{ commit_coauthors : &quot;공동 작성자&quot;
+  users ||--o{ commit_coauthors : &quot;참여&quot;
+  github_commits ||--o{ commit_tasks : &quot;#번호&quot;
+  tasks ||--o{ commit_tasks : &quot;연결&quot;
+  teams ||--o{ code_documents : &quot;코드 파일&quot;
+  code_documents ||--o{ code_edit_stats : &quot;통계&quot;
+  users ||--o{ code_edit_stats : &quot;편집 줄 수&quot;
+  users |o--o{ github_commits : &quot;Orbit 에서 올림&quot;
+  github_repos ||--o{ code_branches : &quot;브랜치&quot;
+  github_repos |o--o{ code_documents : &quot;저장소의 파일&quot;
+  code_documents ||--o{ code_live_updates : &quot;동시 편집 변경&quot;
+  users |o--o{ code_live_updates : &quot;고침&quot;
+  code_documents ||--o{ code_doc_authors : &quot;커밋 전 작성자&quot;
+  users ||--o{ code_doc_authors : &quot;참여&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  tasks { bigint id PK }
+  github_repos {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar owner &quot;저장소 주인 (GitHub 계정·조직 이름)&quot;
+    varchar name &quot;저장소 이름&quot;
+    varchar default_branch &quot;기본 브랜치&quot;
+    bigint connected_by FK &quot;연결한 사람 = 리더 (users.id)&quot;
+    timestamptz last_synced_at &quot;마지막으로 커밋을 불러온 시각&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    int sort_order &quot;목록 순서 (작을수록 앞)&quot;
+    varchar protected_branches &quot;바로 커밋할 수 없는 브랜치 이름 (쉼표 구분, null 이면 기본 브랜치와 develop)&quot;
+  }
+  github_commits {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint repo_id FK &quot;저장소 (github_repos.id)&quot;
+    varchar sha &quot;커밋 해시 (저장소 안에서 중복 불가)&quot;
+    text message &quot;커밋 메시지&quot;
+    bigint author_user_id FK &quot;작성자 (users.id, Orbit 회원과 매칭될 때만)&quot;
+    varchar author_name &quot;GitHub 작성자 이름&quot;
+    varchar branch &quot;브랜치&quot;
+    timestamptz committed_at &quot;커밋한 시각&quot;
+    bigint committed_by FK &quot;Orbit 에서 커밋을 올린 사람 (users.id)&quot;
+  }
+  commit_coauthors {
+    bigint commit_id PK, FK &quot;커밋 (github_commits.id)&quot;
+    bigint user_id PK, FK &quot;공동 작성자 (users.id)&quot;
+    int edited_lines &quot;편집한 줄 수&quot;
+  }
+  commit_tasks {
+    bigint commit_id PK, FK &quot;커밋 (github_commits.id)&quot;
+    bigint task_id PK, FK &quot;할 일 카드 (tasks.id)&quot;
+    varchar action &quot;연결 방식: REF(언급), CLOSE(카드 완료 처리)&quot;
+  }
+  code_documents {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar path &quot;파일 경로 (팀·저장소·브랜치 안에서 중복 불가)&quot;
+    bytea yjs_state &quot;동시 편집 상태 (Yjs 바이너리)&quot;
+    bigint updated_by FK &quot;마지막으로 고친 사람 (users.id)&quot;
+    timestamptz updated_at &quot;마지막으로 고친 시각&quot;
+    bigint repo_id FK &quot;저장소 (github_repos.id, null 이면 GitHub 없이 쓰는 팀 코드 공간)&quot;
+    varchar branch &quot;브랜치 이름&quot;
+    text content &quot;마지막으로 저장된 내용&quot;
+    varchar content_sha &quot;content 의 지문 (git blob sha). base_sha 와 다르면 고친 파일&quot;
+    varchar base_sha &quot;GitHub 에 있는 내용의 지문. null 이면 새 파일&quot;
+    boolean deleted &quot;지운 파일 (커밋하면 GitHub 에서도 지움)&quot;
+    boolean conflict &quot;불러오기 충돌 표시가 들어 있는지&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+    varchar live_rev &quot;동시 편집 세션 번호 (파일을 통째로 바꾸면 새로 시작)&quot;
+    text live_base &quot;동시 편집 세션의 시작 내용&quot;
+    bigint live_seq &quot;마지막으로 매긴 변경 순번&quot;
+    bigint saved_seq &quot;content 에 저장된 마지막 순번&quot;
+  }
+  code_edit_stats {
+    bigint document_id PK, FK &quot;코드 파일 (code_documents.id)&quot;
+    bigint user_id PK, FK &quot;편집한 회원 (users.id)&quot;
+    date day PK &quot;날짜&quot;
+    int lines_edited &quot;편집한 줄 수&quot;
+  }
+  code_branches {
+    bigint repo_id PK, FK &quot;저장소 (github_repos.id)&quot;
+    varchar branch PK &quot;브랜치 이름&quot;
+    varchar head_sha &quot;마지막으로 불러오거나 커밋한 커밋 해시&quot;
+    timestamptz synced_at &quot;마지막으로 맞춘 시각&quot;
+  }
+  code_live_updates {
+    bigint document_id PK, FK &quot;코드 파일 (code_documents.id)&quot;
+    bigint seq PK &quot;파일 안에서 변경 순번&quot;
+    bytea data &quot;Yjs 변경 내용 (바이너리)&quot;
+    bigint user_id FK &quot;고친 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  code_doc_authors {
+    bigint document_id PK, FK &quot;코드 파일 (code_documents.id)&quot;
+    bigint user_id PK, FK &quot;고친 사람 (users.id)&quot;
+    int edits &quot;고친 횟수&quot;
+    timestamptz last_edit_at &quot;마지막으로 고친 시각&quot;
+  }
+</pre></div></section>
+    <section id="meeting"><h2>⑦ 회의실 <span class="n">4 tables</span></h2><p>4단계. 회의 일정·참가 기록·녹음, 녹음을 AI가 정리한 회의록.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>meetings</code></td><td>회의</td></tr><tr><td><code>meeting_participants</code></td><td>회의 참가 기록 (들어오고 나간 시각)</td></tr><tr><td><code>meeting_recordings</code></td><td>회의 녹음 파일</td></tr><tr><td><code>meeting_minutes</code></td><td>AI 회의록</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ meetings : &quot;회의&quot;
+  chat_rooms ||--o| meetings : &quot;회의 중 채팅&quot;
+  meetings ||--o{ meeting_participants : &quot;참가&quot;
+  users ||--o{ meeting_participants : &quot;입장/퇴장&quot;
+  meetings ||--o{ meeting_recordings : &quot;녹음&quot;
+  meetings ||--o| meeting_minutes : &quot;AI 회의록&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms { bigint id PK }
+  meetings {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint room_id FK &quot;회의 중 채팅방 (chat_rooms.id)&quot;
+    varchar title &quot;회의 제목&quot;
+    timestamptz scheduled_at &quot;예정 시각 (10분 전 알림)&quot;
+    timestamptz started_at &quot;실제 시작 시각&quot;
+    timestamptz ended_at &quot;끝난 시각&quot;
+    bigint created_by FK &quot;만든 사람 (users.id)&quot;
+  }
+  meeting_participants {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint meeting_id FK &quot;회의 (meetings.id)&quot;
+    bigint user_id FK &quot;참가자 (users.id)&quot;
+    timestamptz joined_at &quot;들어온 시각&quot;
+    timestamptz left_at &quot;나간 시각&quot;
+  }
+  meeting_recordings {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint meeting_id FK &quot;회의 (meetings.id)&quot;
+    varchar storage_key &quot;저장 위치 (S3 키)&quot;
+    int duration_sec &quot;녹음 길이 (초)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  meeting_minutes {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint meeting_id FK, UK &quot;회의 (meetings.id, 중복 불가)&quot;
+    text transcript &quot;음성 인식 결과 전체&quot;
+    jsonb summary &quot;정리한 결과: 결정 사항, 할 일 (JSON)&quot;
+    varchar model &quot;결과를 만든 AI 모델 이름&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+</pre></div></section>
+    <section id="ai"><h2>⑧ AI·기여도 <span class="n">6 tables</span></h2><p>3~4단계. AI는 다른 영역의 데이터를 읽기만 하고 결과만 여기에 저장해요. activity_logs가 기여도 그래프의 재료예요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>ai_summaries</code></td><td>AI 대화 요약 (같은 구간은 다시 만들지 않고 재사용)</td></tr><tr><td><code>ai_task_suggestions</code></td><td>AI 가 대화에서 뽑은 할 일 제안</td></tr><tr><td><code>document_chunks</code></td><td>자료 Q&amp;A(RAG)용 문서 조각과 벡터</td></tr><tr><td><code>ai_qa_logs</code></td><td>자료 Q&amp;A 질문·답변 기록</td></tr><tr><td><code>weekly_reports</code></td><td>주간 진행 리포트</td></tr><tr><td><code>activity_logs</code></td><td>활동 기록 (기여도 그래프의 재료)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  chat_rooms ||--o{ ai_summaries : &quot;구간 요약&quot;
+  users ||--o{ ai_summaries : &quot;요청&quot;
+  teams ||--o{ ai_task_suggestions : &quot;제안&quot;
+  ai_task_suggestions |o--o| tasks : &quot;수락하면 생성&quot;
+  file_versions ||--o{ document_chunks : &quot;RAG 조각&quot;
+  teams ||--o{ document_chunks : &quot;팀 단위 격리&quot;
+  teams ||--o{ ai_qa_logs : &quot;Q&amp;A&quot;
+  users ||--o{ ai_qa_logs : &quot;질문&quot;
+  teams ||--o{ weekly_reports : &quot;주간 리포트&quot;
+  teams ||--o{ activity_logs : &quot;활동&quot;
+  users ||--o{ activity_logs : &quot;기여&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms { bigint id PK }
+  tasks { bigint id PK }
+  file_versions { bigint id PK }
+  ai_summaries {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint room_id FK &quot;채팅방 (chat_rooms.id)&quot;
+    bigint user_id FK &quot;요약을 요청한 회원 (users.id)&quot;
+    bigint from_message_id FK &quot;요약 시작 메시지 (chat_messages.id)&quot;
+    bigint to_message_id FK &quot;요약 끝 메시지 (chat_messages.id)&quot;
+    varchar format &quot;요약 형식 (템플릿별로 다름)&quot;
+    jsonb content &quot;요약 결과: 결정된 것, 논의 중인 것, 나에게 요청된 것 (JSON)&quot;
+    varchar model &quot;결과를 만든 AI 모델 이름&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  ai_task_suggestions {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint source_message_id FK &quot;근거 메시지 (chat_messages.id)&quot;
+    jsonb payload &quot;제안 내용: 제목, 담당자, 마감 (JSON)&quot;
+    varchar status &quot;상태: PENDING(대기), ACCEPTED(수락), REJECTED(거절)&quot;
+    bigint task_id FK &quot;수락해서 만든 카드 (tasks.id)&quot;
+    bigint decided_by FK &quot;수락·거절한 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  document_chunks {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id, 검색은 항상 팀 안에서만)&quot;
+    bigint file_version_id FK &quot;원본 파일 버전 (file_versions.id)&quot;
+    int chunk_index &quot;파일 안 조각 순서 (0부터)&quot;
+    text content &quot;조각 내용 (텍스트)&quot;
+    vector embedding &quot;임베딩 벡터 (1024차원, bge-m3)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  ai_qa_logs {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint user_id FK &quot;질문한 회원 (users.id)&quot;
+    text question &quot;질문&quot;
+    text answer &quot;답변&quot;
+    jsonb sources &quot;답변 근거 파일 목록 (JSON)&quot;
+    varchar model &quot;결과를 만든 AI 모델 이름&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  weekly_reports {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    date week_start &quot;주 시작일 (팀 안에서 중복 불가)&quot;
+    jsonb content &quot;리포트 내용: 완료한 일, 밀린 일, 다음 마감 (JSON)&quot;
+    bigint message_id FK &quot;팀 채팅에 올린 메시지 (chat_messages.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  activity_logs {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    bigint user_id FK &quot;활동한 회원 (users.id)&quot;
+    varchar type &quot;활동 종류: CHAT, UPLOAD, TASK_DONE, VOTE, COMMIT, REVIEW, CODE_EDIT&quot;
+    varchar ref_type &quot;활동 대상 종류&quot;
+    bigint ref_id &quot;활동 대상의 id&quot;
+    int weight &quot;기여도 가중치 (할 일 완료·자료 기여가 더 큼)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+</pre></div></section>
+    <section id="calendar"><h2>⑨ 캘린더 <span class="n">2 tables</span></h2><p>마감·회의는 각 테이블에서 바로 가져오고, 여기에는 직접 만든 일정(MT, 발표 연습 등)만 저장해요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>calendar_events</code></td><td>직접 만든 일정 (마감·회의는 각 테이블에서 가져옴)</td></tr><tr><td><code>calendar_event_attendees</code></td><td>일정 참석 여부</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  teams ||--o{ calendar_events : &quot;일정&quot;
+  calendar_events ||--o{ calendar_event_attendees : &quot;참석 여부&quot;
+  users ||--o{ calendar_event_attendees : &quot;응답&quot;
+  teams { bigint id PK }
+  users { bigint id PK }
+  calendar_events {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint team_id FK &quot;팀 (teams.id)&quot;
+    varchar title &quot;일정 제목&quot;
+    varchar type &quot;일정 종류: MEETING, DEADLINE, GROUP_PLAN(MT 등 단체 일정), ETC&quot;
+    timestamptz starts_at &quot;시작 시각&quot;
+    timestamptz ends_at &quot;끝 시각&quot;
+    boolean all_day &quot;하루 종일 일정 여부&quot;
+    varchar location &quot;장소&quot;
+    text description &quot;설명&quot;
+    bigint created_by FK &quot;만든 사람 (users.id)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  calendar_event_attendees {
+    bigint event_id PK, FK &quot;일정 (calendar_events.id)&quot;
+    bigint user_id PK, FK &quot;회원 (users.id)&quot;
+    varchar rsvp &quot;참석 응답: YES, NO, MAYBE (null 이면 아직 응답 안 함)&quot;
+  }
+</pre></div></section>
+    <section id="market"><h2>⑩ 외주·마켓 (2단계) <span class="n">12 tables</span></h2><p>핵심 플랫폼을 완성한 뒤 붙여요. 결제·정산 테이블은 PG사를 정한 뒤 다시 맞춰야 해요.</p><table class="tables"><thead><tr><th>테이블</th><th>설명</th></tr></thead><tbody><tr><td><code>market_profiles</code></td><td>마켓 프로필 (개인 또는 팀)</td></tr><tr><td><code>portfolios</code></td><td>포트폴리오로 공개한 프로젝트</td></tr><tr><td><code>services</code></td><td>판매하는 서비스</td></tr><tr><td><code>service_packages</code></td><td>서비스 가격 패키지 (3단)</td></tr><tr><td><code>client_requests</code></td><td>의뢰인이 올린 공개 의뢰</td></tr><tr><td><code>request_applications</code></td><td>의뢰에 지원한 기록</td></tr><tr><td><code>contracts</code></td><td>외주 계약 = 외주 진행 프로젝트</td></tr><tr><td><code>milestones</code></td><td>계약 단계 (단계마다 납품·승인·정산)</td></tr><tr><td><code>payments</code></td><td>안전결제 기록</td></tr><tr><td><code>settlements</code></td><td>단계별 정산 (승인된 단계 비율만큼)</td></tr><tr><td><code>revenue_shares</code></td><td>정산금 팀원 분배</td></tr><tr><td><code>reviews</code></td><td>의뢰인 후기 (계약당 1개, 승인 후에만 작성)</td></tr></tbody></table><div class="panel"><pre class="mermaid">erDiagram
+  users |o--o{ market_profiles : &quot;개인&quot;
+  teams |o--o| market_profiles : &quot;팀&quot;
+  market_profiles ||--o{ portfolios : &quot;포트폴리오&quot;
+  teams ||--o{ portfolios : &quot;공개한 프로젝트&quot;
+  market_profiles ||--o{ services : &quot;판매&quot;
+  services ||--|{ service_packages : &quot;3단 가격&quot;
+  users ||--o{ client_requests : &quot;의뢰인&quot;
+  client_requests ||--o{ request_applications : &quot;지원&quot;
+  market_profiles ||--o{ request_applications : &quot;지원함&quot;
+  market_profiles ||--o{ contracts : &quot;작업자&quot;
+  users ||--o{ contracts : &quot;의뢰인&quot;
+  teams |o--o| contracts : &quot;외주 진행 팀&quot;
+  contracts ||--|{ milestones : &quot;단계&quot;
+  contracts ||--o{ payments : &quot;안전결제&quot;
+  milestones ||--o| settlements : &quot;승인 후 정산&quot;
+  settlements ||--o{ revenue_shares : &quot;팀원 분배&quot;
+  users ||--o{ revenue_shares : &quot;받음&quot;
+  contracts ||--o| reviews : &quot;의뢰인 후기&quot;
+  users { bigint id PK }
+  teams { bigint id PK }
+  market_profiles {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    varchar owner_type &quot;프로필 주인 종류: USER(개인), TEAM(팀)&quot;
+    bigint user_id FK &quot;개인 프로필의 주인 (users.id)&quot;
+    bigint team_id FK &quot;팀 프로필의 팀 (teams.id, 팀당 1개)&quot;
+    varchar headline &quot;한 줄 소개&quot;
+    text bio &quot;자기소개&quot;
+    boolean is_public &quot;마켓에 공개 여부&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  portfolios {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint profile_id FK &quot;마켓 프로필 (market_profiles.id)&quot;
+    bigint team_id FK &quot;공개한 프로젝트 = 팀 (teams.id)&quot;
+    varchar visibility &quot;공개 범위: RESULT(결과물만), PROCESS(과정까지)&quot;
+    timestamptz consent_at &quot;팀원·교수 공개 동의를 받은 시각&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  services {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint profile_id FK &quot;판매자 프로필 (market_profiles.id)&quot;
+    varchar title &quot;서비스 이름&quot;
+    varchar category &quot;분야&quot;
+    text description &quot;설명&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  service_packages {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint service_id FK &quot;서비스 (services.id)&quot;
+    varchar tier &quot;등급: BASIC, STANDARD, PREMIUM&quot;
+    int price &quot;가격 (원)&quot;
+    int days &quot;작업 기간 (일)&quot;
+    int revisions &quot;무료 수정 횟수&quot;
+    text description &quot;패키지 설명&quot;
+  }
+  client_requests {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint client_id FK &quot;의뢰인 (users.id)&quot;
+    varchar title &quot;의뢰 제목&quot;
+    text description &quot;의뢰 내용&quot;
+    varchar category &quot;분야&quot;
+    varchar budget_type &quot;예산 방식: FIXED(금액 고정), RANGE(범위), QUOTE(견적 받기)&quot;
+    int budget_min &quot;최소 예산 (원)&quot;
+    int budget_max &quot;최대 예산 (원)&quot;
+    varchar scope &quot;지원 범위: ALL(누구나), VERIFIED_ONLY(인증 팀만)&quot;
+    jsonb ai_review &quot;AI 의뢰 점검 결과: 예상 기간, 빠진 요구사항 (JSON)&quot;
+    varchar status &quot;상태: OPEN(모집 중), CLOSED(마감), AWARDED(팀 결정됨)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  request_applications {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint request_id FK &quot;의뢰 (client_requests.id)&quot;
+    bigint profile_id FK &quot;지원한 프로필 (market_profiles.id)&quot;
+    int price &quot;제안 금액 (원)&quot;
+    int days &quot;제안 기간 (일)&quot;
+    int revisions &quot;무료 수정 횟수&quot;
+    text message &quot;지원 메시지&quot;
+    varchar status &quot;상태: PENDING, ACCEPTED, REJECTED, WITHDRAWN(지원 취소)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  contracts {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint client_id FK &quot;의뢰인 (users.id)&quot;
+    bigint profile_id FK &quot;작업자 프로필 (market_profiles.id)&quot;
+    bigint team_id FK &quot;외주를 진행하는 팀 (teams.id)&quot;
+    varchar source &quot;시작 경로: PACKAGE(서비스 구매), REQUEST(공개 의뢰), EXTERNAL(외부 사이트)&quot;
+    bigint request_id FK &quot;공개 의뢰에서 시작했으면 그 의뢰 (client_requests.id)&quot;
+    bigint package_id FK &quot;서비스 구매로 시작했으면 그 패키지 (service_packages.id)&quot;
+    int total_amount &quot;총 계약 금액 (원)&quot;
+    varchar status &quot;상태: PENDING_PAYMENT(결제 대기), IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED(분쟁)&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+  milestones {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint contract_id FK &quot;계약 (contracts.id)&quot;
+    varchar title &quot;단계 이름&quot;
+    int ratio_pct &quot;정산 비율 (%)&quot;
+    date due_date &quot;납품 기한&quot;
+    varchar status &quot;상태: WAITING(진행 중), SUBMITTED(납품함), APPROVED(승인), REVISION(수정 요청)&quot;
+    timestamptz submitted_at &quot;납품한 시각&quot;
+    timestamptz approved_at &quot;의뢰인이 승인한 시각&quot;
+  }
+  payments {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint contract_id FK &quot;계약 (contracts.id)&quot;
+    int amount &quot;결제 금액 (원)&quot;
+    varchar pg_tid &quot;PG사 거래 번호&quot;
+    varchar status &quot;상태: READY, PAID, REFUNDED, FAILED&quot;
+    timestamptz paid_at &quot;결제한 시각&quot;
+  }
+  settlements {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint milestone_id FK, UK &quot;정산한 단계 (milestones.id, 중복 불가)&quot;
+    int amount &quot;정산 금액 (원)&quot;
+    timestamptz settled_at &quot;정산한 시각&quot;
+  }
+  revenue_shares {
+    bigint settlement_id PK, FK &quot;정산 (settlements.id)&quot;
+    bigint user_id PK, FK &quot;받는 팀원 (users.id)&quot;
+    int amount &quot;받는 금액 (원)&quot;
+  }
+  reviews {
+    bigint id PK &quot;기본 키 (자동 증가)&quot;
+    bigint contract_id FK, UK &quot;계약 (contracts.id, 중복 불가)&quot;
+    bigint client_id FK &quot;후기를 쓴 의뢰인 (users.id)&quot;
+    int rating &quot;별점 (1~5)&quot;
+    text content &quot;후기 내용&quot;
+    timestamptz created_at &quot;만든 시각&quot;
+  }
+</pre></div></section>
+  </main>
+</div>
+
+<!-- 파일을 직접 열어도 그림이 보이게 mermaid 를 불러와요 (인터넷 연결 필요) -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  (function () {
+    if (!window.mermaid) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'neutral',
+      securityLevel: 'loose',
+      fontFamily: '"IBM Plex Sans KR", "Malgun Gothic", sans-serif',
+      er: { useMaxWidth: false },
+      flowchart: { useMaxWidth: false },
+    });
+    var run = function () {
+      var nodes = document.querySelectorAll('pre.mermaid:not([data-processed])');
+      if (nodes.length) window.mermaid.run({ nodes: nodes, suppressErrors: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+  })();
+</script>

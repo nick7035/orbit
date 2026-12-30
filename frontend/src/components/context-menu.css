@@ -1,0 +1,44 @@
+/* ── 앱 공통 우클릭 메뉴 (components/ContextMenu.jsx) ── body 에 떠요 */
+.ctx-menu {
+  position: fixed; z-index: 1200; min-width: 184px; max-width: 280px; padding: 5px;
+  max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 1px;
+  border-radius: 12px; background: var(--card-elevated); box-shadow: var(--shadow-pop), 0 0 0 1px var(--line);
+  opacity: 0; transform: scale(0.97); transform-origin: top left;
+}
+/* 긴 이름(tip)이 있는 메뉴는 조금 더 넓게 */
+.ctx-menu:has(> [title]) { max-width: min(380px, calc(100vw - 16px)); }
+.ctx-menu.is-ready { opacity: 1; transform: none; transition: opacity 0.12s ease, transform 0.12s ease; }
+.ctx-menu-item {
+  display: flex; align-items: center; gap: 9px; width: 100%; min-height: 34px; height: auto; padding: 0 10px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ink); box-shadow: none;
+  font: inherit; font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer; white-space: nowrap;
+}
+.ctx-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ctx-menu-item svg { color: var(--muted); flex: none; }
+.ctx-menu-noicon { width: 15px; flex: none; }
+.ctx-menu-hint { flex: none; margin-left: 12px; font-size: 11.5px; color: var(--muted-soft); }
+.ctx-menu-item:hover:not(:disabled), .ctx-menu-item:focus-visible { background: var(--surface-hover); outline: none; }
+.ctx-menu-item:disabled { color: var(--muted-soft); cursor: default; }
+.ctx-menu-item:disabled svg { color: var(--muted-soft); }
+.ctx-menu-item.is-danger, .ctx-menu-item.is-danger svg { color: var(--bad); }
+.ctx-menu-item.is-danger:hover, .ctx-menu-item.is-danger:focus-visible { background: var(--bad-soft); }
+.ctx-menu-divider { height: 1px; margin: 4px 6px; background: var(--line); }
+.ctx-menu-title { padding: 6px 10px 3px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+
+/* 짧게 뜨는 알림 (복사했어요 등) */
+.ctx-toast {
+  position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 1300;
+  padding: 8px 16px; border-radius: 99px; background: var(--ink); color: var(--surface);
+  font-size: 13px; font-weight: 600; box-shadow: var(--shadow-pop); pointer-events: none;
+  animation: ctx-toast-in 0.18s ease-out;
+}
+@keyframes ctx-toast-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@media (pointer: coarse) {
+  .ctx-menu-item { min-height: 42px; font-size: 14.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctx-menu.is-ready { transition: none; }
+  .ctx-toast { animation: none; }
+}

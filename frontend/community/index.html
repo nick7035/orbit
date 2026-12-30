@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/orbit.svg" />
+    <link rel="apple-touch-icon" href="/orbit.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>orbit Launchpad</title>
+    <!-- 링크 미리보기: 목록에 없는 프로그램이 읽는 기본 값. og:url · og:image 는 절대 주소가 필요해서 넣지 않아요 -->
+    <meta name="description" content="AI 로 만든 앱의 도구 · 모델 · 프롬프트를 설계도로 나누는 곳" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="orbit Launchpad" />
+    <meta property="og:title" content="orbit Launchpad" />
+    <meta property="og:description" content="AI 로 만든 앱의 도구 · 모델 · 프롬프트를 설계도로 나누는 곳" />
+    <!-- 어두운 모드는 화면을 그리기 전에 정해요. CSP 때문에 HTML 안에 스크립트를 쓰지 않고 파일로 둬요 -->
+    <script vite-ignore src="/community/theme.js"></script>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/community/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,60 @@
+/* 터미널 창 색: 라이트·다크 두 벌. xterm 색은 terminal.js 가 이 값을 읽어요 */
+:root {
+  --bg: #ffffff;
+  --bar: #f2f4f6;
+  --line: #e3e6ea;
+  --ink: #191f28;
+  --ink-2: #4e5968;
+  --muted: #8b95a1;
+  --accent: #1b64da;
+  --selection: rgba(49, 130, 246, 0.28);
+  --red: #d92d3b;
+  --green: #0b8a5b;
+  --yellow: #a65908;
+  --magenta: #8a3fb8;
+  --cyan: #0c7489;
+}
+:root[data-theme='dark'] {
+  --bg: #17171c;
+  --bar: #202027;
+  --line: #313340;
+  --ink: #f2f4f6;
+  --ink-2: #b0b8c1;
+  --muted: #6b7684;
+  --accent: #72acff;
+  --selection: rgba(69, 147, 252, 0.36);
+  --red: #ff6b77;
+  --green: #36d399;
+  --yellow: #fbbf24;
+  --magenta: #d19cf0;
+  --cyan: #4fd1e0;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 13px/1.4 system-ui, sans-serif; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)) + 10px) 0 max(10px, calc(env(titlebar-area-x, 0px) + 8px));
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+header button, header nav { -webkit-app-region: no-drag; }
+#folder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-family: 'JetBrains Mono', D2Coding, Consolas, monospace; font-size: 12px; }
+button { padding: 4px 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; transition: background-color 0.12s ease, border-color 0.12s ease; }
+button:hover { border-color: var(--muted); }
+#tabs { display: flex; gap: 4px; }
+#tabs button { padding: 4px 12px; border-color: transparent; background: transparent; color: var(--ink-2); }
+#tabs button:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+#tabs button[aria-selected='true'] { background: var(--bg); border-color: var(--line); color: var(--ink); font-weight: 600; }
+#install { border-color: var(--accent); color: var(--accent); }
+#install[hidden] { display: none; }
+main { flex: 1; min-height: 0; position: relative; }
+.screen { position: absolute; inset: 6px 0 0 8px; }
+.screen[hidden] { display: none; }
+.screen .xterm { height: 100%; }

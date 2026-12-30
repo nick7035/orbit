@@ -1,0 +1,17 @@
+/* 두 칸 사이의 선 (Splitter.jsx). 두께는 9px 이에요 */
+.splitter { position: relative; flex: none; touch-action: none; user-select: none; }
+.splitter.is-x { width: 9px; cursor: col-resize; }
+.splitter.is-y { height: 9px; cursor: row-resize; }
+.splitter::before, .splitter::after { content: ''; position: absolute; transition: width 0.14s ease, height 0.14s ease, background-color 0.14s ease; }
+.splitter::before { background: var(--line); }
+.splitter::after { top: 50%; left: 50%; translate: -50% -50%; border-radius: 99px; background: var(--line-strong); }
+.splitter.is-x::before { top: 0; bottom: 0; left: 50%; width: 1px; translate: -50% 0; }
+.splitter.is-y::before { left: 0; right: 0; top: 50%; height: 1px; translate: 0 -50%; }
+.splitter.is-x::after { width: 5px; height: 40px; }
+.splitter.is-y::after { width: 40px; height: 5px; }
+.splitter:is(:hover, :focus-visible, .is-on)::before, .splitter:is(:hover, :focus-visible, .is-on)::after { background: var(--accent); }
+.splitter.is-x:is(:hover, :focus-visible, .is-on)::before { width: 2px; }
+.splitter.is-y:is(:hover, :focus-visible, .is-on)::before { height: 2px; }
+.splitter.is-x:is(:hover, :focus-visible, .is-on)::after { height: 52px; }
+.splitter.is-y:is(:hover, :focus-visible, .is-on)::after { width: 52px; }
+.splitter:focus-visible { outline: none; }

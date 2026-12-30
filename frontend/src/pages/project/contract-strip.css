@@ -1,0 +1,23 @@
+/* [외주] 팀 공간 맨 위 띠 (ContractStrip) */
+.cs { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px; padding: 16px 20px; }
+.cs.is-ready { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cs-main { flex: 1 1 380px; min-width: 0; display: grid; gap: 10px; }
+.cs p { margin: 0; }
+.cs-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cs-name b { font-size: 16px; overflow-wrap: anywhere; }
+.cs-name span, .cs-now { color: var(--muted); font-size: 13.5px; }
+.cs-steps { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.cs-steps li { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.cs-steps li + li::before { content: ''; width: 20px; height: 2px; margin: 0 4px 0 10px; border-radius: 2px; background: var(--line-strong); }
+.cs-steps i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--surface-2); font-size: 11.5px; font-style: normal; font-weight: 700; }
+.cs-steps .is-done i { background: var(--accent-soft); color: var(--accent-ink); }
+.cs-steps .is-now { color: var(--ink); font-weight: 700; }
+.cs-steps .is-now i { background: var(--accent); color: #fff; }
+.cs-now { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.cs-now b { color: var(--ink); }
+.cs-now .bad { color: var(--bad); }
+.cs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 560px) {
+  .cs-actions { width: 100%; }
+  .cs-actions .btn { flex: 1; }
+}

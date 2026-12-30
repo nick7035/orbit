@@ -1,0 +1,56 @@
+erDiagram
+  users ||--o{ notifications : "받음"
+  teams |o--o{ notifications : "팀 알림"
+  users ||--o{ notification_settings : "종류별 설정"
+  users ||--o{ push_tokens : "기기"
+  users ||--o{ push_subscriptions : "휴대폰 구독"
+  tasks ||--o{ deadline_alerts_sent : "중복 발송 방지"
+  users ||--o{ deadline_alerts_sent : "받음"
+  teams { bigint id PK }
+  users { bigint id PK }
+  tasks { bigint id PK }
+  notifications {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint user_id FK "알림 받는 회원 (users.id)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar type "알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING"
+    varchar title "알림 제목"
+    text body "알림 내용"
+    varchar link_url "누르면 이동할 화면 주소"
+    timestamptz read_at "읽은 시각 (null 이면 안 읽음)"
+    boolean silent "방해 금지 중에 만들어진 알림 (목록에만 남기고 화면에 바로 띄우지 않음)"
+    timestamptz created_at "만든 시각"
+  }
+  notification_settings {
+    bigint user_id PK, FK "회원 (users.id)"
+    varchar type PK "알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING"
+    boolean site "사이트 알림 받기"
+    boolean email "이메일 알림 받기"
+    boolean push "휴대폰 푸시 받기"
+  }
+  push_subscriptions {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint user_id FK "마지막으로 켠 회원 (users.id)"
+    varchar endpoint UK "푸시를 받는 주소"
+    varchar p256dh "기기의 P-256 공개 열쇠"
+    varchar auth "기기의 인증 비밀값"
+    varchar server_key "등록 당시 서버 공개 열쇠"
+    int token_version "등록에 쓴 로그인 버전"
+    timestamptz expires_at "등록에 쓴 로그인 만료 시각"
+    timestamptz updated_at "마지막 등록 시각"
+    timestamptz last_success_at "마지막 전송 성공 시각"
+  }
+  push_tokens {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint user_id FK "회원 (users.id)"
+    varchar token UK "기기 푸시 토큰 (중복 불가)"
+    varchar platform "기기 종류: ANDROID, IOS"
+    timestamptz created_at "만든 시각"
+    timestamptz last_used_at "마지막으로 푸시를 보낸 시각"
+  }
+  deadline_alerts_sent {
+    bigint task_id PK, FK "할 일 카드 (tasks.id)"
+    bigint user_id PK, FK "알림 받은 회원 (users.id)"
+    varchar kind PK "알림 시점: D1(하루 전), DDAY(당일)"
+    timestamptz sent_at "보낸 시각"
+  }

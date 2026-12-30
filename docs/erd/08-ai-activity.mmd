@@ -1,0 +1,75 @@
+erDiagram
+  chat_rooms ||--o{ ai_summaries : "구간 요약"
+  users ||--o{ ai_summaries : "요청"
+  teams ||--o{ ai_task_suggestions : "제안"
+  ai_task_suggestions |o--o| tasks : "수락하면 생성"
+  file_versions ||--o{ document_chunks : "RAG 조각"
+  teams ||--o{ document_chunks : "팀 단위 격리"
+  teams ||--o{ ai_qa_logs : "Q&A"
+  users ||--o{ ai_qa_logs : "질문"
+  teams ||--o{ weekly_reports : "주간 리포트"
+  teams ||--o{ activity_logs : "활동"
+  users ||--o{ activity_logs : "기여"
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms { bigint id PK }
+  tasks { bigint id PK }
+  file_versions { bigint id PK }
+  ai_summaries {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint room_id FK "채팅방 (chat_rooms.id)"
+    bigint user_id FK "요약을 요청한 회원 (users.id)"
+    bigint from_message_id FK "요약 시작 메시지 (chat_messages.id)"
+    bigint to_message_id FK "요약 끝 메시지 (chat_messages.id)"
+    varchar format "요약 형식 (템플릿별로 다름)"
+    jsonb content "요약 결과: 결정된 것, 논의 중인 것, 나에게 요청된 것 (JSON)"
+    varchar model "결과를 만든 AI 모델 이름"
+    timestamptz created_at "만든 시각"
+  }
+  ai_task_suggestions {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint source_message_id FK "근거 메시지 (chat_messages.id)"
+    jsonb payload "제안 내용: 제목, 담당자, 마감 (JSON)"
+    varchar status "상태: PENDING(대기), ACCEPTED(수락), REJECTED(거절)"
+    bigint task_id FK "수락해서 만든 카드 (tasks.id)"
+    bigint decided_by FK "수락·거절한 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  document_chunks {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id, 검색은 항상 팀 안에서만)"
+    bigint file_version_id FK "원본 파일 버전 (file_versions.id)"
+    int chunk_index "파일 안 조각 순서 (0부터)"
+    text content "조각 내용 (텍스트)"
+    vector embedding "임베딩 벡터 (1024차원, bge-m3)"
+    timestamptz created_at "만든 시각"
+  }
+  ai_qa_logs {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint user_id FK "질문한 회원 (users.id)"
+    text question "질문"
+    text answer "답변"
+    jsonb sources "답변 근거 파일 목록 (JSON)"
+    varchar model "결과를 만든 AI 모델 이름"
+    timestamptz created_at "만든 시각"
+  }
+  weekly_reports {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    date week_start "주 시작일 (팀 안에서 중복 불가)"
+    jsonb content "리포트 내용: 완료한 일, 밀린 일, 다음 마감 (JSON)"
+    bigint message_id FK "팀 채팅에 올린 메시지 (chat_messages.id)"
+    timestamptz created_at "만든 시각"
+  }
+  activity_logs {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint user_id FK "활동한 회원 (users.id)"
+    varchar type "활동 종류: CHAT, UPLOAD, TASK_DONE, VOTE, COMMIT, REVIEW, CODE_EDIT"
+    varchar ref_type "활동 대상 종류"
+    bigint ref_id "활동 대상의 id"
+    int weight "기여도 가중치 (할 일 완료·자료 기여가 더 큼)"
+    timestamptz created_at "만든 시각"
+  }

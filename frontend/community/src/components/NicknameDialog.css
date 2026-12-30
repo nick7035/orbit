@@ -1,0 +1,14 @@
+/* Orbit 의 index.css 보다 먼저 들어가서, 겹치는 값이 이기게 .cm-app 을 앞에 붙여요 */
+.cm-app .cm-nickname {
+  width: min(400px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 22px;
+  border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+.cm-app .cm-nickname::backdrop { background: rgba(15, 20, 30, 0.52); }
+.cm-app .cm-nickname h2 { font-size: 17px; }
+.cm-app .cm-nickname p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.cm-app .cm-nickname form { display: grid; gap: 6px; margin-top: 16px; }
+.cm-app .cm-nickname label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cm-app .cm-nickname input { width: 100%; }
+.cm-app .cm-nickname input[aria-invalid='true'] { border-color: var(--bad); }
+.cm-app .cm-nickname .cm-nickname-error { margin: 0; color: var(--bad); font-weight: 500; }
+.cm-nickname-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }

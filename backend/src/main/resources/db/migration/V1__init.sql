@@ -1,0 +1,11 @@
+-- Flyway 가 서버 시작 때 이 폴더의 SQL 을 파일 이름 순서대로 한 번씩 실행해요.
+-- 테이블을 바꿀 때는 이 파일을 고치지 말고 V2__설명.sql, V3__설명.sql 처럼 새 파일을 추가하세요.
+-- (이미 실행된 파일을 고치면 서버가 시작되지 않아요)
+
+-- 예시:
+-- create table member (
+--     id         bigint generated always as identity primary key,
+--     email      varchar(255) not null unique,
+--     name       varchar(100) not null,
+--     created_at timestamptz  not null default now()
+-- );

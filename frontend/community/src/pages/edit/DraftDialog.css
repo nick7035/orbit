@@ -1,0 +1,3 @@
+/* 묻는 창. 바탕 모양(.cm-report)은 detail.css 에 있어요 */
+.cm-app .cm-draft-ask { max-width: 440px; }
+.cm-app .cm-draft-ask .cm-report-buttons { flex-wrap: wrap; }

@@ -1,0 +1,71 @@
+.cm-profile-avatar {
+  display: inline-grid; place-items: center; flex: none; box-sizing: border-box; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--accent); color: white; font-weight: 700;
+}
+img.cm-profile-avatar { background: var(--surface); object-fit: cover; }
+.cm-avatar-button { overflow: hidden; }
+/* 머리말의 내 그림: 테두리 선을 빼고, 버튼의 파란 바탕이 둥근 가장자리로 새지 않게 비워요 */
+.cm-avatar-button:has(.cm-profile-avatar), .cm-avatar-button:has(.cm-profile-avatar):hover:not(:disabled) { background: transparent; }
+.cm-avatar-button .cm-profile-avatar { border: 0; }
+.cm-app .cm-author-link {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%;
+  color: var(--ink); font-weight: 600; vertical-align: middle;
+}
+.cm-author-name, .cm-feature-author > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-card-author, .cm-feature-author { display: flex; align-items: center; gap: 5px; }
+.cm-card-author .cm-author-link { position: relative; z-index: 2; }
+.cm-card-author time, .cm-comment-meta time { flex: none; }
+.cm-app .cm-feature-author .cm-author-link { color: var(--band-ink); flex: none; }
+.cm-profile-head, .cm-profile-result { display: grid; gap: 14px; padding: 24px; min-width: 0; }
+.cm-profile-summary, .cm-profile-preview { display: flex; gap: 18px; align-items: center; }
+.cm-profile-summary > div, .cm-profile-preview b { min-width: 0; overflow-wrap: anywhere; }
+.cm-profile-summary > div { flex: 1; }
+.cm-profile-summary > .cm-member-follow { flex: none; }
+.cm-profile-summary button { flex: none; }
+.cm-main .cm-profile-head h1 { margin-bottom: 8px; }
+.cm-profile-counts, .cm-profile-tags, .cm-profile-awards { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cm-profile-counts { gap: 6px 16px; color: var(--muted); font-size: 14px; }
+.cm-profile-counts b { color: var(--ink); }
+.cm-profile-tags { font-size: 13px; }
+.cm-profile-tabs { align-items: center; margin-top: 24px; }
+.cm-profile-tabs select { width: auto; margin-left: auto; background-color: var(--surface); }
+.cm-profile-result { width: 100%; padding: 16px; align-content: start; gap: 10px; }
+.cm-profile-result img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius-md); }
+.cm-profile-result p { margin: 0; white-space: pre-wrap; }
+.cm-profile-result time { font-size: 13px; }
+
+.cm-member-follow { display: grid; justify-items: end; gap: 6px; flex: none; }
+.cm-following { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; padding: 16px; }
+.cm-app .cm-following-link { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); font-size: 14px; }
+.cm-following-link > span:last-child { display: grid; min-width: 0; }
+/* 실패한 이유는 이름을 밀지 않게 카드 아래 한 줄로 */
+.cm-following { flex-wrap: wrap; }
+.cm-following > .cm-following-link { flex: 1 1 0; }
+.cm-following > .cm-member-follow { display: contents; }
+.cm-following > .cm-member-follow > button { flex: none; }
+.cm-following > .cm-member-follow > .cm-error { flex: 1 0 100%; margin: 0; }
+.cm-following-link b { font-weight: 600; }
+
+.cm-app .cm-profile-dialog { width: min(490px, calc(100vw - 32px)); }
+.cm-profile-dialog form { grid-template-columns: minmax(0, 1fr); }
+.cm-profile-preview { margin-bottom: 8px; }
+.cm-choices { margin-top: 8px; }
+.cm-choices > div > div { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.cm-choices label { display: inline-flex; justify-content: center; cursor: pointer; }
+.cm-app .cm-choices input[type="radio"] { position: absolute; width: 1px; height: 1px; padding: 0; opacity: 0; }
+.cm-choices img { width: min(100%, 48px); height: auto; aspect-ratio: 1; }
+.cm-choices > label { align-items: center; gap: 8px; }
+.cm-choices small { font-size: 12px; }
+.cm-choices input:checked + * { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cm-choices input:focus-visible + * { box-shadow: 0 0 0 5px var(--ink); }
+@media (max-width: 600px) {
+  .cm-profile-head { padding: 16px; }
+  .cm-profile-summary { flex-wrap: wrap; gap: 12px; }
+  .cm-profile-summary > div { flex-basis: 50%; }
+  .cm-profile-summary button { width: 100%; }
+  .cm-profile-summary > .cm-member-follow { flex: 1 0 100%; justify-items: stretch; }
+  .cm-profile-tabs select { max-width: 100%; }
+}
+@media (max-width: 510px) {
+  .cm-choices > div > div { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+}

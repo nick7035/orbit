@@ -1,0 +1,218 @@
+/* 주간 리포트 (/teams/:teamId/reports). 클래스는 wr- 로 시작해요
+   참고: ReUI(reui.io) 의 Stats·List·Timeline 블록. 색·모양은 Orbit 토큰 그대로예요.
+   - 숫자는 칸마다 상자로 나누지 않고 한 장 안에서 세로 선으로 나눠요 (KPI 띠)
+   - 색은 상태를 알려 주는 작은 배지·점·눈금에만. 줄이나 칸 전체를 색칠하지 않아요 */
+/* 화면 가로를 넓게 써요. 넓은 화면에서는 장(sheet)을 두 줄로 놓아 스크롤을 줄여요 */
+.wr-page { width: 100%; max-width: 1680px; margin: 0 auto; padding: 8px 24px 28px; }
+
+.wr-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.wr-header h1 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.wr-header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.wr-layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+
+/* ── 작은 배지 (ReUI Badge: 옅은 바탕 + 같은 색 글자) ── */
+.wr-badge {
+  display: inline-flex; align-items: center; gap: 3px; flex: none;
+  height: 20px; padding: 0 7px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600; line-height: 1; white-space: nowrap;
+  background: var(--surface-2); color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.wr-badge.good { background: var(--good-soft); color: var(--good); }
+.wr-badge.warn { background: var(--warn-soft); color: var(--warn); }
+.wr-badge.bad { background: var(--bad-soft); color: var(--bad); }
+.wr-badge.accent { background: var(--accent-soft); color: var(--accent-ink); }
+.wr-badge.outline { background: transparent; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--muted); }
+
+/* 상태 점 */
+.wr-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--surface-3); }
+.wr-dot.achieved { background: var(--good); }
+.wr-dot.almost { background: var(--warn); }
+.wr-dot.missed { background: var(--bad); }
+.wr-dot.pending { background: var(--accent); }
+
+/* ── 왼쪽: 주 목록 ── */
+.wr-weeks {
+  position: sticky; top: calc(var(--topbar-h) + 8px);
+  display: flex; flex-direction: column; gap: 2px; padding: 6px;
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet);
+}
+.wr-weeks-sep { height: 1px; margin: 4px 8px; background: var(--line); }
+.wr-weeks-note { margin: 8px 10px; }
+.wr-week {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 50px; padding: 7px 10px; border-radius: 10px;
+  background: transparent; color: var(--ink); text-align: left; font-weight: 400;
+}
+.wr-week:hover:not(:disabled) { background: var(--surface-2); }
+.wr-week[aria-current='page'] { background: var(--surface-2); }
+.wr-week[aria-current='page'] .wr-week-main b { color: var(--accent-ink); }
+.wr-week-main { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.wr-week-main b { font-size: 13.5px; font-weight: 700; }
+.wr-week-main span { font-size: 12px; color: var(--muted); }
+.wr-week-goal { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+
+/* ── 오른쪽: 장(sheet) ── */
+.wr-detail { display: grid; gap: 16px; min-width: 0; align-items: start; }
+@media (min-width: 1240px) {
+  .wr-detail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wr-detail > :not(.wr-sheet), .wr-detail > .wr-summary, .wr-detail > .wr-wide { grid-column: 1 / -1; }
+  /* 긴 목록은 장 안에서만 스크롤해서 화면 한 장에 들어오게 해요 */
+  .wr-detail > .wr-sheet:not(.wr-summary):not(.wr-wide) { max-height: max(320px, calc(100vh - 400px)); overflow-y: auto; }
+}
+.wr-sheet { background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-sheet); padding: 20px 22px; min-width: 0; }
+
+.wr-sec-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.wr-sec-head h3 { display: inline-flex; align-items: baseline; gap: 7px; font-size: 15.5px; font-weight: 700; }
+.wr-sec-head h3 .num { font-size: 13px; font-weight: 600; color: var(--muted); }
+.wr-sec-note { margin-left: auto; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wr-empty { margin: 4px 0 0; padding: 18px 0 6px; color: var(--muted); font-size: 13.5px; }
+.wr-sub { margin: 14px 0 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.wr-sub:first-of-type { margin-top: 2px; }
+.wr-no { margin-right: 6px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted-soft); }
+
+/* ── 요약: 머리 + 숫자 띠 + 목표 눈금 + AI 요약 ── */
+.wr-summary { padding: 0; overflow: hidden; }
+.wr-summary-head { padding: 20px 22px 16px; }
+.wr-summary-head h2 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 20px; font-weight: 700; }
+.wr-summary-head h2 > .num { font-size: 14px; font-weight: 500; color: var(--muted); }
+.wr-summary-head p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.wr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.wr-stat { display: flex; flex-direction: column; gap: 6px; padding: 16px 22px 18px; min-width: 0; }
+.wr-stat + .wr-stat { border-left: 1px solid var(--line); }
+.wr-stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.wr-stat-value { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wr-stat-value > .num { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); }
+.wr-stat-foot { font-size: 12.5px; color: var(--muted); }
+
+/* 목표 눈금: 목표 하나 = 눈금 하나 (ReUI 의 segmented gauge) */
+.wr-ticks-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--line); }
+.wr-ticks { flex: 1; min-width: 160px; display: flex; gap: 3px; height: 10px; }
+.wr-ticks > span { flex: 1; border-radius: 3px; background: var(--surface-3); }
+.wr-ticks > .done { background: var(--good); }
+.wr-ticks > .missed { background: var(--bad); opacity: 0.55; }
+.wr-ticks > .pending { background: repeating-linear-gradient(-45deg, var(--surface-3) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--surface-3); }
+.wr-ticks.sm { flex: none; width: 56px; min-width: 0; height: 6px; gap: 2px; }
+.wr-ticks.sm > span { border-radius: 2px; }
+.wr-legend { list-style: none; margin: 0; padding: 0; display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); }
+.wr-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.wr-legend b { color: var(--ink); font-weight: 600; }
+.wr-legend .wr-dot.pending { background: var(--muted-soft); }
+
+.wr-ai { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 14px 22px 16px; border-top: 1px solid var(--line); background: var(--surface-subtle); }
+.wr-ai > svg { flex: none; margin-top: 3px; color: var(--accent); }
+.wr-ai p { margin: 0; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.wr-ai b { margin-right: 8px; font-size: 12.5px; color: var(--ink); }
+
+/* ── 회의에서 볼 것 (위험 · 제안 · 회의 안건) ── */
+.wr-insights, .wr-assign { list-style: none; margin: 0; padding: 0; }
+.wr-insights > li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 0; }
+.wr-insights > li + li { border-top: 1px solid var(--line); }
+.wr-insights .wr-badge { justify-self: start; display: inline-flex; align-items: center; gap: 4px; }
+.wr-insight-body p { margin: 0; font-size: 14px; line-height: 1.6; word-break: keep-all; }
+.wr-insight-refs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 12.5px; }
+.wr-insight-refs a { color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-insight-refs a:hover { color: var(--accent-ink); }
+.wr-assign > li { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.wr-assign .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-assign > li > select { flex: none; width: 170px; }
+@media (max-width: 640px) {
+  .wr-insights > li { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .wr-insights .btn { justify-self: start; }
+  .wr-assign > li { flex-direction: column; align-items: stretch; gap: 5px; }
+  .wr-assign > li > select { width: 100%; }
+}
+
+/* ── 줄 (목표·할 일 공통) ── */
+.wr-row {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 10px 10px; margin: 0 -10px; border-radius: 10px; color: inherit;
+}
+a.wr-row:hover { background: var(--surface-subtle); text-decoration: none; }
+.wr-row-body { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wr-row-title { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-row-meta { font-size: 12.5px; color: var(--muted); }
+.wr-row-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 12px; color: var(--muted); }
+.wr-row-go { flex: none; color: var(--muted-soft); }
+.wr-status { font-size: 12.5px; font-weight: 700; }
+.wr-status.done { color: var(--good); }
+.wr-status.missed { color: var(--bad); }
+.wr-status.pending { color: var(--muted); }
+
+/* 목표 타임라인: 상태 동그라미를 세로 선으로 이어요 (ReUI Timeline) */
+.wr-timeline { list-style: none; margin: 0; padding: 0; }
+.wr-timeline li { position: relative; display: flex; align-items: center; gap: 14px; }
+.wr-timeline li::before {
+  content: ''; position: absolute; left: 9.5px; top: 0; bottom: 0; width: 1px; background: var(--line-strong);
+}
+.wr-timeline li:first-child::before { top: 50%; }
+.wr-timeline li:last-child::before { bottom: 50%; }
+.wr-timeline li:only-child::before { display: none; }
+.wr-timeline .wr-row { flex: 1; margin: 0; }
+.wr-node {
+  position: relative; z-index: 1; flex: none; display: grid; place-items: center;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--surface);
+}
+.wr-timeline .done .wr-node { background: var(--good); color: var(--surface); box-shadow: none; }
+.wr-timeline .missed .wr-node { background: var(--bad-soft); box-shadow: inset 0 0 0 1.5px var(--bad); color: var(--bad); }
+.wr-timeline .pending .wr-node { box-shadow: inset 0 0 0 1.5px var(--muted-soft); }
+
+/* 할 일 목록 */
+.wr-tasks li + li { border-top: 1px solid var(--line); }
+.wr-task-badge { min-width: 52px; justify-content: center; height: 24px; font-size: 12px; }
+
+/* ── 한 일: 팀원별 묶음 ── */
+.wr-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px 28px; }
+.wr-group h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 13.5px; font-weight: 700; }
+.wr-group h4 .num { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.wr-group li + li { border-top: 1px solid var(--line); }
+.wr-done { display: flex; align-items: center; gap: 8px; padding: 8px 0; color: inherit; font-size: 13.5px; }
+.wr-done .wr-no { margin: 0; }
+.wr-done .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-done:hover { text-decoration: none; }
+.wr-done:hover .grow { color: var(--accent-ink); }
+.wr-done-date { flex: none; font-size: 12px; color: var(--muted); }
+
+/* ── 팀원별 표 (ReUI Table: 머리글은 작게, 줄은 가는 선) ── */
+.wr-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.wr-table th {
+  text-align: left; padding: 8px 10px; font-size: 12px; font-weight: 600; color: var(--muted);
+  background: var(--surface-subtle); white-space: nowrap;
+}
+.wr-table th:first-child { border-radius: 8px 0 0 8px; }
+.wr-table th:last-child { border-radius: 0 8px 8px 0; }
+.wr-table td { padding: 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.wr-table tbody tr:last-child td { border-bottom: 0; }
+.wr-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.wr-who { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; }
+.wr-member-goal { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
+.wr-bar-cell { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+.wr-bar-cell .num { min-width: 1.5em; text-align: right; font-weight: 600; }
+.wr-bar { flex: 1; display: block; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.wr-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+@media (max-width: 960px) {
+  .wr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wr-stat:nth-child(3) { border-left: 0; }
+  .wr-stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 860px) {
+  .wr-page { padding: 8px 16px 48px; }
+  .wr-layout { grid-template-columns: 1fr; }
+  /* 주 목록은 위에 가로로 넘겨 보기 */
+  .wr-weeks { position: static; flex-direction: row; overflow-x: auto; }
+  .wr-weeks-sep { width: 1px; height: auto; margin: 8px 2px; }
+  .wr-week { width: auto; min-width: 150px; flex-shrink: 0; }
+}
+@media (max-width: 640px) {
+  .wr-sheet { padding: 18px 16px; }
+  .wr-summary { padding: 0; }
+  .wr-summary-head, .wr-ticks-row, .wr-ai { padding-left: 16px; padding-right: 16px; }
+  .wr-stat { padding: 14px 16px; }
+  /* 자리가 좁으면 달성 여부·완료일을 제목 아래 한 줄로 내려요 */
+  .wr-row { flex-wrap: wrap; row-gap: 2px; }
+  .wr-row-body { flex-basis: 100%; }
+  .wr-row-side { flex-direction: row; align-items: center; gap: 8px; }
+}

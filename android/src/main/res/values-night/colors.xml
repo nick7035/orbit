@@ -1,0 +1,3 @@
+<resources>
+    <color name="splash_background">@color/surface_dark</color>
+</resources>

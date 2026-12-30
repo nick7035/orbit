@@ -1,0 +1,99 @@
+erDiagram
+  teams ||--o{ github_repos : "저장소"
+  github_repos ||--o{ github_commits : "커밋"
+  users |o--o{ github_commits : "작성자(매칭되면)"
+  github_commits ||--o{ commit_coauthors : "공동 작성자"
+  users ||--o{ commit_coauthors : "참여"
+  github_commits ||--o{ commit_tasks : "#번호"
+  tasks ||--o{ commit_tasks : "연결"
+  teams ||--o{ code_documents : "코드 파일"
+  code_documents ||--o{ code_edit_stats : "통계"
+  users ||--o{ code_edit_stats : "편집 줄 수"
+  users |o--o{ github_commits : "Orbit 에서 올림"
+  github_repos ||--o{ code_branches : "브랜치"
+  github_repos |o--o{ code_documents : "저장소의 파일"
+  code_documents ||--o{ code_live_updates : "동시 편집 변경"
+  users |o--o{ code_live_updates : "고침"
+  code_documents ||--o{ code_doc_authors : "커밋 전 작성자"
+  users ||--o{ code_doc_authors : "참여"
+  teams { bigint id PK }
+  users { bigint id PK }
+  tasks { bigint id PK }
+  github_repos {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar owner "저장소 주인 (GitHub 계정·조직 이름)"
+    varchar name "저장소 이름"
+    varchar default_branch "기본 브랜치"
+    bigint connected_by FK "연결한 사람 = 리더 (users.id)"
+    timestamptz last_synced_at "마지막으로 커밋을 불러온 시각"
+    timestamptz created_at "만든 시각"
+    int sort_order "목록 순서 (작을수록 앞)"
+    varchar protected_branches "바로 커밋할 수 없는 브랜치 이름 (쉼표 구분, null 이면 기본 브랜치와 develop)"
+  }
+  github_commits {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint repo_id FK "저장소 (github_repos.id)"
+    varchar sha "커밋 해시 (저장소 안에서 중복 불가)"
+    text message "커밋 메시지"
+    bigint author_user_id FK "작성자 (users.id, Orbit 회원과 매칭될 때만)"
+    varchar author_name "GitHub 작성자 이름"
+    varchar branch "브랜치"
+    timestamptz committed_at "커밋한 시각"
+    bigint committed_by FK "Orbit 에서 커밋을 올린 사람 (users.id)"
+  }
+  commit_coauthors {
+    bigint commit_id PK, FK "커밋 (github_commits.id)"
+    bigint user_id PK, FK "공동 작성자 (users.id)"
+    int edited_lines "편집한 줄 수"
+  }
+  commit_tasks {
+    bigint commit_id PK, FK "커밋 (github_commits.id)"
+    bigint task_id PK, FK "할 일 카드 (tasks.id)"
+    varchar action "연결 방식: REF(언급), CLOSE(카드 완료 처리)"
+  }
+  code_documents {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar path "파일 경로 (팀·저장소·브랜치 안에서 중복 불가)"
+    bytea yjs_state "동시 편집 상태 (Yjs 바이너리)"
+    bigint updated_by FK "마지막으로 고친 사람 (users.id)"
+    timestamptz updated_at "마지막으로 고친 시각"
+    bigint repo_id FK "저장소 (github_repos.id, null 이면 GitHub 없이 쓰는 팀 코드 공간)"
+    varchar branch "브랜치 이름"
+    text content "마지막으로 저장된 내용"
+    varchar content_sha "content 의 지문 (git blob sha). base_sha 와 다르면 고친 파일"
+    varchar base_sha "GitHub 에 있는 내용의 지문. null 이면 새 파일"
+    boolean deleted "지운 파일 (커밋하면 GitHub 에서도 지움)"
+    boolean conflict "불러오기 충돌 표시가 들어 있는지"
+    timestamptz created_at "만든 시각"
+    varchar live_rev "동시 편집 세션 번호 (파일을 통째로 바꾸면 새로 시작)"
+    text live_base "동시 편집 세션의 시작 내용"
+    bigint live_seq "마지막으로 매긴 변경 순번"
+    bigint saved_seq "content 에 저장된 마지막 순번"
+  }
+  code_edit_stats {
+    bigint document_id PK, FK "코드 파일 (code_documents.id)"
+    bigint user_id PK, FK "편집한 회원 (users.id)"
+    date day PK "날짜"
+    int lines_edited "편집한 줄 수"
+  }
+  code_branches {
+    bigint repo_id PK, FK "저장소 (github_repos.id)"
+    varchar branch PK "브랜치 이름"
+    varchar head_sha "마지막으로 불러오거나 커밋한 커밋 해시"
+    timestamptz synced_at "마지막으로 맞춘 시각"
+  }
+  code_live_updates {
+    bigint document_id PK, FK "코드 파일 (code_documents.id)"
+    bigint seq PK "파일 안에서 변경 순번"
+    bytea data "Yjs 변경 내용 (바이너리)"
+    bigint user_id FK "고친 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  code_doc_authors {
+    bigint document_id PK, FK "코드 파일 (code_documents.id)"
+    bigint user_id PK, FK "고친 사람 (users.id)"
+    int edits "고친 횟수"
+    timestamptz last_edit_at "마지막으로 고친 시각"
+  }

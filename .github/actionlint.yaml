@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # 배포 서버(EC2) 안에 설치한 GitHub 러너의 이름표 (docs/배포-자동화.md)
+  labels:
+    - orbit-deploy

@@ -1,0 +1,49 @@
+/* 외주 마켓 AI 조각 (AiParts.jsx) */
+.ai-card { border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.ai-head h2, .ai-title { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; }
+.ai-spark { color: var(--accent); flex-shrink: 0; }
+.ai-one { font-size: 15px; margin: 6px 0 12px; line-height: 1.5; }
+.ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 20px; }
+.ai-block h4 { margin: 8px 0 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ai-block ul, .ai-quote ol { margin: 0; padding-left: 18px; line-height: 1.6; font-size: 14px; }
+.ai-note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.ai-stale { margin: 0 0 6px; font-size: 12.5px; color: var(--warn, #b26b00); }
+
+.ai-check {
+  margin-top: 10px; padding: 14px 16px; border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface)); border: 1px solid var(--line);
+}
+.ai-missing {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.ai-missing p { margin: 2px 0 0; }
+.ai-add { font-size: 13px; color: var(--accent-ink, var(--accent)); background: none; border: 0; padding: 0; box-shadow: none; }
+.ai-missing .btn { flex-shrink: 0; }
+
+.ai-analysis { padding: 14px 16px; border-radius: 12px; background: var(--surface); margin: 12px 0; }
+.ai-tabs { display: flex; gap: 4px; margin: 4px 0 10px; border-bottom: 1px solid var(--line); }
+.ai-tabs button {
+  border: 0; background: transparent; padding: 8px 12px; font: inherit; font-size: 13.5px;
+  color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer;
+}
+.ai-tabs button.is-on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.ai-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.ai-table th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.ai-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); }
+.ai-level { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); }
+.ai-level.is-easy { color: var(--good); }
+.ai-level.is-hard { color: var(--bad); }
+.ai-quote .btn { margin-top: 10px; }
+.ai-fit { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
+.ai-fit.is-high { color: var(--good); }
+.ai-fit.is-mid { color: var(--warn, #b26b00); }
+.ai-fit.is-low { color: var(--muted); }
+.ai-td-right { text-align: right; white-space: nowrap; width: 1%; }
+.ai-td-layer { width: 90px; white-space: nowrap; vertical-align: top; }
+.ai-gap { margin-top: 10px; }
+.ai-task { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.ai-task.is-off .grow { color: var(--muted); text-decoration: line-through; }
+.ai-who { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink, var(--accent)); }
+.ai-profile-pick { max-width: 320px; margin: 4px 0 0; }

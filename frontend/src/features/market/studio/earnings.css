@@ -1,0 +1,95 @@
+/* 수익·출금 */
+.er-summary, .er-account, .er-withdraw, .er-history { display: grid; gap: 12px; }
+.er-summary > *, .er-account h2, .er-withdraw h2, .er-history h2, .er-withdraw p, .er-history p { margin: 0; }
+.er-big { display: block; font-size: 30px; line-height: 1.2; }
+.er-stats { display: flex; gap: 28px; flex-wrap: wrap; margin: 0; }
+.er-stats div { display: flex; flex-direction: column; gap: 2px; }
+.er-stats dt { font-size: 12.5px; color: var(--muted); }
+.er-stats dd { margin: 0; font-weight: 700; }
+.er-form { display: grid; gap: 10px; max-width: 420px; }
+.er-account-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.er-account-row p { margin: 0; }
+.er-withdraw .field { max-width: 320px; }
+.er-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.er-list li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.er-list li:first-child { border-top: 0; }
+
+/* 달별 수익 그래프 (EarningsChart). 막대 색 --er-bar 는 넓은 화면에서 마켓 주황으로 바꿔요 (desktop.css) */
+.er-chart { --er-bar: var(--tab-mark, #ff582e); container-type: inline-size; display: grid; gap: 22px; }
+:root[data-theme='dark'] .er-chart { --er-bar: #4b8bf5; }
+.er-chart h2, .er-chart p, .er-chart dl, .er-chart dd { margin: 0; }
+.er-chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.er-month { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 4px !important; }
+.er-month span { font-size: 14px; color: var(--muted); }
+.er-month strong { font-size: 30px; line-height: 1.2; letter-spacing: -0.03em; }
+.er-range { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+.er-range button {
+  min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none; box-shadow: none;
+  color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.er-range button:hover { color: var(--ink); }
+.er-range button.is-on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+:root[data-theme='dark'] .er-range button.is-on { background: var(--line-strong); }
+.er-range button:focus-visible, .er-toggle:focus-visible { outline: 2px solid var(--er-bar); outline-offset: 1px; }
+
+.er-plot { --axis: 46px; --foot: 42px; position: relative; height: 282px; padding: 34px 0 var(--foot) var(--axis); }
+.er-grid { position: absolute; inset: 34px 0 var(--foot) var(--axis); }
+.er-grid span { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.er-grid span:first-child { background: var(--line-strong); }
+.er-grid i {
+  position: absolute; right: calc(100% + 10px); top: 0; transform: translateY(-50%); white-space: nowrap;
+  color: var(--muted); font-style: normal; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.er-bars { position: relative; display: flex; height: 100%; margin: 0; padding: 0; list-style: none; }
+.er-bars li { position: relative; flex: 1 1 0; min-width: 0; height: 100%; outline: none; }
+.er-col { position: absolute; inset: 0; border-radius: 8px 8px 0 0; }
+.er-bars li.is-hover .er-col { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.er-bars li:focus-visible .er-col { box-shadow: inset 0 0 0 2px var(--er-bar); }
+.er-bar {
+  position: absolute; bottom: 0; left: 50%; width: min(24px, 62%); height: max(var(--h), 3px); transform: translateX(-50%);
+  border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--er-bar) 42%, var(--surface)); transform-origin: bottom;
+  transition: background .18s; animation: er-grow .6s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 35ms) backwards;
+}
+.er-bars .is-now .er-bar, .er-bars .is-hover .er-bar { background: var(--er-bar); }
+@keyframes er-grow { from { transform: translateX(-50%) scaleY(0); } }
+.er-cap {
+  position: absolute; left: 50%; bottom: calc(var(--h) + 7px); transform: translateX(-50%); white-space: nowrap;
+  color: var(--ink); font-size: 12.5px; font-weight: 700; animation: er-in .3s .45s backwards;
+}
+@keyframes er-in { from { opacity: 0; } }
+.er-tip {
+  position: absolute; z-index: 2; left: 50%; bottom: calc(var(--h) + 8px); transform: translateX(-50%); display: grid; gap: 1px;
+  padding: 8px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); white-space: nowrap; pointer-events: none; font-size: 12px;
+}
+.er-tip b { font-size: 14.5px; }
+.er-tip span { opacity: .78; }
+.er-x { position: absolute; top: calc(100% + 9px); left: 0; right: 0; text-align: center; color: var(--muted); font-size: 12.5px; line-height: 1.25; }
+.er-x em { font-style: normal; }
+.er-x small { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: 11px; font-weight: 400; }
+.er-bars .is-now .er-x { color: var(--ink); font-weight: 700; }
+.er-none {
+  position: absolute; inset: 34px 0 var(--foot) var(--axis); display: grid; place-content: center; text-align: center;
+  color: var(--muted); font-size: 14px; line-height: 1.6; pointer-events: none;
+}
+
+.er-chart-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--line); }
+.er-chart-foot dl { display: flex; flex-wrap: wrap; gap: 10px 32px; }
+.er-chart-foot dt { font-size: 12.5px; color: var(--muted); }
+.er-chart-foot dd { font-weight: 700; }
+.er-toggle { min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: none; box-shadow: none; color: var(--ink-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.er-toggle:hover { background: var(--surface-2); }
+.er-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.er-table th, .er-table td { padding: 9px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+.er-table th:first-child { text-align: left; font-weight: 500; }
+.er-table thead th { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+.er-table td:last-child { font-weight: 700; }
+
+@container (max-width: 480px) {
+  .er-plot { --axis: 40px; }
+  .is-many .er-x em { display: none; }
+  /* 좁은 화면에서는 양 끝 달의 설명이 카드 밖으로 나가지 않게 */
+  .er-tip.is-first { left: 0; transform: none; }
+  .er-tip.is-last { left: auto; right: 0; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .er-bar, .er-cap { animation: none; transition: none; } }
+@media (forced-colors: active) { .er-bar { background: CanvasText; } .er-bars .is-now .er-bar, .er-bars .is-hover .er-bar { background: Highlight; } }

@@ -1,0 +1,25 @@
+/* 넓은 화면(1080px 이상)의 내 정보 · 팀 설정. 좁은 화면은 예전 모양 그대로예요 */
+@media (min-width: 1080px) {
+  .ws-shell :is(.profile-desktop,.settings-desktop) .title { font-size: clamp(26px,2.1vw,34px); line-height: 1.25; letter-spacing: -.045em; font-weight: 780; }
+  .ws-shell .profile-desktop > .title::after { content: ''; display: inline-block; width: .23em; height: .23em; margin-left: 5px; border-radius: 50%; background: #ff6540; }
+  .ws-shell .profile-desktop { display: grid; width: 100%; max-width: 1160px; grid-template-columns: clamp(210px,20vw,300px) minmax(0,1fr); align-items: start; gap: 18px 24px; padding: 34px 36px 60px; }
+  .profile-desktop > .title { grid-column: 1/-1; padding-bottom: 22px; border-bottom: 1px solid var(--line); margin: 0 0 8px; }
+  .profile-summary { display: grid; gap: 16px; grid-row: 2 / span 4; }
+  .profile-desktop > :not(.profile-summary,.title) { grid-column: 2; }
+  .profile-summary .info-list { display: grid; grid-template-columns: 1fr; gap: 5px; overflow-wrap: anywhere; }
+  .profile-summary dd { margin: 0 0 12px; }
+  .ws-shell .profile-desktop .card { margin: 0 0 14px; padding: 24px; background: var(--surface); border: 1px solid var(--line); }
+  .ws-shell .profile-desktop .card { margin: 0; }
+  .ws-shell .profile-desktop .card h2 { font-size: 18px; letter-spacing: -.035em; margin-bottom: 16px; }
+  .ws-shell .settings-desktop { display: grid; width: 100%; max-width: 1160px; grid-template-columns: clamp(200px,18vw,250px) minmax(0,1fr); align-items: start; gap: 18px 24px; padding: 34px 36px 60px; }
+  .settings-desktop > :is(.team-header,.settings-failed) { grid-column: 1/-1; }
+  .ws-shell .settings-desktop > .team-header .title { line-height: 1.15; }
+  .settings-desktop > .team-header { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin: 0 0 8px; }
+  .settings-desktop > .tabs[role=tablist] { --pill-bg: var(--ink); position: sticky; top: 16px; flex-direction: column; align-items: stretch; margin: 0; padding: 8px; gap: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: none; }
+  .settings-desktop > .tabs .tab { flex: none; justify-content: flex-start; text-align: left; font-size: 14px; padding: 13px 16px; border: none; border-radius: 10px; }
+  .ws-shell .settings-desktop > .tabs .tab.active { background: var(--ink); color: var(--bg); }
+  .settings-content { min-width: 0; }
+  .settings-content .card { padding: 24px; border: 1px solid var(--line); }
+  .settings-content > .card:first-child { margin-top: 0; }
+  .ws-shell :is(.profile-desktop,.settings-content) .card { border-radius: 17px; box-shadow: none; }
+}

@@ -1,0 +1,423 @@
+/* Orbit 의 index.css 보다 먼저 들어가서, 겹치는 값이 이기게 .cm-app 을 앞에 붙여요 */
+.cm-edit { max-width: 1040px; margin: 0 auto; }
+
+/* 머리: 위치 · 제목 · 한 줄 설명 */
+.cm-edit-head { margin-bottom: 20px; }
+.cm-edit-crumb { font-size: 12.5px; color: var(--muted); }
+.cm-app .cm-edit-crumb a { color: var(--muted); }
+.cm-app .cm-edit-crumb a:hover { color: var(--ink); }
+.cm-app .cm-edit-head h1 { margin: 6px 0 4px; }
+.cm-edit-head p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+/* 왼쪽은 쓰는 칸, 오른쪽은 확인과 올리기. 좁으면 오른쪽이 아래로 내려가요 */
+.cm-edit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 20px; align-items: start; }
+.cm-edit-side { position: sticky; top: 16px; display: grid; gap: 12px; }
+
+/* 쓰는 칸은 한 장. 부분 사이는 가는 선 하나로만 나눠요 (ReUI List) */
+.cm-app .cm-edit fieldset {
+  min-width: 0; margin: 0; padding: 0; border: 0; display: grid;
+  background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-sheet);
+}
+.cm-edit-main > section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 26px 24px; }
+.cm-edit-main > section + section { border-top: 1px solid var(--line); }
+.cm-edit-main > section > * { grid-column: 1 / -1; min-width: 0; }
+.cm-edit-main > section > .is-half { grid-column: auto; }
+.cm-app .cm-edit h2 { display: flex; align-items: center; gap: 8px; font-size: 16.5px; font-weight: 700; }
+.cm-edit-main > section > h2 + .cm-edit-hint { margin-top: -10px; }
+.cm-edit .cm-muted { font-size: 12.5px; }
+.cm-edit-badge {
+  padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); font-size: 11.5px; font-weight: 600;
+}
+.cm-edit-badge.is-need { background: var(--accent-soft); color: var(--accent-ink); }
+
+/* 칸 */
+.cm-edit-field { display: grid; gap: 6px; align-content: start; }
+.cm-edit-field :is(input:not([type='file']), select, textarea) { width: 100%; }
+/* 여러 줄 칸은 쓴 만큼 늘어나요 (지원하지 않는 브라우저는 rows 크기 그대로) */
+.cm-app .cm-edit-field textarea { field-sizing: content; min-height: 40px; max-height: 360px; resize: vertical; }
+.cm-app .cm-edit-field :is(input, select, textarea)[aria-invalid='true'] { border-color: var(--bad); }
+/* 코드 글꼴에 한글이 없어서 한글은 본문 글꼴로 보여요 */
+.cm-app .cm-edit-field .mono { font-family: 'IBM Plex Mono', 'Wanted Sans Variable', 'Wanted Sans', monospace; }
+.cm-edit-label { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cm-edit-required { color: var(--accent-ink); font-size: 12px; }
+.cm-edit-count { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.cm-edit-count.is-over { color: var(--bad); }
+.cm-edit-hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.cm-edit-notes { margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 500; overflow-wrap: anywhere; }
+.cm-edit-ai-label { display: inline-block; margin-right: 5px; padding: 0 4px; border: 1px solid currentColor; border-radius: 4px; }
+.cm-app .cm-edit-notes button,
+.cm-app .cm-edit-notes button:hover:not(:disabled) {
+  min-height: 28px; margin-left: 6px; padding: 0; vertical-align: baseline;
+  background: none; box-shadow: none; color: var(--accent-ink); font: inherit;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > select {
+  background: var(--warn-soft);
+  border-color: var(--warn);
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > :is(input, textarea) {
+  background: color-mix(in srgb, var(--warn-soft) 45%, var(--surface));
+  border-color: var(--warn);
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > :is(input, textarea)::selection {
+  background: var(--warn); color: var(--surface);
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > .cm-edit-code {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > .cm-edit-code textarea::selection {
+  background: color-mix(in srgb, var(--warn) 40%, transparent); color: transparent;
+}
+.cm-app .cm-edit-field:has(> .cm-edit-notes[data-highlight]) > .cm-edit-code:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--warn), 0 0 0 3px var(--accent-ring);
+}
+.cm-edit .is-bad { color: var(--bad); }
+.cm-edit .is-warn { color: var(--warn); }
+.cm-edit .is-good { color: var(--good); }
+.cm-app .cm-edit-add { justify-self: start; }
+
+/* 눌러서 고르는 이름표. 고른 것은 진하게 */
+.cm-edit-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-app .cm-edit-tag {
+  min-height: 32px; max-width: 100%; padding: 4px 12px; border-radius: 10px; white-space: normal;
+  background: var(--surface); color: var(--ink-2); font-size: 13px; box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.cm-app .cm-edit-tag:hover:not(:disabled) { background: var(--surface-2); }
+.cm-app .cm-edit-tag[aria-pressed='true'] { background: var(--ink); color: var(--surface); box-shadow: none; }
+/* 고른 것 위에 올려도 글자가 안 사라지게, 진한 색을 조금만 옅게 해요 */
+.cm-app .cm-edit-tag[aria-pressed='true']:hover:not(:disabled) { background: var(--ink-2); }
+.cm-app .cm-edit-tag.is-write { color: var(--muted); background: transparent; box-shadow: none; outline: 1px dashed var(--line-strong); outline-offset: -1px; }
+.cm-app .cm-edit-tag.is-write:focus-visible { outline: 2px solid var(--accent); }
+
+.cm-edit-choices { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.cm-edit-choice .seg { justify-self: start; flex-wrap: wrap; }
+/* 고른 것은 도구·모델 이름표처럼 진하게 칠해서 바로 보이게 해요 */
+.cm-app .cm-edit-choice .seg-btn.is-on { background: var(--ink); color: var(--surface); box-shadow: none; }
+.cm-app .cm-edit-choice .seg-btn.is-on:hover { background: var(--ink-2); color: var(--surface); }
+.cm-edit-thirds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+/* 사진: 점선 칸에 끌어다 놓거나 눌러서 골라요 */
+.cm-app .cm-edit-drop {
+  display: grid; gap: 4px; justify-items: center; width: 100%; min-height: 96px; padding: 18px 16px; text-align: center; white-space: normal;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-subtle); color: var(--ink-2);
+}
+.cm-app .cm-edit-drop:hover:not([aria-disabled='true']), .cm-app .cm-edit-drop.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.cm-app .cm-edit-drop[aria-disabled='true'] { cursor: default; opacity: .7; }
+.cm-edit-drop strong { font-size: 13.5px; }
+.cm-edit-drop span { font-size: 12px; font-weight: 500; color: var(--muted); }
+.cm-edit-images { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; }
+.cm-edit-images > li { display: flex; flex-direction: column; padding: 6px; border: 2px solid transparent; border-radius: var(--radius-md); cursor: grab; transition: border-color .12s, opacity .12s; }
+.cm-edit-images > li.is-dragging { opacity: .4; }
+.cm-edit-images > li.is-drop { border-color: var(--accent); background: var(--accent-soft); }
+.cm-edit-image-frame { position: relative; }
+.cm-edit-images img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-sm); background: var(--surface-2); }
+.cm-edit-image-no { position: absolute; top: 6px; left: 6px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / .6); color: #fff; font-size: 12px; font-weight: 700; }
+.cm-edit-image-main { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 6px; background: #1b64da; box-shadow: 0 0 0 2px #fff; color: #fff; font-size: 11.5px; font-weight: 700; }
+.cm-edit-images p { min-height: 0; margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.cm-edit-images p:empty { display: none; }
+.cm-edit-image-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 6px; }
+.cm-edit-image-actions > .btn-ghost { margin-left: auto; }
+.cm-edit-image-move { display: inline-flex; gap: 4px; }
+.cm-edit-image-move .btn { min-width: 30px; padding: 0 6px; }
+.cm-edit-image-tomain { margin-top: 6px; width: 100%; }
+/* 지운 사진: 흐리게 작게, 되살리기 버튼과 함께 */
+.cm-edit-removed { display: grid; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-subtle); box-shadow: inset 0 0 0 1px var(--line); }
+.cm-edit-removed p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.cm-edit-removed ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cm-edit-removed li { display: grid; gap: 6px; justify-items: start; width: 96px; }
+.cm-edit-removed img { display: block; width: 96px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: var(--radius-sm); opacity: .55; filter: grayscale(.6); }
+.cm-edit-no-preview { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--muted); font-size: 12px; }
+.cm-edit-removed .cm-edit-no-preview { width: 96px; }
+
+/* 프롬프트: 번호 동그라미 + 내용 */
+.cm-edit-prompts { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.cm-edit-prompts > li { display: grid; grid-template-columns: 28px minmax(0, 1fr); grid-auto-flow: column; gap: 10px; align-items: start; }
+.cm-edit-prompt-number {
+  display: grid; place-items: center; width: 28px; height: 28px; margin-top: 6px; border-radius: 50%;
+  background: var(--ink); color: var(--surface); font-size: 12.5px; font-weight: 700;
+}
+.cm-edit-prompt-body { display: grid; gap: 8px; min-width: 0; }
+
+/* 역할: 역할마다 가는 선으로 나눠요. 위쪽에 역할 · 도구 · 모델 · 생각 깊이, 아래에 한 줄 설명 */
+.cm-edit-roles { margin: 0; padding: 0; list-style: none; }
+.cm-edit-roles > li { position: relative; display: grid; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); }
+.cm-edit-roles > li:last-child { padding-bottom: 0; }
+/* 모델 이름이 가장 길어서 그 열을 넓게 줘요 */
+.cm-edit-role-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(0, 1.05fr); gap: 10px; padding-right: 56px; }
+.cm-edit-role-grid > .is-half { grid-column: auto; min-width: 0; }
+.cm-edit-role-remove { position: absolute; top: 10px; right: -8px; }
+.cm-edit-role-name { display: none; }
+
+/* 설정: 하나씩 접혀 있는 줄. 삭제 버튼은 summary 안에 둘 수 없어서 오른쪽 위에 겹쳐요 */
+.cm-edit-setups { margin: 0; padding: 0; list-style: none; }
+.cm-edit-setups > li { position: relative; border-top: 1px solid var(--line); }
+.cm-edit-setup-remove { position: absolute; top: 12px; right: -8px; }
+.cm-edit-setups details[open] { padding-bottom: 16px; }
+.cm-app .cm-edit-setups summary {
+  display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 56px 8px 0;
+  cursor: pointer; list-style: none;
+}
+.cm-edit-setups details[open] summary { margin-bottom: 8px; }
+.cm-edit-setups summary::-webkit-details-marker { display: none; }
+.cm-edit-setups summary::before { content: '▸'; color: var(--muted); }
+.cm-edit-setups details[open] summary::before { content: '▾'; }
+.cm-edit-setup-text { display: grid; flex: 1; min-width: 0; }
+.cm-edit-setup-kicker { font-size: 12px; color: var(--muted); }
+.cm-edit-setup-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
+.cm-edit-setup-mark { flex-shrink: 0; font-size: 12px; font-weight: 600; }
+.cm-edit-setup-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cm-edit-setup-body > * { grid-column: 1 / -1; min-width: 0; }
+.cm-edit-setup-body > .is-half { grid-column: auto; }
+
+/* 설정 내용: 다른 칸과 같은 바탕. 뒤의 pre 가 글자와 칠한 줄을, 앞의 textarea 가 쓰기를 맡아요 */
+.cm-edit-code { max-height: 360px; overflow: auto; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1.5px transparent; }
+.cm-edit-code:hover { background: var(--surface-hover); }
+.cm-edit-code:focus-within { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 3px var(--accent-ring); }
+html[data-theme='dark'] .cm-edit-code:not(:focus-within) { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.cm-edit-code-inner { position: relative; display: grid; }
+.cm-edit-code-inner > * {
+  grid-area: 1 / 1; margin: 0; padding: 12px 14px; border: 0; border-radius: 0; min-height: 120px;
+  font: 12.5px / 1.65 'IBM Plex Mono', 'Wanted Sans Variable', 'Wanted Sans', monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2;
+}
+.cm-edit-code pre { color: var(--ink); }
+.cm-edit-code pre > span { display: block; margin: 0 -14px; padding: 0 14px; }
+.cm-edit-code pre > .is-bad { background: var(--bad-soft); color: var(--bad); }
+.cm-edit-code pre > .is-warn { background: var(--warn-soft); }
+/* 공용 textarea:hover 가 바탕을 칠해 글자를 가리지 않게 한 단계 더 좁혀요 */
+.cm-app .cm-edit-code .cm-edit-code-inner textarea {
+  /* 공용 입력 칸 규칙보다 뒤의 pre 에 맞춰요 */
+  padding: 12px 14px; line-height: 1.65; border-radius: 0; min-height: 120px;
+  width: 100%; height: 100%; max-height: none; resize: none; overflow: hidden; field-sizing: fixed;
+  background: transparent; color: transparent; caret-color: var(--accent); box-shadow: none; outline: none;
+}
+.cm-app .cm-edit-code textarea::placeholder { color: var(--muted); }
+.cm-app .cm-edit-code textarea::selection { background: var(--accent-ring); color: transparent; }
+.cm-edit-code + .cm-edit-notes { display: grid; gap: 6px; }
+.cm-edit-code + .cm-edit-notes li { padding: 8px 12px; border-radius: var(--radius-sm); background: var(--bad-soft); }
+.cm-edit-code + .cm-edit-notes li.is-warn { background: var(--warn-soft); }
+
+/* 막혔던 곳: 칸은 다른 칸과 같고, 이름표만 빨강 · 초록 */
+.cm-edit-bad .cm-edit-label label { color: var(--bad); }
+.cm-edit-good .cm-edit-label label { color: var(--good); }
+
+/* 오른쪽 칸 */
+.cm-edit-card { display: grid; gap: 12px; padding: 18px; background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-sheet); }
+.cm-app .cm-edit-card h2 { font-size: 14.5px; }
+.cm-edit-check { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.cm-edit-check li { display: flex; gap: 8px; }
+.cm-edit-check li > span:first-child { width: 14px; text-align: center; font-weight: 700; }
+.cm-edit-check .is-done { color: var(--ink); }
+.cm-edit-check .is-done > span:first-child { color: var(--good); }
+.cm-edit-check li.is-bad { font-weight: 600; }
+.cm-edit-optional { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.cm-app .cm-edit-submit { width: 100%; min-height: 46px; }
+/* 임시저장: 올리기 버튼 아래, 한 단계 약하게 */
+.cm-app .cm-edit-save { width: 100%; min-height: 40px; }
+.cm-edit-reason { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
+.cm-edit-card .error-banner { margin: 0; }
+.cm-edit-tips ul { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
+
+.cm-edit-summary { display: grid; gap: 6px; padding: 12px; border-radius: var(--radius-md); background: var(--surface-subtle); }
+.cm-edit-summary:focus-visible { outline: 2px solid var(--accent); }
+.cm-edit-summary p { margin: 0; }
+.cm-edit-confirm { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.cm-edit-confirm input { flex: none; width: 16px; height: 16px; margin: 0; }
+.cm-app .cm-edit-summary h3 { font-size: 13px; }
+.cm-edit-summary ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.cm-edit-summary ul + h3 { margin-top: 8px; }
+.cm-edit-summary li { display: grid; }
+.cm-edit-summary li span { color: var(--muted); }
+.cm-app .cm-edit-summary button {
+  justify-self: start; min-height: 28px; padding: 0; background: none; color: var(--accent-ink); font-size: 12.5px; text-align: left;
+  text-decoration: underline; text-underline-offset: 3px; white-space: normal;
+}
+
+.cm-edit-notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  margin-bottom: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--accent-soft); font-size: 13px;
+}
+.cm-edit-notice p { margin: 0; }
+.cm-edit-conflict { justify-content: flex-start; gap: 8px; margin-top: 12px; }
+.cm-edit-conflict p { flex-basis: 100%; }
+.cm-edit-undo { position: sticky; bottom: 16px; z-index: 5; }
+.cm-edit-undo p {
+  display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin: 16px auto 0; padding: 8px 8px 8px 16px;
+  border-radius: var(--radius-md); background: var(--card-elevated); box-shadow: var(--shadow-pop); font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .cm-edit-layout { grid-template-columns: minmax(0, 1fr); }
+  .cm-edit-side { position: static; }
+}
+@media (max-width: 640px) {
+  .cm-edit-main > section { padding: 22px 16px; }
+  .cm-edit-main > section > .is-half, .cm-edit-setup-body > .is-half { grid-column: 1 / -1; }
+  .cm-edit-thirds { grid-template-columns: minmax(0, 1fr); }
+  .cm-edit-prompts > li { grid-template-columns: 24px minmax(0, 1fr); grid-auto-flow: row; }
+  .cm-edit-prompts > li > .btn { grid-column: 2; justify-self: end; }
+  .cm-edit-prompt-number { width: 24px; height: 24px; font-size: 12px; }
+  /* 좁으면 상태 글을 이름 아래로 내려서 이름이 덜 잘려요 */
+  .cm-app .cm-edit-setups summary { flex-wrap: wrap; row-gap: 2px; }
+  .cm-edit-setup-text { flex-basis: calc(100% - 24px); }
+  .cm-edit-setup-mark { margin-left: 21px; }
+}
+
+/* md 파일 불러오기 (이름표 오른쪽) */
+.cm-edit-label { flex-wrap: wrap; align-items: baseline; }
+.cm-edit-file { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-left: auto; font-weight: 500; }
+.cm-edit-file .cm-link-button { min-height: 0; padding: 0; background: transparent; color: var(--accent-ink); font-size: 12.5px; font-weight: 600; }
+.cm-edit-file .cm-link-button:hover { background: transparent; text-decoration: underline; }
+.cm-edit-file-error { color: var(--bad); font-size: 12.5px; }
+
+/* AI에게 정리 맡기기 (맨 위) */
+.cm-ai-fill { margin-bottom: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sheet); font-size: 13.5px; }
+.cm-ai-fill-steps { display: grid; gap: 14px; margin: 14px 0 8px; padding-left: 20px; }
+.cm-ai-fill-steps p { margin: 0 0 8px; }
+.cm-ai-fill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.cm-ai-fill textarea { width: 100%; min-height: 96px; max-height: 320px; field-sizing: content; resize: vertical; }
+.cm-app .cm-ai-fill textarea.mono { font-family: 'IBM Plex Mono', 'Wanted Sans Variable', 'Wanted Sans', monospace; font-size: 12.5px; }
+.cm-ai-fill-template { margin-top: 8px; }
+.cm-ai-fill-template > summary { width: fit-content; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+.cm-ai-fill-template .cm-code { max-height: 280px; overflow: auto; margin: 8px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-2); font-size: 12px; line-height: 1.55; white-space: pre-wrap; }
+.cm-ai-fill-result { margin: 8px 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.cm-ai-fill-result.is-bad { background: var(--bad-soft, var(--warn-soft)); color: var(--bad); }
+.cm-ai-fill-diff { margin: 8px 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warn-soft); }
+.cm-ai-fill-diff > p { margin: 0 0 8px; }
+.cm-ai-fill-diff > p b { margin-right: 6px; color: var(--warn); }
+.cm-ai-fill-diff ul { display: grid; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.cm-ai-fill-diff li { display: grid; grid-template-columns: 9em minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; }
+.cm-ai-fill-diff-label { font-weight: 600; }
+.cm-ai-fill-diff-values { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.cm-ai-fill-diff-values .cm-muted { display: inline-block; min-width: 3.5em; font-size: 12px; }
+@media (max-width: 640px) {
+  .cm-ai-fill-diff li { grid-template-columns: minmax(0, 1fr); }
+  .cm-ai-fill-diff li .btn { justify-self: start; }
+}
+
+/* ── Orbit 팀에서 가져오기 ── */
+.cm-import { margin-bottom: 12px; padding: 16px 20px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sheet); font-size: 13.5px; }
+.cm-import p { margin: 6px 0; }
+.cm-import-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+.cm-import-choose { align-items: flex-end; margin-top: 14px; }
+.cm-import-choose label { display: grid; gap: 4px; min-width: 0; font-weight: 600; }
+.cm-import-choose select { max-width: 260px; }
+.cm-import-part { margin-top: 16px; }
+.cm-import-part h3 { margin: 0 0 6px; font-size: 13.5px; }
+.cm-import-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cm-import-cards { max-height: 280px; overflow: auto; gap: 4px; }
+.cm-import-check { display: inline-flex; align-items: flex-start; gap: 8px; min-width: 0; cursor: pointer; }
+.cm-import-check input { flex: none; margin-top: 3px; }
+.cm-import-check > span { min-width: 0; overflow-wrap: anywhere; }
+.cm-import-note { color: var(--warn); font-size: 12.5px; }
+.cm-import-note.is-bad { color: var(--bad); }
+.cm-import-preview > summary { width: fit-content; color: var(--muted); font-size: 12.5px; cursor: pointer; }
+.cm-import .cm-code { max-height: 240px; overflow: auto; margin: 6px 0 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--surface-2); font-size: 12px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-import-result { margin: 8px 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.cm-import-result.is-bad { background: var(--bad-soft, var(--warn-soft)); color: var(--bad); }
+
+/* ── 목업에 맞춘 모양 (위 규칙을 덮어요) ── */
+.cm-edit { max-width: none; }
+.cm-edit-crumb { font-size: 13px; }
+.cm-app .cm-edit-crumb a { text-decoration: none; }
+.cm-app .cm-edit-head h1 { margin: 20px 0 6px; font-size: 28px; }
+.cm-edit-head p { font-size: 15px; }
+.cm-edit-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+.cm-app .cm-edit h2 { font-size: 17px; }
+.cm-app .cm-edit-card h2 { font-size: 16px; }
+
+/* 필수 · 선택: 바탕 없이 글자만 */
+.cm-edit-badge { padding: 0; background: transparent; font-size: 12px; font-weight: 500; }
+.cm-edit-badge.is-need { background: transparent; font-weight: 600; }
+
+/* 입력 칸: 테두리 없는 회색, 목업처럼 조금 크게 */
+.cm-app .cm-edit :is(input:not([type='file']):not([type='checkbox']), select) { min-height: 44px; padding: 0 14px; border-radius: 12px; }
+.cm-app .cm-edit select:not([multiple]):not([size]) { padding-right: 36px; }
+.cm-app .cm-edit textarea { padding: 10px 14px; border-radius: 12px; line-height: 1.55; }
+.cm-edit-code { border-radius: 12px; }
+
+/* 도구 · 모델 · 스택 · 설정 종류: 회색 칸, 고르면 진하게 */
+.cm-edit-tags { gap: 8px; }
+.cm-app .cm-edit-tag { min-height: 38px; padding: 4px 14px; background: var(--surface-2); color: var(--ink-2); font-size: 14px; box-shadow: none; }
+.cm-app .cm-edit-tag:hover:not(:disabled) { background: var(--surface-hover); color: var(--ink); }
+.cm-app .cm-edit-tag[aria-pressed='true'] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.cm-app .cm-edit-tag[aria-disabled='true'] { cursor: default; }
+.cm-app .cm-edit-tag[aria-pressed='true'][aria-disabled='true']:hover { background: var(--ink); color: var(--surface); }
+.cm-edit-tag-from { margin-left: 4px; font-size: 11px; font-weight: 600; }
+
+/* 생각 깊이 · 요금제 · 코딩 경험: 회색 바탕에 고른 것만 흰 칸 */
+.cm-app .cm-edit-choice .seg { padding: 3px; border-radius: 12px; background: var(--surface-3); }
+/* 어두운 화면: 바탕이 고른 칸보다 어두워야 고른 것이 보여요 */
+html[data-theme='dark'] .cm-app .cm-edit-choice .seg { background: var(--well); }
+.cm-app .cm-edit-choice .seg-btn { min-height: 36px; border-radius: 9px; color: var(--ink-2); font-size: 13px; font-weight: 500; }
+.cm-app .cm-edit-choice .seg-btn.is-on,
+.cm-app .cm-edit-choice .seg-btn.is-on:hover { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sheet); }
+html[data-theme='dark'] .cm-app .cm-edit-choice .seg-btn.is-on { background: var(--surface-hover); }
+
+/* 프롬프트 번호: 상세와 같은 테두리 동그라미 */
+.cm-edit-prompt-number {
+  margin-top: 8px; box-sizing: border-box; border: 1.5px solid var(--line-strong); background: transparent; color: var(--ink-2);
+  font-family: var(--font-mono); font-weight: 600; font-size: 13px;
+}
+
+/* 사진 놓는 칸 */
+.cm-app .cm-edit-drop { min-height: 80px; border-radius: 12px; }
+
+/* 오른쪽: 확인 목록은 동그라미 체크 */
+.cm-edit-card { gap: 12px; padding: 20px 22px; }
+.cm-edit-check { gap: 10px; font-size: 14px; }
+.cm-edit-check li { align-items: center; }
+.cm-edit-check li > span:first-child {
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface-2); color: var(--muted); font-size: 12px;
+}
+.cm-edit-check .is-done > span:first-child { background: var(--good-soft); color: var(--good); }
+.cm-edit-check li.is-bad > span:first-child { background: var(--bad-soft); color: var(--bad); }
+.cm-edit-optional { font-size: 13px; }
+.cm-app .cm-edit-submit { min-height: 48px; border-radius: 12px; font-size: 15px; }
+.cm-edit-tips ul { font-size: 13.5px; color: var(--ink-2); }
+
+/* AI에게 정리 맡기기 상자도 같은 흰 판으로 */
+.cm-ai-fill { padding: 16px 20px; border-radius: var(--radius-xl); }
+
+@media (max-width: 900px) {
+  .cm-edit-layout { grid-template-columns: minmax(0, 1fr); }
+  .cm-edit-side { position: static; }
+}
+
+
+/* ── 빠르게 채우기: 가져오기 · AI 정리 (맨 위, 눈에 띄게) ── */
+.cm-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.cm-quick-intro { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.cm-quick-intro h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.cm-quick-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+.cm-quick > .cm-import, .cm-quick > .cm-ai-fill { margin: 0; }
+/* 펼친 쪽은 한 줄을 다 써요 */
+.cm-quick > details[open] { grid-column: 1 / -1; }
+.cm-quick .cm-quick-head { display: flex; align-items: center; gap: 14px; list-style: none; cursor: pointer; }
+.cm-quick .cm-quick-head::-webkit-details-marker { display: none; }
+.cm-quick-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
+.cm-quick-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.cm-quick-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+.cm-quick-desc { color: var(--muted); font-size: 13px; }
+.cm-quick-go { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 8px 14px; border-radius: 10px; background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 600; }
+.cm-quick-head:hover .cm-quick-go { background: var(--surface-hover); }
+.cm-quick-go svg { transition: transform .15s; }
+.cm-quick > details[open] .cm-quick-go svg { transform: rotate(180deg); }
+.cm-quick-head:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 4px; border-radius: var(--radius-sm); }
+@media (max-width: 720px) {
+  .cm-quick { grid-template-columns: minmax(0, 1fr); }
+  .cm-quick-go { padding: 6px 10px; }
+}
+.cm-quick > details[open] > .cm-quick-head { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .cm-edit-role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cm-edit-role-grid { grid-template-columns: minmax(0, 1fr); padding-right: 0; padding-top: 28px; }
+  .cm-edit-role-name { display: block; position: absolute; top: 16px; left: 0; margin: 0; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+  .cm-edit-main > section > .cm-edit-roles .is-half { grid-column: 1 / -1; }
+}

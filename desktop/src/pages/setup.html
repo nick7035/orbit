@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <title>Orbit · 서버 주소</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="titlebar">
+    <button type="button" id="app-menu" class="titlebar-menu" aria-label="앱 메뉴" title="앱 메뉴">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <span class="titlebar-sep" aria-hidden="true"></span>
+  </header>
+  <main class="center">
+    <form class="card" id="form">
+      <img class="logo" src="../assets/icon.png" alt="">
+      <h1>Orbit 서버 주소</h1>
+      <p>브라우저에서 Orbit 을 열 때 쓰는 주소를 적어 주세요.</p>
+      <label for="url">주소</label>
+      <input id="url" placeholder="예: https://orbitstation.co.kr" autocomplete="off" spellcheck="false" required>
+      <p class="error" id="error" role="alert"></p>
+      <div class="row">
+        <button type="button" id="cancel" hidden>취소</button>
+        <button type="submit" class="primary" id="ok">연결</button>
+      </div>
+      <p class="hint">개발 중이면 <code>3_화면 실행.bat</code> 을 켠 PC 의 주소(5173), 도커로 띄웠으면 그 PC 의 주소(포트 없이)예요.</p>
+    </form>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

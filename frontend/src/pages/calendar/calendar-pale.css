@@ -1,0 +1,57 @@
+/* 캘린더 일정 막대 "안 채움 색"만 파스텔 톤으로 바꾸는 덮어쓰기.
+   글자색·왼쪽 띠·할 일 막대(빈 막대)는 그대로예요.
+   되돌리려면 CalendarPage.jsx 의 `import './calendar-pale.css'` 한 줄만 지우면 돼요. */
+
+/* 파스텔: 기타=하늘, 계획=민트, 회의=라벤더, 마감=살구 */
+.ev-etc { --pastel: #e2efff; }
+.ev-plan { --pastel: #ddf5ea; }
+.ev-meeting { --pastel: #ece6ff; }
+.ev-deadline { --pastel: #ffe6df; }
+:root[data-theme='dark'] .ev-etc { --pastel: rgba(120, 175, 255, 0.18); }
+:root[data-theme='dark'] .ev-plan { --pastel: rgba(110, 215, 170, 0.16); }
+:root[data-theme='dark'] .ev-meeting { --pastel: rgba(170, 150, 255, 0.18); }
+:root[data-theme='dark'] .ev-deadline { --pastel: rgba(255, 150, 125, 0.16); }
+
+/* 달 보기 막대, 주·하루 보기 블록 (좁은 화면의 얇은 색 선은 그대로 둬요) */
+@media (min-width: 641px) {
+  .cal-span.is-event { background: var(--pastel, var(--tone-soft)); }
+}
+.cal-block { background: var(--pastel, var(--tone-soft)); }
+
+/* ── 마우스를 올린 막대(다른 주로 이어진 조각 포함): 자기 색으로 한 톤 진하게 채워요 ── */
+.ev-etc { --pastel-hot: #c9e1ff; }
+.ev-plan { --pastel-hot: #c2ecd9; }
+.ev-meeting { --pastel-hot: #dcd2ff; }
+.ev-deadline { --pastel-hot: #ffd2c6; }
+:root[data-theme='dark'] .ev-etc { --pastel-hot: rgba(120, 175, 255, 0.32); }
+:root[data-theme='dark'] .ev-plan { --pastel-hot: rgba(110, 215, 170, 0.3); }
+:root[data-theme='dark'] .ev-meeting { --pastel-hot: rgba(170, 150, 255, 0.32); }
+:root[data-theme='dark'] .ev-deadline { --pastel-hot: rgba(255, 150, 125, 0.3); }
+
+@media (min-width: 641px) {
+  .cal-span { transition: opacity 0.15s ease, box-shadow 0.15s ease, background 0.15s ease; }
+  /* 일정: 파스텔보다 한 톤 진하게 */
+  .cal-span.is-event.is-hot { background: var(--pastel-hot, var(--tone-soft)); }
+  /* 할 일: 평소엔 비어 있고, 올리면 상태 색(진행 파랑·검토 주황·지남 빨강·시작 전 회색)으로 연하게 */
+  .cal-span.is-task.is-hot { background: color-mix(in srgb, var(--st, var(--muted)) 16%, var(--surface)); }
+  /* 하루짜리 일정·할 일 줄도 여러 날 막대처럼 (누르면 바로 열려요) */
+  .cal-line { transition: background 0.15s ease; }
+  .cal-line:not(.cal-line-more):hover { background: var(--pastel-hot, var(--tone-soft)); }
+  .cal-line.is-task:hover { background: color-mix(in srgb, var(--st, var(--muted)) 16%, var(--surface)); }
+}
+
+/* ── '일정(기타)' 종류는 일정마다 다른 파스텔 색 (pc-0~7) ──
+   띠·글자색(--tone) / 평소 채움(--pastel) / 마우스 올렸을 때 채움(--pastel-hot) */
+.ev-etc.pc-0 { --tone: #5b9cf5; --tone-soft: #e2efff; --pastel: #e2efff; --pastel-hot: #c9e1ff; } /* 하늘 */
+.ev-etc.pc-1 { --tone: #3fb68b; --tone-soft: #ddf5ea; --pastel: #ddf5ea; --pastel-hot: #c2ecd9; } /* 민트 */
+.ev-etc.pc-2 { --tone: #8b7cf0; --tone-soft: #ece6ff; --pastel: #ece6ff; --pastel-hot: #dcd2ff; } /* 라벤더 */
+.ev-etc.pc-3 { --tone: #ec8a5e; --tone-soft: #ffe9de; --pastel: #ffe9de; --pastel-hot: #ffd6c2; } /* 살구 */
+.ev-etc.pc-4 { --tone: #e06c9f; --tone-soft: #fde6ef; --pastel: #fde6ef; --pastel-hot: #f9cfe0; } /* 분홍 */
+.ev-etc.pc-5 { --tone: #d2a01a; --tone-soft: #fff3d6; --pastel: #fff3d6; --pastel-hot: #ffe7a8; } /* 노랑 */
+.ev-etc.pc-6 { --tone: #2aa5b5; --tone-soft: #dcf3f6; --pastel: #dcf3f6; --pastel-hot: #bfe8ee; } /* 청록 */
+.ev-etc.pc-7 { --tone: #6f86d6; --tone-soft: #e5eafb; --pastel: #e5eafb; --pastel-hot: #ccd6f6; } /* 남색 */
+:root[data-theme='dark'] .ev-etc[class*='pc-'] {
+  --tone-soft: color-mix(in srgb, var(--tone) 18%, transparent);
+  --pastel: color-mix(in srgb, var(--tone) 18%, transparent);
+  --pastel-hot: color-mix(in srgb, var(--tone) 32%, transparent);
+}

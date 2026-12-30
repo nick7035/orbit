@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Orbit</string>
+    <string name="start_url">https://orbitstation.co.kr/m</string>
+    <string name="provider_authority">kr.co.orbitstation.app.fileprovider</string>
+    <string name="asset_statements">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://orbitstation.co.kr\"}}]</string>
+</resources>

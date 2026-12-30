@@ -1,0 +1,20 @@
+flowchart LR
+  classDef hub fill:#1f2937,color:#fff,stroke:#1f2937
+  classDef later fill:#f3f4f6,stroke:#9ca3af,color:#374151,stroke-dasharray:4 3
+  U["users<br/>회원"]:::hub
+  T["teams<br/>팀"]:::hub
+  U --- M["① 회원·팀<br/>oauth · team_members · invites"]
+  T --- M
+  T --- K["② 할 일 보드<br/>sprints · columns · tasks"]
+  T --- C["③ 채팅·투표<br/>rooms · messages · votes"]
+  T --- F["④ 팀 클라우드<br/>folders · files · versions"]
+  U --- N["⑤ 알림·모바일<br/>notifications · push_tokens"]
+  T --- G["⑥ GitHub·코딩<br/>repos · commits · code_documents"]
+  T --- R["⑦ 회의실<br/>meetings · recordings · minutes"]
+  T --- A["⑧ AI·기여도<br/>summaries · chunks · activity_logs"]
+  T --- Cal["⑨ 캘린더<br/>events · attendees"]
+  T -.- Mk["⑩ 외주·마켓 (2단계)<br/>requests · contracts · milestones"]:::later
+  K -. "카드 ↔ 파일" .- F
+  G -. "#번호 → 카드" .- K
+  C -. "투표·파일 알림" .- F
+  A -. "읽기만 함" .- C

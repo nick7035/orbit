@@ -1,0 +1,51 @@
+/* 넓은 화면(1080px 이상)의 할 일 보드. 좁은 화면은 task-board.css 그대로예요 */
+@media (max-width: 1079px) { .board-find { display: none; } }
+@media (min-width: 1080px) {
+  .tb-page .tb-head-title h1 { font-size: clamp(26px,2.1vw,34px); line-height: 1.25; letter-spacing: -.045em; font-weight: 780; }
+  .tb-page .tb-head-title h1::after { content: ''; display: inline-block; width: .23em; height: .23em; margin-left: 5px; border-radius: 50%; background: #ff6540; }
+  .ws-shell .tb-page { max-width: 1800px; padding: 28px clamp(22px, 2.4vw, 50px); }
+  .tb-page .tb-head { flex-wrap: wrap; align-items: center; gap: 24px; margin-bottom: 10px; }
+  .tb-page .tb-head-title p { font-size: 13px; margin-top: 7px; }
+  .tb-page .tb-meters { flex-direction: column; gap: 8px; }
+  .tb-page .tb-meter { grid-template-columns: 54px 100px 40px; font-size: 12px; }
+  .tb-page .tb-meter-bar { height: 6px; background: var(--line); }
+  .tb-page .tb-head-actions .tb-add-trigger { border-radius: 10px; min-height: 41px; padding-inline: 18px; }
+  .tb-page .tb-board-sheet { gap: 0; padding: 0; border: none; background: transparent; box-shadow: none; overflow: visible; }
+  .tb-page .tb-board-head { padding: 13px 0; border-block: 1px solid var(--line); gap: 12px; flex-wrap: wrap; }
+  .tb-page .tb-quick { background: transparent; gap: 3px; padding: 0; --pill-bg: var(--ink); }
+  .tb-page .tb-quick .seg-btn { padding: 9px 13px; border-radius: 9px; font-size: 13px; }
+  .tb-page .tb-quick .seg-btn[aria-selected=true] { background: var(--ink); color: var(--bg); }
+  .tb-page .tb-quick .seg-btn[aria-selected=true] .num { color: inherit; opacity: .7; }
+  .tb-page .tb-applied { padding-top: 12px; }
+  .board-find { display: flex; align-items: center; gap: 8px; color: var(--muted); padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+  .board-find:focus-within { border-color: var(--accent); }
+  .board-find input[type=search] { width: clamp(135px,12vw,240px); height: 35px; background: none; border: 0; outline: none; box-shadow: none; padding: 0; font-size: 13px; }
+  .tb-head-tools .tb-menu-btn { height: 37px; border-radius: 9px; background: var(--surface); }
+  .tb-page .tb-columns { gap: 14px; grid-template-columns: repeat(var(--column-count,4),minmax(208px,1fr)); padding: 20px 0; }
+  .tb-page .tb-col { --stage: #81838b; border-radius: 16px; padding: 0 10px 12px; background: color-mix(in srgb,var(--stage) 7%,var(--bg)); border: 1px solid color-mix(in srgb,var(--stage) 14%,transparent); }
+  .tb-page .tb-col.is-in_progress { --stage: #4266fc; }
+  .tb-page .tb-col.is-review { --stage: #f78b36; }
+  .tb-page .tb-col.is-done { --stage: #21a078; }
+  .tb-page .tb-col-head { min-height: 62px; padding: 16px 5px; border: 0; gap: 8px; }
+  .tb-page .tb-col-dot { width: 11px; height: 11px; border: 3px solid var(--stage); background: transparent; border-radius: 50%; }
+  .tb-page .is-done .tb-col-dot { background: var(--stage); }
+  .tb-page .tb-col-name { font-size: 15px; font-weight: 750; }
+  .tb-page .tb-col-count { background: color-mix(in srgb,var(--stage) 14%,var(--surface)); color: var(--ink); padding: 2px 7px; border-radius: 7px; }
+  .tb-page .tb-col-add { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+  .tb-page .tb-col-list { gap: 10px; }
+  .tb-columns .tb-card { border-radius: 12px; gap: 10px; }
+  .tb-columns .tb-card:not(.is-picking) { padding: 15px; }
+  .tb-columns .tb-card:not(.is-picked) { border: 1px solid var(--line); box-shadow: 0 2px 3px #13141d06; }
+  .tb-columns .tb-card:not(.is-picked):hover { border-color: var(--stage); box-shadow: 0 5px 14px #13141d0b; }
+  .tb-columns .tb-card-meta { order: -1; justify-content: space-between; }
+  .tb-columns .tb-card-title { font-size: 15px; line-height: 1.45; letter-spacing: -.025em; }
+  .tb-columns .tb-tag { padding: 4px 8px; border-radius: 6px; }
+  .tb-columns .tb-card-foot { border-top: 1px solid var(--line); padding-top: 11px; }
+  .tdp .tdp-top { padding: 18px 26px; background: var(--bg); }
+  .tdp .tdp-scroll { padding: 26px 30px; }
+  .tdp .tdp-title { font-size: 25px; letter-spacing: -.04em; }
+  .tdp .tdp-props { padding: 16px; border-radius: 14px; background: var(--surface-2); }
+  .tdp .tdp-section { padding-block: 20px; }
+  .tdp .tdp-h3 { font-size: 16px; }
+  .tdp .tdp-comment { padding-block: 12px; }
+}

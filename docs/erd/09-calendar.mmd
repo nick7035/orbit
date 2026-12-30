@@ -1,0 +1,24 @@
+erDiagram
+  teams ||--o{ calendar_events : "일정"
+  calendar_events ||--o{ calendar_event_attendees : "참석 여부"
+  users ||--o{ calendar_event_attendees : "응답"
+  teams { bigint id PK }
+  users { bigint id PK }
+  calendar_events {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar title "일정 제목"
+    varchar type "일정 종류: MEETING, DEADLINE, GROUP_PLAN(MT 등 단체 일정), ETC"
+    timestamptz starts_at "시작 시각"
+    timestamptz ends_at "끝 시각"
+    boolean all_day "하루 종일 일정 여부"
+    varchar location "장소"
+    text description "설명"
+    bigint created_by FK "만든 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  calendar_event_attendees {
+    bigint event_id PK, FK "일정 (calendar_events.id)"
+    bigint user_id PK, FK "회원 (users.id)"
+    varchar rsvp "참석 응답: YES, NO, MAYBE (null 이면 아직 응답 안 함)"
+  }

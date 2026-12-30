@@ -1,0 +1,30 @@
+/* 휠로 확대·축소하는 사진 (ZoomImage.jsx) */
+.zoom-img {
+  position: relative;
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+}
+.zoom-img > img { transform-origin: center center; cursor: zoom-in; user-select: none; will-change: transform; }
+.zoom-img.is-zoomed > img { cursor: grab; }
+.zoom-img.is-zoomed:active > img { cursor: grabbing; }
+.zoom-img-reset {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 12, 16, .7);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}

@@ -1,0 +1,132 @@
+erDiagram
+  users |o--o{ market_profiles : "개인"
+  teams |o--o| market_profiles : "팀"
+  market_profiles ||--o{ portfolios : "포트폴리오"
+  teams ||--o{ portfolios : "공개한 프로젝트"
+  market_profiles ||--o{ services : "판매"
+  services ||--|{ service_packages : "3단 가격"
+  users ||--o{ client_requests : "의뢰인"
+  client_requests ||--o{ request_applications : "지원"
+  market_profiles ||--o{ request_applications : "지원함"
+  market_profiles ||--o{ contracts : "작업자"
+  users ||--o{ contracts : "의뢰인"
+  teams |o--o| contracts : "외주 진행 팀"
+  contracts ||--|{ milestones : "단계"
+  contracts ||--o{ payments : "안전결제"
+  milestones ||--o| settlements : "승인 후 정산"
+  settlements ||--o{ revenue_shares : "팀원 분배"
+  users ||--o{ revenue_shares : "받음"
+  contracts ||--o| reviews : "의뢰인 후기"
+  users { bigint id PK }
+  teams { bigint id PK }
+  market_profiles {
+    bigint id PK "기본 키 (자동 증가)"
+    varchar owner_type "프로필 주인 종류: USER(개인), TEAM(팀)"
+    bigint user_id FK "개인 프로필의 주인 (users.id)"
+    bigint team_id FK "팀 프로필의 팀 (teams.id, 팀당 1개)"
+    varchar headline "한 줄 소개"
+    text bio "자기소개"
+    boolean is_public "마켓에 공개 여부"
+    timestamptz created_at "만든 시각"
+  }
+  portfolios {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint profile_id FK "마켓 프로필 (market_profiles.id)"
+    bigint team_id FK "공개한 프로젝트 = 팀 (teams.id)"
+    varchar visibility "공개 범위: RESULT(결과물만), PROCESS(과정까지)"
+    timestamptz consent_at "팀원·교수 공개 동의를 받은 시각"
+    timestamptz created_at "만든 시각"
+  }
+  services {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint profile_id FK "판매자 프로필 (market_profiles.id)"
+    varchar title "서비스 이름"
+    varchar category "분야"
+    text description "설명"
+    timestamptz created_at "만든 시각"
+  }
+  service_packages {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint service_id FK "서비스 (services.id)"
+    varchar tier "등급: BASIC, STANDARD, PREMIUM"
+    int price "가격 (원)"
+    int days "작업 기간 (일)"
+    int revisions "무료 수정 횟수"
+    text description "패키지 설명"
+  }
+  client_requests {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint client_id FK "의뢰인 (users.id)"
+    varchar title "의뢰 제목"
+    text description "의뢰 내용"
+    varchar category "분야"
+    varchar budget_type "예산 방식: FIXED(금액 고정), RANGE(범위), QUOTE(견적 받기)"
+    int budget_min "최소 예산 (원)"
+    int budget_max "최대 예산 (원)"
+    varchar scope "지원 범위: ALL(누구나), VERIFIED_ONLY(인증 팀만)"
+    jsonb ai_review "AI 의뢰 점검 결과: 예상 기간, 빠진 요구사항 (JSON)"
+    varchar status "상태: OPEN(모집 중), CLOSED(마감), AWARDED(팀 결정됨)"
+    timestamptz created_at "만든 시각"
+    jsonb brief "질문에 답한 것 (key, label, value)"
+    varchar skills "쓰는 기술 (배열)"
+  }
+  request_applications {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint request_id FK "의뢰 (client_requests.id)"
+    bigint profile_id FK "지원한 프로필 (market_profiles.id)"
+    int price "제안 금액 (원)"
+    int days "제안 기간 (일)"
+    int revisions "무료 수정 횟수"
+    text message "지원 메시지"
+    varchar status "상태: PENDING, ACCEPTED, REJECTED, WITHDRAWN(지원 취소)"
+    timestamptz created_at "만든 시각"
+  }
+  contracts {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint client_id FK "의뢰인 (users.id)"
+    bigint profile_id FK "작업자 프로필 (market_profiles.id)"
+    bigint team_id FK "외주를 진행하는 팀 (teams.id)"
+    varchar source "시작 경로: PACKAGE(서비스 구매), REQUEST(공개 의뢰), EXTERNAL(외부 사이트)"
+    bigint request_id FK "공개 의뢰에서 시작했으면 그 의뢰 (client_requests.id)"
+    bigint package_id FK "서비스 구매로 시작했으면 그 패키지 (service_packages.id)"
+    int total_amount "총 계약 금액 (원)"
+    varchar status "상태: PENDING_PAYMENT(결제 대기), IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED(분쟁)"
+    timestamptz created_at "만든 시각"
+  }
+  milestones {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint contract_id FK "계약 (contracts.id)"
+    varchar title "단계 이름"
+    int ratio_pct "정산 비율 (%)"
+    date due_date "납품 기한"
+    varchar status "상태: WAITING(진행 중), SUBMITTED(납품함), APPROVED(승인), REVISION(수정 요청)"
+    timestamptz submitted_at "납품한 시각"
+    timestamptz approved_at "의뢰인이 승인한 시각"
+  }
+  payments {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint contract_id FK "계약 (contracts.id)"
+    int amount "결제 금액 (원)"
+    varchar pg_tid "PG사 거래 번호"
+    varchar status "상태: READY, PAID, REFUNDED, FAILED"
+    timestamptz paid_at "결제한 시각"
+  }
+  settlements {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint milestone_id FK, UK "정산한 단계 (milestones.id, 중복 불가)"
+    int amount "정산 금액 (원)"
+    timestamptz settled_at "정산한 시각"
+  }
+  revenue_shares {
+    bigint settlement_id PK, FK "정산 (settlements.id)"
+    bigint user_id PK, FK "받는 팀원 (users.id)"
+    int amount "받는 금액 (원)"
+  }
+  reviews {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint contract_id FK, UK "계약 (contracts.id, 중복 불가)"
+    bigint client_id FK "후기를 쓴 의뢰인 (users.id)"
+    int rating "별점 (1~5)"
+    text content "후기 내용"
+    timestamptz created_at "만든 시각"
+  }

@@ -1,0 +1,57 @@
+# Orbit
+
+채팅, 할 일, 화상 회의, 클라우드, 문서를 한곳에 모은 팀 협업 서비스입니다. 웹, 데스크톱(Electron), 안드로이드에서 씁니다.
+
+> 7인 팀 프로젝트(2026.11.23 ~ 2026.12.30)의 **포트폴리오용 사본**입니다. 원본 저장소는 비공개이고, 커밋 이력과 배포 설정, 내부 문서는 뺐습니다.
+
+## 구조
+
+```mermaid
+flowchart LR
+    U["웹 · 데스크톱 · 안드로이드"] -->|REST · WebSocket| B["Spring Boot"]
+    B --> D[("PostgreSQL")]
+    B --> S["파일 저장소"]
+    B --> A["AI 서버 (FastAPI)"]
+    A --> C["Claude API"]
+    B -->|웹 푸시| F["FCM"]
+```
+
+| 폴더 | 내용 |
+| --- | --- |
+| `backend/` | Java 25, Spring Boot 4.1, JPA · JdbcTemplate, Flyway |
+| `frontend/` | React 19, Vite 8. PC 화면, `/m` 휴대폰 화면, 커뮤니티, 외주마켓 |
+| `ai-server/` | Python 3.12, FastAPI, Claude API |
+| `desktop/` | Electron 앱 |
+| `android/` | `/m` 화면을 여는 TWA 앱 |
+| `docs/erd/` | 표 설명과 ERD |
+
+## 제가 맡은 부분 (nick7035)
+
+| 기능 | 볼 곳 |
+| --- | --- |
+| 휴대폰 화면 | `frontend/mobile/` |
+| 푸시 알림 | `backend/src/main/java/com/orbit/push/` |
+| 등록한 휴대폰만 외부 접속 | `backend/src/main/java/com/orbit/phonepass/`, `Caddyfile` |
+| 회의에 남은 참여자 정리 | `backend/src/main/java/com/orbit/meeting/MeetingPresence.java` |
+| AI 서버와 일정 비서 | `ai-server/app/`, `backend/src/main/java/com/orbit/assistant/` |
+
+외주마켓은 다른 팀원들이 만들었고, 회의실과 실시간 코딩의 바탕도 팀원이 만든 것입니다. 코드는 Claude Code 등 AI 코딩 도구를 함께 써서 작성했습니다.
+
+## 실행
+
+Docker Desktop, JDK 25, Node.js 24가 필요합니다. `.env.example`을 `.env`로 복사한 뒤 차례로 실행합니다.
+
+1. `1_DB 실행.bat`
+2. `2_서버 실행.bat` (http://localhost:8081/api/health)
+3. `3_화면 실행.bat` (http://localhost:5173)
+4. `6_AI 서버 실행.bat` (선택. API 키가 없으면 가짜 응답으로 동작)
+
+## 테스트
+
+```
+cd backend && mvnw.cmd test
+cd frontend && npm test
+cd desktop && npm test
+```
+
+DB 테스트는 `ORBIT_TEST_DB`에 `jdbc:postgresql://localhost`로 시작하는 주소를 넣어야 실행됩니다.

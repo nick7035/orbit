@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Orbit Motion — 스프링 기반 움직임
+   참고: designbookmark.com/motion (Motion Studies). 색·글꼴은 Orbit 그대로, 움직임만 가져왔어요.
+
+   규칙
+   - 움직임은 시간이 아니라 스프링(stiffness · damping)으로 정해요. 아래 곡선은 그 스프링을
+     CSS linear() 로 옮긴 거예요. 새 움직임도 이 토큰 중에서 골라 써요.
+   - transform 대신 개별 속성(translate · scale · rotate)을 써서 기존 transform 과 겹치지 않게 해요.
+   - prefers-reduced-motion 이면 index.css 맨 아래 규칙이 모두 꺼요.
+   ========================================================================== */
+
+:root {
+  /* 마우스로 잡은 것 따라가기 · 짧은 상태 변화 (튕김 없음) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* settle 280/22 — 값에 내려앉기: 한 번 살짝 넘쳤다 돌아와요 (최고 106%) */
+  --ease-settle: linear(0, 0.059, 0.192, 0.361, 0.53, 0.686, 0.813, 0.913, 0.982, 1.028, 1.053, 1.063, 1.062, 1.056, 1.046, 1.035, 1.024, 1.015, 1.008, 1.003, 0.999, 0.997, 0.996, 0.996, 0.996, 0.997, 0.997, 0.998, 0.999, 0.999, 1, 1, 1);
+  --dur-settle: 690ms;
+
+  /* soft 260/24 — 패널·모달처럼 큰 움직임 (최고 103%) */
+  --ease-soft: linear(0, 0.038, 0.128, 0.245, 0.373, 0.499, 0.611, 0.713, 0.798, 0.867, 0.921, 0.96, 0.989, 1.009, 1.021, 1.027, 1.029, 1.029, 1.027, 1.023, 1.02, 1.016, 1.012, 1.009, 1.007, 1.004, 1.003, 1.001, 1.001, 1, 0.999, 0.999, 1);
+  --dur-soft: 570ms;
+
+  /* fade 420/32 — 투명도와 작은 이동 (최고 102%) */
+  --ease-fade: linear(0, 0.042, 0.139, 0.259, 0.391, 0.518, 0.629, 0.728, 0.809, 0.871, 0.921, 0.957, 0.982, 1, 1.011, 1.016, 1.019, 1.019, 1.017, 1.015, 1.013, 1.011, 1.008, 1.006, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1, 1);
+  --dur-fade: 470ms;
+
+  /* knob 320/18 — 스위치 손잡이: 도착하며 통 튕겨요 (최고 116%) */
+  --ease-knob: linear(0, 0.087, 0.288, 0.528, 0.752, 0.937, 1.065, 1.136, 1.159, 1.15, 1.119, 1.082, 1.045, 1.014, 0.992, 0.98, 0.975, 0.976, 0.98, 0.986, 0.992, 0.997, 1.001, 1.003, 1.004, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1);
+  --dur-knob: 790ms;
+
+  /* pop 520/16 — 아이콘이 톡 튀어나오기 (최고 130%). 작은 것에만 써요 */
+  --ease-pop: linear(0, 0.174, 0.541, 0.919, 1.187, 1.301, 1.282, 1.182, 1.062, 0.966, 0.914, 0.908, 0.933, 0.969, 1.002, 1.023, 1.029, 1.024, 1.013, 1.002, 0.995, 0.991, 0.992, 0.995, 0.998, 1.001, 1.003, 1.003, 1.002, 1.001, 1, 0.999, 1);
+  --dur-pop: 880ms;
+
+  /* 차례로 들어올 때 하나당 간격 */
+  --stagger: 45ms;
+}
+
+/* ── 늘어나는 선택 표시 (motion/springs.js 가 data-pill 과 위치 변수를 붙여요) ─── */
+[data-pill='on'] {
+  position: relative;
+  isolation: isolate;
+}
+[data-pill='on']::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: var(--pill-w, 0);
+  height: var(--pill-h, 0);
+  translate: var(--pill-x, 0) var(--pill-y, 0);
+  opacity: var(--pill-o, 0);
+  border-radius: var(--pill-r, 8px);
+  background: var(--pill-bg, var(--accent-soft));
+  box-shadow: var(--pill-shadow, none);
+  pointer-events: none;
+}
+/* 고른 칸의 원래 배경은 표시가 대신 그려요 (화면별 CSS 보다 이겨야 해서 !important) */
+.seg[data-pill='on'] > :is(.is-on, [aria-selected='true']),
+.tabs[data-pill='on'] > :is(.active, [aria-selected='true']),
+.notif-tabs[data-pill='on'] > [aria-selected='true'],
+.ws-nav[data-pill='on'] .ws-nav-item[aria-current='page'] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.seg[data-pill='on'] {
+  --pill-bg: var(--card-elevated);
+  --pill-shadow: var(--shadow-card);
+  --pill-r: 8px;
+}
+.tabs[data-pill='on'] { --pill-r: 9px; }
+.notif-tabs[data-pill='on'] { --pill-r: 8px; }
+.ws-nav[data-pill='on'] { --pill-r: 10px; }
+
+/* 글자색도 표시와 함께 바뀌어요 */
+.seg-btn, .tab, .notif .notif-tab, .ws-nav-item {
+  transition: background-color 0.12s ease, color 0.25s var(--ease-out), scale var(--dur-fade) var(--ease-fade);
+}
+
+/* ── 누르면 살짝 눌려요 (Magnetic / Command button 의 누름) ─────────── */
+:where(.btn, .button, .icon-btn, .seg-btn, .tab, .notif-tab, .ws-theme-btn, .social-btn,
+  .auth-submit, .link-button, button.secondary, button.ghost, button.danger, button.small,
+  button[type='submit']):active:not(:disabled) {
+  scale: 0.97;
+}
+:where(.icon-btn):active:not(:disabled) { scale: 0.92; }
+
+/* ── 스프링으로 열리는 팝오버 (Spring dropdown) ─────────────────────── */
+@keyframes orbit-pop-in {
+  from { opacity: 0; scale: 0.96; translate: 0 -6px; }
+}
+.ws-switch-pop, .ws-nav-pop, .notif-panel {
+  animation:
+    orbit-pop-in var(--dur-soft) var(--ease-soft) backwards,
+    orbit-fade-in 160ms var(--ease-out) backwards;
+}
+.ws-switch-pop { transform-origin: 50% 0; }
+.ws-nav-pop, .notif-panel { transform-origin: 100% 0; }
+
+/* 팀 전환기 화살표는 열면 뒤집혀요 */
+.ws-team-caret { transition: rotate var(--dur-settle) var(--ease-settle); }
+.ws-team-btn[aria-expanded='true'] .ws-team-caret { rotate: 180deg; }
+
+/* 팝오버 안의 항목은 차례로 들어와요 */
+@keyframes orbit-item-in {
+  from { opacity: 0; translate: 0 -4px; }
+}
+.ws-switch-item {
+  animation: orbit-item-in var(--dur-fade) var(--ease-fade) backwards;
+}
+.ws-switch-item:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
+.ws-switch-item:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
+.ws-switch-item:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
+.ws-switch-item:nth-child(n + 5) { animation-delay: calc(var(--stagger) * 4); }
+
+/* ── 모달 ───────────────────────────────────────────────────────────── */
+@keyframes orbit-fade-in { from { opacity: 0; } }
+@keyframes orbit-modal-in {
+  from { opacity: 0; scale: 0.96; translate: 0 12px; }
+}
+.modal-backdrop { animation: orbit-fade-in 200ms var(--ease-out) backwards; }
+.modal { animation: orbit-modal-in var(--dur-soft) var(--ease-soft) backwards; }
+
+/* ── 페이지에 들어오면 내용이 차례로 떠올라요 ────────────────────────── */
+@keyframes orbit-rise {
+  from { opacity: 0; translate: 0 10px; }
+}
+/* 몇 번째인지는 변수로만 넘겨요. 페이지 안에서 열리는 모달·토스트는 늦게 뜨면 안 되니까요 */
+/* 주간 리포트·기여도는 넓은 화면이라 .page 대신 자기 그릇을 써요. 리포트는 불러온 뒤 장(sheet)들이 차례로 떠올라요 */
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :not(.modal-backdrop, .toast, .cg-tip) {
+  animation: orbit-rise var(--dur-soft) var(--ease-soft) backwards;
+  animation-delay: calc(var(--stagger) * var(--rise-i, 0));
+}
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :nth-child(2) { --rise-i: 1; }
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :nth-child(3) { --rise-i: 2; }
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :nth-child(4) { --rise-i: 3; }
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :nth-child(5) { --rise-i: 4; }
+:is(.ws-content > .page, .ws-content > .cg-page, .wr-detail) > :nth-child(n + 6) { --rise-i: 5; }
+
+/* ── 복사 버튼: 복사 → 체크 (Copy button) ───────────────────────────── */
+.copy-btn { position: relative; overflow: hidden; }
+.copy-btn-icon {
+  position: relative;
+  display: inline-grid;
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+.copy-btn-icon > svg {
+  grid-area: 1 / 1;
+  transition: scale var(--dur-pop) var(--ease-pop), opacity 0.18s var(--ease-out), rotate var(--dur-settle) var(--ease-settle);
+}
+.copy-btn-icon > .is-check { scale: 0; opacity: 0; rotate: -45deg; }
+.copy-btn.is-done .copy-btn-icon > .is-copy { scale: 0; opacity: 0; rotate: 45deg; }
+.copy-btn.is-done .copy-btn-icon > .is-check { scale: 1; opacity: 1; rotate: 0deg; }
+.copy-btn.is-done { color: var(--good); }
+
+/* 글자는 위로 굴러가며 바뀌어요 (Word roll) */
+.copy-btn-label {
+  display: inline-grid;
+  overflow: hidden;
+  height: 1.4em;
+  line-height: 1.4em;
+}
+.copy-btn-label > span {
+  grid-area: 1 / 1;
+  transition: translate var(--dur-settle) var(--ease-settle), opacity 0.2s var(--ease-out);
+}
+.copy-btn-label > .is-done-text { translate: 0 100%; opacity: 0; }
+.copy-btn.is-done .copy-btn-label > .is-idle-text { translate: 0 -100%; opacity: 0; }
+.copy-btn.is-done .copy-btn-label > .is-done-text { translate: 0 0; opacity: 1; }
+
+/* 아이콘이 바뀔 때 톡 튀어나와요. 바뀌는 아이콘에 key 를 줘서 새로 그려지게 해요 */
+@keyframes orbit-icon-pop {
+  from { scale: 0; rotate: -45deg; opacity: 0; }
+}
+.icon-pop { animation: orbit-icon-pop var(--dur-pop) var(--ease-pop), orbit-fade-in 0.15s var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pill='on']::before { transition: none; }
+  .ws-team-caret, .copy-btn-icon > svg, .copy-btn-label > span { transition: none; }
+}

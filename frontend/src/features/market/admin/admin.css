@@ -1,0 +1,86 @@
+/* 마켓 관리자 페이지 (/market/admin). 색·면·버튼은 마켓 것을 그대로 쓰고, 여기에는 표와 숫자 칸만 있어요 */
+.ad-h2 { margin: 0 0 14px; font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+.ad-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ad-head a { font-size: 14px; color: var(--muted); }
+.ad-note { margin: 0 0 20px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--warn-soft); color: var(--ink); font-size: 14px; }
+.ad-total { margin: 0 0 10px; }
+.ad-filters { margin: 0 0 18px; }
+.ad-ask { margin: 0 0 14px; line-height: 1.6; }
+
+.ad-todos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 36px; }
+.mw .ad-todos > .ad-todo { display: grid; gap: 14px; margin: 0; padding: 20px; color: var(--ink); text-decoration: none; transition: background .15s; }
+.mw .ad-todo:hover { background: var(--surface-hover); text-decoration: none; }
+.ad-todo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ad-todo-label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.ad-todo strong { font-size: 32px; line-height: 1; letter-spacing: -.04em; }
+.ad-todo.is-hot strong, .ad-todo.is-hot svg { color: var(--accent-ink); }
+
+.mw .ad-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; margin: 0; padding: 24px; }
+.ad-stats dt { margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+.ad-stats dd { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.ad-stats em { margin-left: 6px; color: var(--good); font-size: 13px; font-style: normal; font-weight: 600; letter-spacing: 0; }
+.ad-foot { margin: 10px 0 36px; }
+
+/* 표: 좁으면 표 안에서만 옆으로 움직여요 */
+.mw .ad-table-wrap { margin: 0; padding: 0; overflow-x: auto; }
+.ad-table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ad-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad-table :is(th, td) { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
+.ad-table :is(th, td):first-child { padding-left: 20px; }
+.ad-table :is(th, td):last-child { padding-right: 20px; }
+.ad-table tbody tr:last-child td { border-bottom: 0; }
+.ad-table th { color: var(--muted); font-size: 13px; font-weight: 600; }
+.ad-table .is-end { text-align: right; }
+.ad-table td.is-wide { min-width: 220px; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.ad-two { display: grid; gap: 3px; }
+.ad-two strong { font-weight: 600; }
+.ad-table a:not(.pill) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.ad-table a:not(.pill):hover { color: var(--accent-ink); }
+.ad-text { margin: 0; line-height: 1.55; white-space: pre-line; }
+.ad-answer { margin-top: 6px; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); }
+.ad-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.ad-star { color: var(--mk-star); }
+
+@media (max-width: 1000px) { .mw .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ad-todos { grid-template-columns: 1fr; } .mw .ad-todos > .ad-todo { grid-template-columns: 1fr auto; align-items: center; padding: 16px 18px; } }
+
+/* 신고 */
+.ad-report { margin-top: 4px; }
+.ad-report summary { width: fit-content; padding: 4px 0; color: var(--accent-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.ad-report section { display: grid; gap: 6px; padding: 10px 0; }
+.ad-report section + section { border-top: 1px solid var(--line); }
+.ad-report .ad-answer { display: grid; gap: 10px; margin: 0; max-height: 320px; overflow-y: auto; }
+
+/* 한 메뉴로 묶은 목록의 칸 */
+.ad-tabs { display: flex; gap: 26px; margin: 0 0 20px; border-bottom: 1px solid var(--line-strong); }
+.ad-tabs a { display: inline-flex; align-items: center; min-height: 48px; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted); font-size: 16px; font-weight: 600; text-decoration: none; }
+.ad-tabs a:hover { color: var(--ink); }
+.ad-tabs a[aria-current] { border-bottom-color: var(--ink); color: var(--ink); }
+.ad-stats dt a { color: inherit; text-decoration: none; }
+.ad-stats dt a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 문의 */
+.ad-clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.ad-question { display: grid; gap: 10px; }
+.ad-question > .ad-text:not(.ad-answer) { max-height: 300px; overflow-y: auto; overflow-wrap: anywhere; }
+.ad-question + .field textarea { min-height: 170px; }
+.ad-acts { display: inline-flex; gap: 6px; white-space: nowrap; }
+
+/* 목록의 신고 칸 */
+.ad-hot { color: var(--bad); }
+.ad-line { display: block; }
+
+/* 쪽 번호 (Pagination): 관리자 페이지에서만 써요. 다른 목록은 스크롤로 이어 불러와요 */
+.mk-pager { display: flex; justify-content: center; align-items: center; gap: 4px; margin: 32px 0 8px; flex-wrap: wrap; }
+.mk-pg {
+  min-width: 36px; height: 36px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent; color: var(--text, inherit);
+  font: inherit; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.mk-pg:hover:not(:disabled):not(.is-on) { background: var(--surface-2); }
+.mk-pg.is-on { background: var(--accent); color: #fff; font-weight: 700; cursor: default; }
+.mk-pg.is-arrow { font-size: 18px; color: var(--muted); border-color: var(--line); }
+.mk-pg:disabled { opacity: .35; cursor: default; }
+.mk-pg-gap { min-width: 24px; text-align: center; color: var(--muted); }
+.mw .mk-pg { border-radius: 8px; }
+.mw .mk-pg.is-on { background: var(--ink); color: var(--surface); }

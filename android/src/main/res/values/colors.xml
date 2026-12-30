@@ -1,0 +1,6 @@
+<resources>
+    <color name="icon_background">#111214</color>
+    <color name="surface_light">#ffffff</color>
+    <color name="surface_dark">#202027</color>
+    <color name="splash_background">@color/surface_light</color>
+</resources>

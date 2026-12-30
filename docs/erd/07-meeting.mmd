@@ -1,0 +1,42 @@
+erDiagram
+  teams ||--o{ meetings : "회의"
+  chat_rooms ||--o| meetings : "회의 중 채팅"
+  meetings ||--o{ meeting_participants : "참가"
+  users ||--o{ meeting_participants : "입장/퇴장"
+  meetings ||--o{ meeting_recordings : "녹음"
+  meetings ||--o| meeting_minutes : "AI 회의록"
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms { bigint id PK }
+  meetings {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint room_id FK "회의 중 채팅방 (chat_rooms.id)"
+    varchar title "회의 제목"
+    timestamptz scheduled_at "예정 시각 (10분 전 알림)"
+    timestamptz started_at "실제 시작 시각"
+    timestamptz ended_at "끝난 시각"
+    bigint created_by FK "만든 사람 (users.id)"
+  }
+  meeting_participants {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint meeting_id FK "회의 (meetings.id)"
+    bigint user_id FK "참가자 (users.id)"
+    timestamptz joined_at "들어온 시각"
+    timestamptz left_at "나간 시각"
+  }
+  meeting_recordings {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint meeting_id FK "회의 (meetings.id)"
+    varchar storage_key "저장 위치 (S3 키)"
+    int duration_sec "녹음 길이 (초)"
+    timestamptz created_at "만든 시각"
+  }
+  meeting_minutes {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint meeting_id FK, UK "회의 (meetings.id, 중복 불가)"
+    text transcript "음성 인식 결과 전체"
+    jsonb summary "정리한 결과: 결정 사항, 할 일 (JSON)"
+    varchar model "결과를 만든 AI 모델 이름"
+    timestamptz created_at "만든 시각"
+  }

@@ -1,0 +1,54 @@
+/* 올리기 전 미리보기·확인 창 */
+.upc-where {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 12px;
+  color: var(--muted); font-size: 13px;
+}
+.upc-where b { color: var(--ink); font-weight: 600; }
+
+.upc-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px;
+  max-height: min(52vh, 440px); overflow-y: auto; overscroll-behavior: contain;
+}
+.upc-list.is-one { grid-template-columns: 1fr; max-height: none; }
+
+.upc-item {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface);
+}
+.upc-thumb {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  aspect-ratio: 4 / 3; background: var(--surface-2); overflow: hidden;
+}
+.upc-list.is-one .upc-thumb { aspect-ratio: auto; height: min(42vh, 300px); }
+.upc-thumb img, .upc-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 한 장일 때는 잘리지 않게 전체를 보여 줘요 */
+.upc-list.is-one .upc-thumb img, .upc-list.is-one .upc-thumb video { object-fit: contain; }
+.upc-ext { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--muted); }
+.upc-ext b { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--ink-2); }
+.upc-badge {
+  position: absolute; left: 6px; bottom: 6px; display: inline-flex; padding: 3px 5px; border-radius: 6px;
+  background: rgb(0 0 0 / 0.55); color: #fff;
+}
+
+.upc-meta { display: flex; flex-direction: column; gap: 1px; padding: 7px 9px 8px; min-width: 0; }
+.upc-name { font-size: 12.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upc-list.is-one .upc-name { font-size: 13.5px; white-space: normal; overflow-wrap: anywhere; }
+.upc-size { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.upc-item .upc-remove {
+  position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; min-height: 26px; padding: 0;
+  border-radius: 99px; background: rgb(0 0 0 / 0.55); color: #fff;
+}
+.upc-item .upc-remove:hover { background: rgb(0 0 0 / 0.75); }
+
+/* 다른 폴더에도 같은 이름이 있을 때 */
+.upc-hint { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: var(--warn); overflow-wrap: anywhere; }
+.upc-warn {
+  margin: 0 0 12px; padding: 9px 12px; border-radius: 10px;
+  background: var(--warn-soft, color-mix(in srgb, var(--warn) 12%, transparent));
+  color: var(--ink); font-size: 12.5px; line-height: 1.5;
+}
+
+.upc-total { margin: 10px 0 0; text-align: right; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.upc-empty { margin: 0; padding: 28px 0; text-align: center; color: var(--muted); font-size: 13.5px; }

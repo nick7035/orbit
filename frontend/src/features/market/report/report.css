@@ -1,0 +1,37 @@
+/* 마켓 신고: 버튼 · 신고 창 · 내 신고 내역 */
+.rp-btn, .rp-flag { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-height: 32px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; }
+.rp-flag { width: 32px; padding: 0; }
+.rp-btn:hover:not(:disabled), .rp-flag:hover:not(:disabled) { background: var(--surface-2); color: var(--bad); }
+.rp-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* 받은 메시지 옆 깃발: 마우스를 올리거나 키보드로 갔을 때만. 손가락으로 쓰는 화면에서는 옅게 늘 보여요 */
+.mk-msg .rp-flag { align-self: center; width: 28px; min-height: 28px; opacity: 0; }
+.mk-msg:hover .rp-flag, .mk-msg .rp-flag:focus-visible { opacity: 1; }
+@media (hover: none) { .mk-msg .rp-flag { opacity: .55; } }
+
+.rp-what { margin: 0; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.rp-reasons { margin: 0; padding: 0; border: 0; min-width: 0; }
+.rp-reasons legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.rp-reasons.is-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.rp-reasons.is-grid legend { grid-column: 1 / -1; }
+@media (max-width: 480px) { .rp-reasons.is-grid { grid-template-columns: 1fr; } }
+.rp-reason { display: flex; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 10px; cursor: pointer; }
+.rp-reason:hover { background: var(--surface-2); }
+.rp-reason.is-on { background: var(--accent-soft); }
+.rp-reasons .rp-reason input[type='radio'] { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.rp-reason span { display: grid; gap: 1px; min-width: 0; }
+.rp-reason b { font-size: 14.5px; font-weight: 600; }
+.rp-reason small { color: var(--muted); font-size: 13px; line-height: 1.4; word-break: keep-all; }
+.rp-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; word-break: keep-all; }
+.rp-done { margin: 0; line-height: 1.6; word-break: keep-all; }
+
+.mw .rp-list { list-style: none; margin: 0; padding: 0 20px; }
+.rp-list li { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid var(--line); }
+.rp-list li:first-child { border-top: 0; }
+.rp-list li > div { display: grid; gap: 3px; min-width: 0; }
+.rp-list strong { font-weight: 600; overflow-wrap: anywhere; }
+.rp-list p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.rp-list .pill { flex: none; }
+
+.mk-media-wrap:has(> .rp-flag) { display: flex; align-items: center; gap: 6px; }
+.mk-media-wrap:has(> .rp-flag) > :first-child { min-width: 0; }

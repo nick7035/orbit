@@ -1,0 +1,554 @@
+/* 레시피 상세 · 질문 (목업: 왼쪽 큰 칸 + 오른쪽 좁은 칸) */
+
+.cm-crumb { margin: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-app .cm-crumb a { color: var(--muted); text-decoration: none; }
+.cm-app .cm-crumb a:hover { color: var(--ink); }
+
+.cm-notice { margin: 0 0 16px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--warn-soft); color: var(--warn); font-size: 13.5px; font-weight: 600; }
+
+/* 제목 영역: 흰 큰 판 */
+.cm-detail-hero {
+  display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  margin-bottom: 20px; padding: 28px 32px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow-sheet);
+}
+.cm-main .cm-detail-hero h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.3; overflow-wrap: anywhere; }
+/* 쓴 사람 줄: 왼쪽 쓴 사람, 오른쪽 숫자. 좁으면 숫자가 아래 줄로 */
+.cm-detail-by { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.cm-detail-author { display: grid; min-width: 0; gap: 2px; }
+.cm-detail-author .cm-author-link { position: relative; width: fit-content; padding-left: 46px; }
+.cm-detail-author .cm-profile-avatar { position: absolute; left: 0; top: 2px; }
+.cm-detail-author .cm-author-link + .cm-detail-date { margin-left: 46px; }
+.cm-detail-date { color: var(--muted); font-size: 13px; }
+.cm-detail-stats { display: flex; gap: 22px; margin: 0; }
+/* dt 가 이름, dd 가 숫자. 보이는 건 숫자가 위 */
+.cm-detail-stats > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; min-width: 36px; }
+.cm-detail-stats dt { color: var(--muted); font-size: 12px; }
+.cm-detail-stats dd { margin: 0; color: var(--ink); font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cm-app .cm-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sheet); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+.cm-app .cm-toggle:hover:not(:disabled) { background: var(--surface-hover); text-decoration: none; }
+.cm-app .cm-toggle[aria-pressed='true'],
+.cm-app .cm-toggle[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
+.cm-toggle:disabled { opacity: 0.7; }
+.cm-toggle-count { color: var(--muted); font-weight: 500; }
+.cm-error { flex-basis: 100%; margin: 0; color: var(--bad); font-size: 13px; }
+
+/* 신고 창 (닉네임 창과 같은 모양) */
+.cm-app .cm-report {
+  width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 22px;
+  border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+.cm-app .cm-report::backdrop { background: rgba(15, 20, 30, 0.52); }
+.cm-app .cm-report h2 { font-size: 17px; }
+.cm-app .cm-report > p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.cm-app .cm-report form { display: grid; gap: 6px; margin-top: 14px; }
+.cm-app .cm-report fieldset { display: grid; gap: 6px; margin: 0 0 10px; padding: 0; border: 0; }
+/* 이유 하나가 한 칸. 고른 칸은 파랗게 (브라우저 기본 동그라미는 지우고 직접 그려요) */
+.cm-app .cm-report-reason {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: var(--radius-md);
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px transparent; font-size: 14px; font-weight: 500; color: var(--ink);
+  cursor: pointer; transition: background 0.12s, box-shadow 0.12s;
+}
+.cm-app .cm-report-reason:hover { background: var(--surface-hover); }
+.cm-app .cm-report-reason:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-ink); font-weight: 600; }
+.cm-app .cm-report-reason input {
+  appearance: none; flex: none; display: grid; place-content: center; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0;
+  border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 50%; background: var(--surface); box-shadow: none; cursor: pointer;
+}
+.cm-app .cm-report-reason input::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform 0.12s; }
+.cm-app .cm-report-reason input:checked { border-color: var(--accent); }
+.cm-app .cm-report-reason input:checked::before { transform: scale(1); }
+/* 다크 모드: Orbit 공통 규칙(src/index.css '다크 모드 보정')이 라디오를 16px 네모 테두리로 덮어요 → 위 모양으로 되돌려요 */
+:root[data-theme='dark'] .cm-app .cm-report-reason input[type='radio'] {
+  width: 20px; height: 20px; min-width: 20px; min-height: 0; margin: 0; padding: 0;
+  border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 50%; background: var(--surface);
+}
+:root[data-theme='dark'] .cm-app .cm-report-reason input[type='radio']:checked { border-color: var(--accent); }
+.cm-app .cm-report-reason input:focus-visible { outline: 2px solid var(--accent-ring, var(--accent)); outline-offset: 2px; }
+.cm-app .cm-report-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.cm-app .cm-report textarea { width: 100%; resize: vertical; }
+.cm-app .cm-report-count { margin: 0; font-size: 12px; color: var(--muted); text-align: right; }
+.cm-app .cm-report-error { margin: 0; font-size: 13px; color: var(--bad); font-weight: 500; }
+.cm-report-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* 왼쪽 결과물 · 본문, 오른쪽 요약. HTML 순서는 결과물 → 요약 → 본문이라 좁으면 그대로 쌓여요 */
+.cm-detail-body {
+  display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: 'main side'; align-items: start; gap: 18px 20px;
+}
+.cm-detail-body.has-result { grid-template-areas: 'result side' 'main side'; grid-template-rows: auto 1fr; }
+.cm-detail-body > .cm-result-panel { grid-area: result; min-width: 0; }
+.cm-detail-main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.cm-detail-side { grid-area: side; min-width: 0; display: flex; flex-direction: column; }
+/* 한 장 안의 부분은 가는 선 하나로만 나눠요 (ReUI List) */
+.cm-doc > * + *, .cm-detail-side > * + * { border-top: 1px solid var(--line); }
+
+/* 오른쪽 요약: 스크롤해도 따라와요. 화면보다 길면 안에서 스크롤 */
+@media (min-width: 861px) {
+  .cm-detail-side { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+}
+/* 바로 가기로 갔을 때 부분 제목이 화면 끝에 붙지 않게 */
+[id^='cm-sec-'] { scroll-margin-top: 16px; }
+
+/* 요약의 버튼: 좋아요 · 저장을 반반 크게, 아래에 작은 글자 버튼. 숫자가 커서 반쪽에 안 들어가면 한 줄씩 써요 */
+.cm-side-actions { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
+.cm-side-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 흰 카드 위라 회색 칸으로 */
+.cm-app .cm-side-toggles .cm-toggle {
+  flex: 1 1 calc(50% - 4px); min-width: max-content; justify-content: center; min-height: 48px; padding: 0 12px;
+  background: var(--surface-2); box-shadow: none; font-size: 15px; font-weight: 700;
+}
+.cm-app .cm-side-toggles .cm-toggle:hover:not(:disabled) { background: var(--surface-hover); }
+/* 내 설계도의 좋아요: 눌리지 않는 표시 */
+.cm-app .cm-side-toggles .cm-toggle.is-static,
+.cm-app .cm-side-toggles .cm-toggle.is-static:hover {
+  cursor: default; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); font-weight: 500;
+}
+.cm-app .cm-side-toggles .cm-toggle[aria-pressed='true'],
+.cm-app .cm-side-toggles .cm-toggle[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
+.cm-side-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+.cm-app .cm-side-more-btn {
+  min-height: 32px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; box-shadow: none;
+  color: var(--muted); font-size: 13px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center;
+}
+.cm-app .cm-side-more-btn:hover:not(:disabled) { background: transparent; color: var(--ink); text-decoration: none; }
+.cm-app .cm-side-more-btn.is-danger,
+.cm-app .cm-side-more-btn.is-danger:hover:not(:disabled) { color: var(--bad); }
+.cm-side-more-btn:disabled { opacity: 0.7; }
+.cm-side-actions .cm-error { text-align: center; }
+
+/* 바로 가기 */
+.cm-toc { padding: 18px 8px 14px; }
+.cm-toc-title { margin: 0 0 6px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.cm-toc ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.cm-app .cm-toc button {
+  display: block; width: 100%; min-height: 36px; padding: 0 12px; border-radius: 8px; text-align: left;
+  background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 500;
+}
+.cm-app .cm-toc button:hover { background: var(--surface-2); color: var(--ink); }
+.cm-app .cm-toc button[aria-current='true'] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+
+.cm-section { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; }
+.cm-section.is-side { gap: 12px; padding: 20px; }
+.cm-summary { gap: 14px; }
+.cm-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
+.cm-doc > .cm-section { padding-block: 26px; }
+.cm-main .cm-section h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.cm-main .cm-section.is-side h2 { font-size: 16px; }
+.cm-section-head .cm-muted { font-size: 13px; }
+/* 사용자가 쓴 글은 줄바꿈을 그대로 보여요 */
+.cm-text { margin: 0; white-space: pre-wrap; line-height: 1.65; }
+.cm-ink-2 { color: var(--ink-2); }
+
+/* 결과물 */
+.cm-result-panel { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+/* 사진: 같은 틀에 한 장씩 크게 + 아래 작은 사진 줄 */
+.cm-gallery { display: grid; gap: 10px; }
+.cm-gallery-stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-md); background: var(--surface-subtle); }
+.cm-gallery-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: zoom-in; }
+.cm-gallery-open:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: -2px; }
+.cm-gallery-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.cm-gallery-nav { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(0 0 0 / .45); color: #fff; cursor: pointer; opacity: .85; transition: opacity .15s, background .15s; }
+.cm-gallery-nav:hover { opacity: 1; background: rgb(0 0 0 / .65); }
+.cm-gallery-nav:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; opacity: 1; }
+.cm-gallery-nav.is-prev { left: 12px; }
+.cm-gallery-nav.is-next { right: 12px; }
+.cm-gallery-count { position: absolute; right: 12px; bottom: 12px; padding: 3px 10px; border-radius: var(--radius-pill); background: rgb(0 0 0 / .55); color: #fff; font-size: 12.5px; font-weight: 600; }
+.cm-gallery-thumbs { display: flex; gap: 8px; margin: 0; padding: 0 0 2px; list-style: none; overflow-x: auto; }
+.cm-gallery-thumbs button { display: block; width: 88px; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; border: 2px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface-subtle); cursor: pointer; opacity: .65; transition: opacity .15s, border-color .15s; }
+.cm-gallery-thumbs button:hover { opacity: 1; }
+.cm-gallery-thumbs button[aria-current='true'] { border-color: var(--accent); opacity: 1; }
+.cm-gallery-thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cm-result-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; padding: 0 6px 4px; }
+.cm-app .cm-result-links a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.cm-app .cm-result-links a:hover { text-decoration: underline; }
+/* 사이트 · 저장소는 눈에 띄는 큰 버튼으로 */
+.cm-app .cm-result-links .cm-result-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; font-size: 14.5px; text-decoration: none; }
+.cm-app .cm-result-links .btn-primary { color: #fff; }
+.cm-app .cm-result-links .btn-dark { color: var(--surface); }
+.cm-result-out { opacity: .7; font-size: 13px; }
+.cm-result-links:empty { display: none; }
+
+/* 만든 순서 · 프롬프트: 번호 동그라미를 세로 선으로 이어요 (ReUI Timeline) */
+.cm-steps, .cm-prompts { display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.cm-prompts { gap: 24px; }
+:is(.cm-steps, .cm-prompts) > li { position: relative; display: flex; gap: 14px; }
+.cm-step {
+  flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid var(--line-strong); color: var(--ink-2); font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+}
+/* 다음 번호까지 잇는 선. 줄 사이(gap)를 지나 다음 동그라미 바로 위에서 끝나요 */
+:is(.cm-steps, .cm-prompts) > li:not(:last-child)::before {
+  content: ''; position: absolute; left: 13.5px; top: 32px; bottom: -14px; width: 1px; background: var(--line-strong);
+}
+.cm-prompts > li:not(:last-child)::before { bottom: -20px; }
+.cm-step-text { min-width: 0; padding-top: 3px; line-height: 1.6; overflow-wrap: anywhere; }
+/* 단계 글이 모두 짧으면 가로로 이어요: 동그라미 아래에 글, 선은 오른쪽 동그라미까지. 휴대폰은 폭이 좁아서 세로 그대로 */
+@media (min-width: 641px) {
+  .cm-steps.is-short { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 10px; overflow-x: clip; }
+  .cm-steps.is-short > li { flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  /* 선은 이 동그라미 옆에서 다음 칸 동그라미 앞까지. 줄이 바뀌면 끝 칸의 선은 위의 clip 이 잘라요 */
+  .cm-steps.is-short > li:not(:last-child)::before { left: calc(50% + 20px); right: calc(-50% + 10px); top: 13.5px; bottom: auto; width: auto; height: 1px; }
+  .cm-steps.is-short .cm-step-text { max-width: 100%; padding: 0 4px; }
+}
+.cm-prompt-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.cm-box-head.is-below { align-items: flex-start; margin: 0; }
+.cm-box-head.is-below .cm-result { flex: 1; min-width: 0; padding-top: 4px; }
+/* 아래 줄에 복사 버튼만 있으면 말풍선 안 오른쪽 위에 넣어요. 글은 버튼을 돌아서 흘러요 */
+.cm-copy-inside { display: flow-root; }
+.cm-app .cm-copy-inside > .cm-copy { float: right; margin: 8px 8px 4px 12px; background: var(--surface); }
+.cm-app .cm-copy-inside > .cm-copy:hover:not(:disabled) { background: var(--surface-hover); }
+.cm-quote { padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-2); }
+.cm-result { margin: 0; color: var(--ink-2); font-size: 13px; white-space: pre-wrap; }
+
+.cm-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cm-box-tools { display: inline-flex; flex: none; align-items: center; gap: 12px; margin-left: auto; }
+/* 상태 색은 작은 이름표에만 써요 */
+.cm-box-label { margin: 0; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.cm-box-label.is-bad { background: var(--bad-soft); color: var(--bad); }
+.cm-box-label.is-good { background: var(--good-soft); color: var(--good); }
+.cm-copy { flex: none; min-height: 30px; padding: 0 12px; font-size: 12.5px; }
+
+/* 막혔던 곳: 안 됐던 것과 고친 것을 나란히. 글은 프롬프트와 같은 회색 칸이에요 */
+.cm-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.cm-compare > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cm-compare .cm-box-head { min-height: 30px; margin: 0; }
+.cm-compare .cm-quote { flex: 1; }
+
+/* 옆 칸: 만든 과정 */
+.cm-made { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.cm-made div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cm-made dt { flex: none; color: var(--muted); }
+.cm-made dd { min-width: 0; margin: 0; font-weight: 700; text-align: right; }
+.cm-app .cm-made dd a { color: var(--ink); text-decoration: none; }
+.cm-app .cm-made dd a:hover { color: var(--accent-ink); text-decoration: underline; }
+/* 만든 과정 아래 "사용한 것" (AI에게 준 설정 이름). 누르면 본문의 설정 칸으로 */
+.cm-used { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cm-used-title { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.cm-app .cm-used-link { min-height: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 700; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+.cm-app .cm-used-link:hover { background: transparent; color: var(--accent-ink); text-decoration: underline; }
+.cm-checked { display: flex; align-items: center; gap: 6px; margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.cm-checked svg { flex: none; color: var(--good); }
+/* 배포 · 환경 변수: 긴 글이라 이름 아래에 왼쪽 정렬로 */
+.cm-facts-text { display: grid; gap: 12px; margin: 0; }
+.cm-facts-text div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; }
+.cm-facts-text dt { color: var(--muted); }
+.cm-facts-text dd { min-width: 0; margin: 0; }
+.cm-env { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; white-space: pre-wrap; }
+
+.cm-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cm-tags > li { max-width: 100%; }
+.cm-tags .cm-tag { white-space: normal; overflow-wrap: anywhere; }
+
+/* 옆 칸: AI에게 준 설정 */
+.cm-setups { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.cm-setups > li { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+.cm-setups > li:first-child { padding-top: 0; border-top: 0; }
+.cm-setups > li:last-child { padding-bottom: 0; }
+.cm-setup-kind { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.cm-setup-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.cm-warn { margin: 2px 0; font-size: 12px; font-weight: 600; color: var(--warn); }
+.cm-setup-content > summary { width: fit-content; margin-top: 2px; color: var(--accent-ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.cm-setup-content[open] > summary { margin-bottom: 8px; }
+.cm-code {
+  margin: 0; padding: 10px 12px; max-height: 320px; overflow: auto; border-radius: 10px;
+  background: var(--surface-2); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* 실행되는 명령은 어두운 상자로 눈에 띄게 */
+.cm-code.is-dark { background: #191f28; color: #f2f4f6; }
+html[data-theme='dark'] .cm-code.is-dark { background: #0f1014; }
+
+/* md 로 쓴 프롬프트 · 설정을 문서 모양으로 */
+/* 높이는 막지 않아요. 길면 Fold 가 접어요 (넓은 표 · 코드만 옆으로 밀어요) */
+.cm-md-box { overflow-x: auto; padding: 4px 14px; border-radius: var(--radius-md); background: var(--surface-2); }
+
+/* 긴 글 접기: 아래쪽을 흐리게 해서 더 있다는 걸 보여요 */
+.cm-fold { position: relative; border-radius: var(--radius-md); }
+.cm-fold.is-folded { overflow: hidden; }
+.cm-fold.is-folded::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 96px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--surface-2));
+}
+.cm-app .cm-fold-toggle {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 40px; margin-top: 6px;
+  border-radius: 10px; background: var(--surface-2); color: var(--accent-ink); font-size: 13px; font-weight: 600;
+}
+.cm-app .cm-fold-toggle:hover { background: var(--surface-hover); }
+.cm-md { font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.cm-md > :first-child { margin-top: 10px; }
+.cm-md :is(p, ul, ol, blockquote, .cm-md-table, pre) { margin: 0 0 10px; }
+.cm-md :is(h3, h4, h5, h6) { margin: 18px 0 8px; line-height: 1.4; }
+.cm-md .cm-md-h1 { font-size: 17px; }
+.cm-md .cm-md-h2 { font-size: 15.5px; }
+.cm-md :is(.cm-md-h3, .cm-md-h4, .cm-md-h5, .cm-md-h6) { font-size: 14px; }
+.cm-md :is(ul, ol) { padding-left: 22px; }
+.cm-md li > :is(ul, ol, pre, p, blockquote) { margin: 4px 0; }
+.cm-md-line { display: block; }
+.cm-md .cm-md-task { list-style: none; margin-left: -20px; }
+.cm-md .cm-md-task > input { margin: 0 6px 0 0; vertical-align: -2px; }
+.cm-md .cm-md-task > .cm-md-line:first-of-type { display: inline; }
+.cm-md blockquote { padding: 2px 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+.cm-md hr { margin: 14px 0; border: 0; border-top: 1px solid var(--line); }
+.cm-md :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--surface); font-family: var(--font-mono); font-size: 12.5px; }
+.cm-md pre.cm-code { margin: 0 0 10px; background: var(--surface); }
+.cm-md a { color: var(--accent-ink); text-decoration: underline; }
+.cm-md-table { overflow-x: auto; }
+.cm-md table { border-collapse: collapse; font-size: 13px; }
+.cm-md :is(th, td) { padding: 6px 10px; border: 1px solid var(--line); vertical-align: top; }
+.cm-md th { background: var(--surface); font-weight: 700; }
+
+.cm-setup-state { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--line); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.cm-setup-reason { margin: 0; font-size: 13px; color: var(--warn); overflow-wrap: anywhere; }
+.cm-setup-masked { margin: 2px 0 0; font-size: 13px; }
+.cm-setup-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; font-size: 13px; }
+.cm-app .cm-setup-foot a { font-weight: 600; text-decoration: none; }
+
+/* 질문 */
+/* 흰 카드로 감싸요. Orbit 입력 칸은 회색이라 회색 바탕 위에 바로 두면 칸이 안 보여요 */
+.cm-comments { gap: 12px; }
+.cm-login-ask { margin: 0; }
+.cm-empty { margin: 0; }
+.cm-thread, .cm-replies { margin: 0; padding: 0; list-style: none; }
+.cm-thread { border-top: 1px solid var(--line); }
+.cm-thread > li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cm-thread > li:last-child { padding-bottom: 0; border-bottom: 0; }
+.cm-replies { margin: 10px 0 0 14px; padding-left: 14px; border-left: 2px solid var(--line); display: grid; gap: 10px; }
+.cm-comment-meta { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; font-size: 12.5px; color: var(--muted); }
+.cm-replies > li { min-width: 0; }
+.cm-comment-meta button { flex: none; }
+.cm-comment-deleted { margin: 0; color: var(--muted); font-size: 13.5px; font-style: italic; }
+.cm-comment-text { overflow-wrap: anywhere; }
+/* 8줄에서 접어요. 줄 수는 Comments.jsx 의 FOLD_LINES 와 같아야 해요 */
+.cm-comment-text.is-folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+.cm-app .cm-comment-more { display: block; min-height: 32px; margin: 0 -8px; padding: 0 8px; color: var(--accent-ink); font-weight: 600; }
+.cm-comment-actions { display: flex; gap: 12px; margin: 6px 0 0; }
+.cm-link-button { min-height: 0; padding: 0; background: transparent; color: var(--muted); font-size: 12.5px; }
+.cm-link-button:hover:not(:disabled) { background: transparent; color: var(--accent-ink); text-decoration: underline; }
+/* 답글 · 삭제 · 신고: 글자는 작아도 누르는 칸은 넉넉하게. 바깥 여백을 줄여서 줄 간격은 그대로예요 */
+:is(.cm-comment-meta, .cm-comment-actions) .cm-link-button { min-height: 32px; margin: -6px -8px; padding: 0 8px; }
+/* 댓글 삭제: 위 줄 오른쪽 끝, 눈에 덜 띄게 */
+.cm-comment-meta .cm-comment-delete { margin-left: auto; color: var(--muted); }
+/* 댓글 신고: 삭제와 같은 자리(남의 글에만 보여서 둘이 같이 나오지 않아요). "신고함"은 흐리게 */
+.cm-comment-meta .cm-comment-report { margin-left: auto; color: var(--muted); }
+.cm-comment-meta .cm-comment-report:disabled { cursor: default; }
+
+/* 이 설계도로 만들었어요 (질문 바로 위). 카드 두 줄 → 좁으면 한 줄 */
+.cm-results { gap: 12px; }
+.cm-results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cm-results-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.cm-results-list > li { min-width: 0; }
+.cm-result-card {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; min-width: 0; padding: 14px;
+  border-radius: var(--radius-md); background: var(--surface-2);
+}
+.cm-result-card.is-hidden { box-shadow: inset 0 0 0 1px var(--line-strong); opacity: 0.85; }
+.cm-result-hidden { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--warn); }
+.cm-result-note { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.cm-result-meta { margin: 0; flex-wrap: wrap; }
+.cm-result-mine { display: inline-flex; gap: 20px; margin-left: auto; }
+.cm-app .cm-result-open {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 6px;
+  min-width: 0; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.cm-result-host { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 500; }
+.cm-result-open-label { flex: none; white-space: nowrap; }
+.cm-app .cm-result-open:hover .cm-result-open-label { text-decoration: underline; }
+.cm-results-more { display: flex; justify-content: center; margin: 0; }
+.cm-app .cm-result-dialog { width: min(560px, calc(100vw - 32px)); }
+.cm-app .cm-result-dialog input { width: 100%; }
+.cm-app .cm-result-dialog .cm-edit-field { margin-bottom: 8px; min-width: 0; }
+.cm-app .cm-result-dialog .cm-edit-tag { min-height: 34px; padding: 3px 12px; font-size: 13px; }
+/* 카드가 회색이라 이름표는 흰 바탕으로 */
+.cm-result-tags { gap: 4px; }
+.cm-result-tags .cm-tag { background: var(--surface); }
+.cm-result-tags .cm-tag.is-tool { background: var(--accent-soft); color: var(--accent-ink); }
+.cm-app .cm-result-dialog .cm-report-label + input { margin-bottom: 6px; }
+/* 결과물 카드의 사진: 첫 장만 크게 */
+.cm-app .cm-result-cover {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; margin-bottom: 4px; padding: 0; overflow: hidden;
+  border: 0; border-radius: var(--radius-sm); background: var(--surface-subtle); cursor: zoom-in;
+}
+.cm-app .cm-result-cover:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 2px; }
+.cm-result-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cm-result-cover .cm-gallery-count { right: 8px; bottom: 8px; }
+/* 쓰는 창의 사진 칸 */
+.cm-result-photos { display: grid; gap: 6px; min-width: 0; }
+.cm-result-photos-head { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.cm-result-picked { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; border-radius: var(--radius-sm); }
+.cm-result-picked.is-over { outline: 2px dashed var(--accent); outline-offset: 4px; }
+.cm-result-picked > li { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-2); }
+.cm-result-picked > li.is-failed { box-shadow: 0 0 0 2px var(--bad); }
+.cm-result-picked img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cm-app .cm-result-picked-state {
+  position: absolute; inset: auto 0 0; padding: 4px 6px; border: 0; border-radius: 0;
+  background: rgb(0 0 0 / .65); color: #fff; font-size: 12px; font-weight: 600; text-align: center;
+}
+.cm-app .cm-result-picked-remove {
+  position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0;
+  border: 0; border-radius: 50%; background: rgb(0 0 0 / .6); color: #fff; cursor: pointer;
+}
+.cm-app .cm-result-picked-remove:hover { background: rgb(0 0 0 / .8); }
+.cm-app .cm-result-picked-remove:focus-visible { outline: 2px solid var(--accent-ring); outline-offset: 1px; }
+.cm-app .cm-result-picked-add button {
+  display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; padding: 0;
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); background: transparent;
+  color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.cm-app .cm-result-picked-add button:hover { border-color: var(--accent); color: var(--accent-ink); }
+.cm-result-picked-add span { font-size: 20px; line-height: 1; }
+.cm-result-photos-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+.cm-comment-form { margin: 0; }
+.cm-comment-form textarea { width: 100%; resize: vertical; min-height: 76px; }
+.cm-comment-form-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; font-size: 12px; }
+.cm-comment-form-foot .cm-muted { margin-right: auto; }
+
+/* 한 줄로 쌓이면: 사진 → 요약(발사 · 만든 과정) → 본문 → 질문. 핵심 정보가 긴 프롬프트 밑에 묻히지 않아요 */
+@media (max-width: 860px) {
+  .cm-detail-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'side' 'main'; }
+  .cm-detail-body.has-result { grid-template-areas: 'result' 'side' 'main'; grid-template-rows: none; }
+  /* 휴대폰에서는 요약이 따라오지 않아서 바로 가기는 숨겨요 */
+  .cm-toc { display: none; }
+}
+@media (max-width: 640px) {
+  .cm-section, .cm-section.is-side, .cm-side-actions { padding: 18px 16px; }
+  .cm-doc > .cm-section { padding-block: 22px; }
+  .cm-detail-hero { padding: 22px 18px; border-radius: 20px; }
+  .cm-main .cm-detail-hero h1 { font-size: 24px; }
+  :is(.cm-steps, .cm-prompts) > li { gap: 10px; }
+  /* 결과 글이 버튼과 한 줄을 나누면 너무 좁아서, 버튼은 아래 줄 오른쪽으로 */
+  .cm-box-head.is-below { flex-wrap: wrap; row-gap: 6px; }
+  .cm-box-head.is-below .cm-result { flex-basis: 100%; }
+}
+
+/* 사진 크게 보기 (이 창 안에서 화면 가득) */
+.cm-viewer { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #101014; color: #fff; overflow: hidden; }
+.cm-viewer::backdrop { background: transparent; }
+.cm-viewer[open] { display: grid; place-items: center; }
+.cm-viewer img { max-width: calc(100vw - 140px); max-height: calc(100dvh - 120px); object-fit: contain; border-radius: var(--radius-sm); }
+.cm-viewer-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgb(255 255 255 / .14); color: #fff; cursor: pointer; }
+.cm-viewer-close:hover { background: rgb(255 255 255 / .26); }
+.cm-viewer-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.cm-viewer .cm-gallery-nav { width: 48px; height: 48px; background: rgb(255 255 255 / .14); }
+.cm-viewer .cm-gallery-nav:hover { background: rgb(255 255 255 / .26); }
+.cm-viewer .cm-gallery-nav.is-prev { left: 20px; }
+.cm-viewer .cm-gallery-nav.is-next { right: 20px; }
+.cm-viewer .cm-gallery-count { right: auto; left: 50%; bottom: 20px; translate: -50% 0; }
+@media (max-width: 720px) {
+  .cm-viewer img { max-width: 100vw; max-height: calc(100dvh - 140px); border-radius: 0; }
+  .cm-viewer .cm-gallery-nav { top: auto; bottom: 12px; translate: none; }
+}
+
+/* ── ③ 발사: 오른쪽 카드 맨 위 버튼 + 넣을 곳 고르기 창 ── */
+.cm-follow-side { display: flex; flex-direction: column; gap: 6px; }
+.cm-app .cm-follow-open { width: 100%; }
+.cm-follow-count { margin: 0; font-size: 13px; font-weight: 600; color: var(--accent-ink); text-align: center; }
+.cm-app .cm-follow-personal { align-self: center; }
+
+.cm-app .cm-follow {
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; margin: auto; padding: 22px 22px 0;
+  scroll-padding-bottom: 110px;
+  border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+}
+.cm-app .cm-follow::backdrop { background: rgba(15, 20, 30, 0.52); }
+.cm-app .cm-follow h2 { font-size: 17px; }
+.cm-app .cm-follow > p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.cm-follow-block { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.cm-app .cm-follow-block h3,
+.cm-app .cm-follow-block legend {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 8px; padding: 0;
+  font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.cm-follow-period { font-size: 12px; font-weight: 500; color: var(--muted); }
+.cm-follow-cards {
+  display: grid; gap: 4px; max-height: 196px; overflow: auto; margin: 0; padding: 10px 12px 10px 30px;
+  border-radius: var(--radius-md); background: var(--surface-2); font-size: 13px; color: var(--ink-2);
+}
+.cm-follow-hint + .cm-follow-cards { margin-top: 6px; }
+.cm-follow-cards li { overflow-wrap: anywhere; }
+.cm-follow-cards li.is-setup { color: var(--accent-ink); font-weight: 600; }
+.cm-app .cm-follow-option {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 6px; padding: 8px 14px;
+  border-radius: var(--radius-md); background: var(--surface-2); box-shadow: inset 0 0 0 1px transparent;
+  font-size: 14px; color: var(--ink); cursor: pointer; transition: background 0.12s, box-shadow 0.12s;
+}
+.cm-app .cm-follow-option:hover { background: var(--surface-hover); }
+.cm-app .cm-follow-option:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-ink); }
+.cm-app .cm-follow-option > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cm-app .cm-follow-option strong { font-weight: 600; overflow-wrap: anywhere; }
+.cm-app .cm-follow-option small { font-size: 12px; color: var(--muted); }
+.cm-app .cm-follow-option input {
+  appearance: none; flex: none; display: grid; place-content: center; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0;
+  border: 2px solid color-mix(in srgb, var(--muted) 60%, transparent); border-radius: 50%; background: var(--surface); box-shadow: none; cursor: pointer;
+}
+.cm-app .cm-follow-option input::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform 0.12s; }
+.cm-app .cm-follow-option input:checked { border-color: var(--accent); }
+.cm-app .cm-follow-option input:checked::before { transform: scale(1); }
+.cm-app .cm-follow-option input:focus-visible { outline: 2px solid var(--accent-ring, var(--accent)); outline-offset: 2px; }
+.cm-follow-hint { margin: 0; font-size: 12px; color: var(--muted); }
+.cm-follow-block.is-off .cm-follow-cards,
+.cm-follow-block.is-off .cm-follow-hint,
+.cm-follow-block.is-off .cm-follow-skipped { opacity: 0.45; }
+.cm-app .cm-follow-check { display: flex; align-items: baseline; gap: 10px; margin: 0; cursor: pointer; }
+.cm-follow-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.cm-app .cm-follow-check input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--accent); }
+.cm-follow-files { padding-left: 12px; list-style: none; margin-top: 6px; }
+.cm-follow-files li.is-caution { color: var(--ink); font-weight: 600; }
+.cm-follow-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11px; font-weight: 700; }
+.cm-follow-caution { margin-top: 6px; color: var(--accent-ink); }
+.cm-follow-skipped { margin-top: 8px; }
+.cm-follow-skipped ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; color: var(--ink-2); }
+.cm-follow-skipped small { margin-left: 4px; color: var(--muted); }
+.cm-follow-pick { align-self: center; font-size: 13px; }
+.cm-follow-wait { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+.cm-app .cm-follow-error { margin: 12px 0 0; font-size: 13px; color: var(--bad); font-weight: 500; }
+.cm-app .cm-follow-foot .cm-follow-error { margin: 0 0 10px; }
+.cm-follow-existing {
+  margin-top: 14px; padding: 12px 14px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-ink); font-size: 14px;
+}
+.cm-follow-existing p { margin: 4px 0 0; font-size: 13px; }
+.cm-follow-existing button { margin-top: 8px; }
+/* 완료 제목은 읽어 주려고 포커스만 옮긴 거라 테두리를 안 보여요 (누를 수 있는 것이 아니에요) */
+.cm-follow h2:focus { outline: none; }
+/* AI 로 시작: 주 단추 한 줄, 복사 · ZIP 은 그 아래에 폭을 나눠 가져요 (좁으면 줄을 바꿔요) */
+.cm-follow-start { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.cm-follow-start-files { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-follow-start-files button { flex: 1 1 130px; }
+.cm-follow-existing .cm-follow-start button { margin-top: 0; }
+.cm-follow-existing .cm-follow-start p { margin: 0; font-size: 12px; }
+.cm-follow-start p:empty { display: none; }
+/* 내용이 길어도 단추가 항상 보이게 창 아래에 붙여 둬요 */
+.cm-follow-foot {
+  position: sticky; z-index: 1; bottom: 0; margin: 16px -22px 0; padding: 12px 22px 16px;
+  border-top: 1px solid var(--line); background: var(--surface);
+}
+.cm-follow-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: flex-start; gap: 8px; }
+.cm-follow-buttons .cm-launch-wrap { min-width: 132px; }
+.cm-follow-buttons .cm-launch.is-secondary {
+  min-height: 38px; font-size: 13.5px; border-radius: 10px; padding: 0 15px;
+}
+.cm-follow-left { margin: 8px 0 0; font-size: 12px; color: var(--muted); text-align: right; }
+
+/* 역할 나누기 표 */
+.cm-roles { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+.cm-roles th, .cm-roles td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.cm-roles thead th { border-top: 0; padding-top: 0; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.cm-roles tbody th { min-width: 56px; font-weight: 700; }
+.cm-roles th:first-child, .cm-roles td:first-child { padding-left: 0; }
+/* 좁으면 역할마다 한 묶음: 이름 아래에 "도구 Codex" 처럼 이름과 값을 한 줄씩. 오른쪽 열이 잘리지 않아요 */
+@media (max-width: 640px) {
+  .cm-roles, .cm-roles tbody, .cm-roles tbody tr, .cm-roles tbody :is(th, td) { display: block; }
+  .cm-roles thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cm-roles tbody tr { padding: 12px 0; border-top: 1px solid var(--line); }
+  .cm-roles tbody tr:first-child { padding-top: 0; border-top: 0; }
+  .cm-roles tbody tr:last-child { padding-bottom: 0; }
+  .cm-roles tbody :is(th, td) { padding: 0; border: 0; }
+  .cm-roles tbody td { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  .cm-roles tbody td::before { content: attr(data-label); color: var(--muted); }
+  .cm-roles tbody td.is-empty { display: none; }
+}

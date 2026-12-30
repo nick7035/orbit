@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <!-- xterm 은 글자 모양을 인라인 스타일로 그려요 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>Orbit 터미널</title>
+  <link rel="stylesheet" href="../../node_modules/@xterm/xterm/css/xterm.css">
+  <link rel="stylesheet" href="terminal.css">
+</head>
+<body>
+  <header>
+    <nav id="tabs" role="tablist">
+      <button type="button" role="tab" data-kind="powershell">PowerShell</button>
+      <button type="button" role="tab" data-kind="ai"></button>
+    </nav>
+    <span id="folder"></span>
+    <button type="button" id="install" hidden></button>
+    <button type="button" id="restart">새로 시작</button>
+  </header>
+  <main id="screens">
+    <div class="screen" data-kind="powershell"></div>
+    <div class="screen" data-kind="ai"></div>
+  </main>
+  <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <script src="terminal.js"></script>
+</body>
+</html>

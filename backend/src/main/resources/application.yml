@@ -1,0 +1,254 @@
+# 값은 환경 변수나 프로젝트 폴더의 .env 파일로 바꿀 수 있어요. ${이름:기본값}
+# 로컬 개발: 기본값 그대로 (docker compose 의 db 컨테이너에 붙어요)
+# 공용 DB:   .env 에 DB_URL=jdbc:postgresql://<DB 켠 PC 의 IP>:5432/orbit
+# Docker 전체 실행: docker-compose.yml 이 환경 변수를 넣어 줘요 (환경 변수가 .env 보다 우선)
+spring:
+  application:
+    name: orbit
+  jackson:
+    deserialization:
+      # 화면은 바꿀 것만 보내요. 빠진 boolean·숫자 칸은 기본값(false·0)으로 받아요 (Jackson 3 은 기본이 실패)
+      fail-on-null-for-primitives: false
+  config:
+    # 프로젝트 폴더(orbit/.env)를 읽어요. backend 폴더에서 켜든(bat, mvnw) 프로젝트 폴더에서 켜든(IntelliJ) 찾아요.
+    # 파일이 없으면 그냥 넘어가요. .env 는 git 에 올라가지 않아요.
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  mail:
+    # 인증 코드 메일 (기본 Gmail). Google 계정의 "앱 비밀번호"를 .env 의 MAIL_PASSWORD 에 넣어요.
+    # MAIL_USERNAME·MAIL_PASSWORD 가 비어 있으면 메일 대신 서버 로그에 코드가 남아요 (배포 ORBIT_DEPLOY=true 에서는 남기지 않고 실패해요)
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orbit}
+    username: ${DB_USER:orbit}
+    password: ${DB_PASSWORD:orbit}
+    hikari:
+      data-source-properties:
+        # 표를 찾는 순서. 구역을 나누기 전 DB(모두 public)에서도 그대로 돌아가요 (없는 구역은 건너뛰어요)
+        currentSchema: orbit,market,community,public
+  jpa:
+    open-in-view: false
+    hibernate:
+      # 테이블은 Flyway SQL 로만 만들고, JPA 는 엔티티와 테이블이 맞는지만 확인해요
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    locations: classpath:db/migration
+    # 실행 기록 표(flyway_schema_history)는 public 에 그대로 둬요
+    default-schema: public
+    # 공용 DB 에 붙을 때는 .env 에 FLYWAY_ENABLED=false (머지 전 마이그레이션이 공용 DB 에 실행되지 않게)
+    enabled: ${FLYWAY_ENABLED:true}
+    # 브랜치마다 따로 만들다 보니 작은 번호가 나중에 develop 에 들어올 때가 있어요 (예: V47 다음에 V45).
+    # 그래도 멈추지 않고 빠진 번호를 마저 적용해요. 번호마다 다른 표·칸을 만들어서 순서가 바뀌어도 괜찮아요.
+    # 같은 번호가 두 개면 이 설정과 상관없이 서버가 멈추니, develop 에 합치기 전에 번호가 겹치지 않는지 꼭 봐요
+    out-of-order: true
+  servlet:
+    multipart:
+      # 팀 클라우드: 파일당 최대 2GB (기획서). 큰 파일은 메모리에 올리지 않고 임시 파일로 받아요
+      max-file-size: 2GB
+      max-request-size: 2100MB # 파일 하나가 딱 2GB 여도 요청의 머리말만큼 더 커요 (nginx 와 같은 값)
+      file-size-threshold: 2MB
+
+server:
+  port: ${PORT:8081}
+  # nginx · Caddy 가 넘겨준 진짜 주소(X-Forwarded-For)와 https 여부(X-Forwarded-Proto)를 읽어요.
+  # 아래 주소에서 온 요청의 헤더만 믿어요. 다른 곳에서 온 X-Forwarded-* 는 무시해요
+  forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      # 내 컴퓨터, 도커 네트워크, 나중의 AWS VPC. 사무실 망(192.168)은 넣지 않아요
+      internal-proxies: 127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, ::1/128
+      # 주소 · 포트는 바꾸지 않아요 (Caddy 가 X-Forwarded-Port 를 지우지 않아서 꾸밀 수 있어요)
+      host-header: ""
+      port-header: ""
+
+# 로그인 출입증(JWT)
+app:
+  jwt:
+    # 서명 비밀키 (32자 이상). 팀원 모두 같은 값을 .env 의 JWT_SECRET 에 넣어요.
+    # 기본값은 개발용이에요. 배포(ORBIT_DEPLOY=true)에서는 기본값이면 서버가 시작하지 않아요.
+    secret: ${JWT_SECRET:orbit-local-dev-secret-change-me-0123456789}
+    # 출입증 유효기간. 지나면 다시 로그인해야 해요
+    validity: ${JWT_VALIDITY:24h}
+    # "로그인 상태 유지"를 켜고 로그인했을 때의 유효기간. validity 보다 짧으면 서버가 시작하지 않아요
+    remember-validity: ${JWT_REMEMBER_VALIDITY:30d}
+  # 알림
+  notification:
+    # 마감 알림(하루 전·당일) 검사 간격. ISO-8601 기간 (PT10M = 10분)
+    deadline-check-interval: ${NOTIFICATION_CHECK_INTERVAL:PT10M}
+    # 마감 알림은 이 시각(한국 시간) 이후에만 보내요. 자정에 알림이 가지 않게
+    deadline-send-hour: ${NOTIFICATION_SEND_HOUR:9}
+    # 마감이 지난 할 일은 하루에 한 번 "마감일이 N일 지났어요". 며칠째까지 보낼지 (0 이면 안 보내요)
+    overdue-max-days: ${NOTIFICATION_OVERDUE_MAX_DAYS:30}
+
+# API 설명서 (Swagger). http://localhost:8081/swagger-ui.html
+springdoc:
+  packages-to-scan: com.orbit
+  default-produces-media-type: application/json
+  # 배포(docker compose)에서는 SWAGGER_ENABLED=false 로 꺼요. 배포(ORBIT_DEPLOY=true)인데 켜져 있으면 시작할 때 경고해요
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+
+orbit:
+  # 등록한 휴대폰은 밖(데이터)에서도 열기. 기본은 꺼짐이라 배포만으로는 문이 열리지 않아요
+  phone-pass:
+    enabled: ${PHONE_PASS_ENABLED:false}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+  # 배포 서버면 true (.env 나 환경 변수의 ORBIT_DEPLOY=true. docker compose 는 켜 둬요).
+  # 켜면 JWT_SECRET 기본값·DEV_AUTH=true 로는 시작하지 않고, 메일 설정이 없을 때 인증 코드를 로그에 남기지 않아요.
+  # 팀원 PC(개발)에서는 끈 채로 둬요
+  deploy: ${ORBIT_DEPLOY:false}
+  # 링크 미리보기(og:url · og:image)에 쓰는 서비스 주소. 예: https://orbit.example.com (경로 없이 http(s)://호스트[:포트]).
+  # 비우면 요청 주소(Host 헤더)로 만들어요. 값이 틀리면 서버가 켜지지 않아요
+  public-url: ${ORBIT_PUBLIC_URL:}
+  market:
+    # 마켓 관리자 이메일 (쉼표로 여러 명). 관리자 페이지(/market/admin)를 쓸 수 있어요. 비우면 아무도 못 봐요
+    admin-emails: ${ORBIT_MARKET_ADMIN_EMAILS:}
+  community:
+    # false로 설정하면 올리기 전 AI 검사와 운영자 AI 의견이 꺼져요
+    ai-check: ${ORBIT_COMMUNITY_AI_CHECK:true}
+    # 커뮤니티 운영자 이메일(쉼표로 여러 명). 신고를 보고 글을 숨겨요. 비우면 아무도 운영자가 아니에요
+    admin-emails: ${ORBIT_COMMUNITY_ADMIN_EMAILS:}
+    # 로그인 안 한 요청을 주소(IP)별로 1분에 몇 번까지 받을지. 0 이하면 끔
+    anon-per-minute: ${ORBIT_COMMUNITY_ANON_PER_MINUTE:300}
+    # "AI로 바로 시작" 묶음을 주소(IP)별로 1분에 몇 번까지 줄지. 부를 때마다 비밀 키 검사를 새로 해서 따로 막아요. 0 이하면 끔
+    start-per-minute: ${ORBIT_COMMUNITY_START_PER_MINUTE:20}
+  mail:
+    # 보내는 사람 주소. 비워 두면 MAIL_USERNAME
+    from: ${MAIL_FROM:}
+  realtime:
+    # 같은 DB 를 쓰는 서버끼리 실시간 알림·채팅을 주고받아요 (PostgreSQL LISTEN/NOTIFY).
+    # 팀원마다 자기 PC 에서 서버를 켜고 공용 DB 에 붙어도 서로 바로 보여요
+    relay: ${REALTIME_RELAY:true}
+  auth:
+    # 채팅·클라우드·투표도 로그인 출입증(JWT)으로 사용자를 확인해요.
+    # true 로 켜면 예전 임시 로그인(X-User-Id 헤더)과 /api/dev 시험 기능도 켜져요. 남인 척할 수 있으니 혼자 시험할 때만
+    dev-header: ${DEV_AUTH:false}
+  storage:
+    # 업로드 파일은 공용 DB(file_blobs)에 저장해서 팀원 모두 같은 파일을 봐요 (아래 s3.bucket 이 있으면 S3).
+    # DB 에 그 표가 아직 없을 때만 이 폴더에 저장해요
+    local-dir: ${STORAGE_DIR:./data/uploads}
+    s3:
+      # 업로드 파일을 AWS S3 버킷에 저장해요. 비워 두면 지금처럼 공용 DB 에 저장해요 (AWS RDS 에 붙을 때는 꼭 넣어야 해요).
+      # 접속 정보: .env 의 AWS_ACCESS_KEY_ID·AWS_SECRET_ACCESS_KEY (S3 권한만 준 IAM 사용자 키).
+      # 비워 두면 EC2 에 붙인 IAM 역할이나 ~/.aws/credentials 로 찾아요
+      bucket: ${S3_BUCKET:}
+      region: ${S3_REGION:ap-northeast-2}
+      access-key: ${AWS_ACCESS_KEY_ID:}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:}
+      # 서버가 켜질 때 예전에 DB·이 PC 폴더에 저장했던 파일을 S3 로 옮겨요 (이미 S3 에 있는 건 건너뛰어요)
+      migrate-db: ${S3_MIGRATE_DB:true}
+      # 예전 파일을 읽어 올 DB. 비우면 지금 붙은 DB. RDS 로 옮긴 뒤에는 108 PC 공용 DB 를 적어서,
+      # 파일이 RDS 를 거치지 않고 예전 DB → S3 로 바로 가게 해요 (예전 DB 는 읽기만 해요)
+      migrate-from:
+        url: ${S3_MIGRATE_FROM_URL:}
+        username: ${S3_MIGRATE_FROM_USER:}
+        password: ${S3_MIGRATE_FROM_PASSWORD:}
+      # migrate-from 이 비어 있을 때만: S3 에 들어간 걸 확인한 파일을 지금 DB 에서 지워요
+      delete-db-after-migrate: ${S3_DELETE_DB_AFTER_MIGRATE:true}
+    # 서버가 켜질 때 이 폴더에만 있던 예전 파일을 공용 DB 로 올려요
+    share-local: ${STORAGE_SHARE_LOCAL:true}
+    # 다운로드·미리보기 링크 서명 키. 비워 두면 서버가 켜질 때마다 새로 만들어요
+    link-secret: ${STORAGE_LINK_SECRET:}
+    # true 면 링크 서명 키가 비어 있을 때 시작하지 않아요 (docker compose 가 켜요)
+    require-link-secret: ${STORAGE_REQUIRE_LINK_SECRET:false}
+    link-ttl-seconds: 600
+  preview:
+    # PPT·워드·엑셀 미리보기: LibreOffice 로 PDF 를 만들어 보여 줘요.
+    # 비워 두면 PATH 와 기본 설치 위치(C:\Program Files\LibreOffice …)에서 soffice 를 찾아요. 없으면 미리보기만 꺼져요
+    soffice: ${SOFFICE_PATH:}
+    # 이보다 큰 파일은 바꾸지 않아요 (MB)
+    max-mb: ${PREVIEW_MAX_MB:50}
+    # 한 파일을 바꾸는 데 이보다 오래 걸리면 멈춰요 (초)
+    timeout-seconds: ${PREVIEW_TIMEOUT_SECONDS:90}
+    # 동시에 바꾸는 파일 수 (LibreOffice 는 메모리를 많이 써요)
+    workers: ${PREVIEW_WORKERS:2}
+  github:
+    # 팀원마다 자기 GitHub 계정 연결 (OAuth App). GitHub → Settings → Developer settings → OAuth Apps 에서 만들고
+    # Authorization callback URL 에 http://localhost:5173/api/github/oauth/callback 처럼 "화면 주소 + /api/github/oauth/callback" 을 넣어요.
+    # 팀원 모두 같은 값을 .env 에 넣어요. 비워 두면 GitHub 연결 버튼이 안내 문구로 바뀌어요
+    client-id: ${GITHUB_CLIENT_ID:}
+    client-secret: ${GITHUB_CLIENT_SECRET:}
+    # GitHub 토큰 암호화 키. 비워 두면 JWT_SECRET 으로 만들어요 (팀원 모두 같은 값이어야 서로의 토큰을 읽어요)
+    token-key: ${GITHUB_TOKEN_KEY:}
+    api: ${GITHUB_API_URL:https://api.github.com}
+    web: ${GITHUB_WEB_URL:https://github.com}
+  kakao:
+    # 카카오 로그인. 카카오 디벨로퍼스(developers.kakao.com) → 내 애플리케이션 → 앱 키의 "REST API 키"를 넣어요.
+    # 카카오 로그인 → Redirect URI 에 "화면 주소 + /api/auth/oauth/kakao/callback" 을 등록해요
+    # (예: http://localhost:5173/api/auth/oauth/kakao/callback). 비워 두면 카카오 로그인 버튼이 안내 문구로 바뀌어요
+    client-id: ${KAKAO_CLIENT_ID:}
+    # 보안 → Client Secret 을 "사용함"으로 켰을 때만 넣어요
+    client-secret: ${KAKAO_CLIENT_SECRET:}
+  weather:
+    # 기상청 날씨 (공공데이터포털 data.go.kr). "기상청_단기예보 ((구)_동네예보) 조회서비스"와 "기상청_중기예보 조회서비스"를
+    # 둘 다 활용 신청하면 같은 키로 둘 다 써요. 인코딩 키·디코딩 키 어느 쪽을 넣어도 돼요.
+    # 비워 두면 팀 날씨가 안내 문구로 바뀌어요 (다른 기능에는 영향 없어요)
+    service-key: ${KMA_SERVICE_KEY:}
+    api-url: ${KMA_API_URL:https://apis.data.go.kr/1360000}
+  travel:
+    # 여행 템플릿 장소 찾기 (카카오 로컬 API). developers.kakao.com → 내 애플리케이션 → 앱 키의 "REST API 키".
+    # 비워 두면 카카오 로그인과 같은 앱 키(KAKAO_CLIENT_ID)를 대신 써요 (같은 앱이면 같은 REST 키예요)
+    kakao-rest-key: ${KAKAO_REST_KEY:${KAKAO_CLIENT_ID:}}
+    # 한국관광공사 TourAPI (data.go.kr "한국관광공사_국문 관광정보 서비스_GW" 활용 신청). 사진·소개·운영시간 보강용.
+    # data.go.kr 일반 인증키는 계정마다 하나라서, 비워 두면 기상청 키(KMA_SERVICE_KEY)를 대신 써요 (TourAPI 도 활용 신청해야 돼요)
+    tour-api-key: ${TOUR_API_KEY:${KMA_SERVICE_KEY:}}
+  ai:
+    # AI 서버(ai-server 폴더, 6_AI 서버 실행.bat) 주소. Claude API 키는 AI 서버의 .env 에만 있어요
+    base-url: ${AI_SERVER_URL:http://localhost:8000}
+    # AI 서버(ai-server/.env)의 AI_INTERNAL_TOKEN 과 같은 값. 비워 두면 토큰 없이 불러요 (로컬 개발)
+    internal-token: ${AI_INTERNAL_TOKEN:}
+    file-summary:
+      # 자료 자동 요약 대기열을 이 서버에서 처리할지. 공용 DB 에 붙어 있는데 AI 서버를 켜지 않을 거면 false 로
+      # (false 여도 업로드는 요약 대기로 표시돼요. 그 파일은 파일을 저장한 서버에서만 처리할 수 있어요)
+      worker: ${AI_FILE_SUMMARY_WORKER:true}
+    stt:
+      # 회의 녹음을 글로 바꾸는 일을 이 서버에서 할지. AI 서버에 음성 변환이 설치돼 있지 않으면 저절로 쉬어요
+      worker: ${AI_STT_WORKER:true}
+    minutes:
+      # AI 회의록 작성 대기열을 이 서버에서 처리할지
+      worker: ${AI_MINUTES_WORKER:true}
+      # 기본 정리 최대 시간(분). 추후 구독제 도입 시 팀 플랜별로 늘릴 수 있어요 (0 이하면 제한 없음)
+      max-minutes: ${AI_MINUTES_MAX_MINUTES:30}
+  report:
+    # 주간 리포트 자동 만들기: 월요일 generate-hour 시 이후 지난주 리포트를 만들어 팀 채팅에 올려요.
+    # 공용 DB 에서는 켜는 순간 모든 팀 채팅에 올라가니, 시연·배포할 때만 .env 에 REPORT_AUTO=true 로 켜요
+    auto-generate: ${REPORT_AUTO:false}
+    generate-hour: 9
+    check-interval: PT30M
+    # AI 한마디 붙이기 (AI 서버가 꺼져 있으면 한마디 없이 만들어요)
+    ai-comment: ${REPORT_AI_COMMENT:true}
+
+management:
+  health:
+    mail:
+      # 켜 두면 /actuator/health 가 SMTP 에 접속해 보고, 메일 설정이 없으면 503 이 돼요
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health

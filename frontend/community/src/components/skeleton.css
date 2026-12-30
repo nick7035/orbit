@@ -1,0 +1,32 @@
+/* 뼈대 화면 (Skeleton.jsx). 빨리 불러오면 안 보이게 0.15초 뒤에 나타나요 */
+.cm-skel-wrap { animation: cm-skel-in 0.2s ease-out 0.15s both; }
+@keyframes cm-skel-in { from { opacity: 0; } to { opacity: 1; } }
+
+.cm-skel {
+  display: block; max-width: 100%; border-radius: 6px;
+  background-color: var(--surface-2);
+  background-image: linear-gradient(90deg, transparent 40%, var(--line) 50%, transparent 60%);
+  background-size: 300% 100%;
+  animation: cm-skel-shine 1.4s ease-in-out infinite;
+}
+@keyframes cm-skel-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+.cm-skel-cover { width: 100%; aspect-ratio: 16 / 10; border-radius: var(--radius-md); }
+.cm-skel-lines { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+.cm-skel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cm-skel-round { flex: none; border-radius: 50%; }
+
+.cm-skel.cm-card-cover { border-radius: 0; }
+
+/* 상세 · 기타 화면의 흰 판 */
+.cm-skel-panel {
+  display: flex; flex-direction: column; gap: 12px; padding: 22px;
+  border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sheet);
+}
+.cm-skel-page { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; }
+.cm-skel-page .cm-skel-panel { margin-top: 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-skel { animation: none; background-image: none; }
+}
+.cm-skel-detail .cm-skel-cover { aspect-ratio: auto; height: clamp(180px, 40vw, 360px); }

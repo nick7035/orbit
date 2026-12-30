@@ -1,0 +1,139 @@
+/* 마켓 웹 페이지 틀: 위 막대 + 본문. 본문(마켓 화면)은 src/features/market 의 CSS 를 그대로 써요 */
+.mw { min-height: 100vh; background: var(--bg); color: var(--ink); }
+
+/* 위 막대 한 줄: 로고 · 메뉴 · (화면 도구 자리) · 오른쪽(목적 · 둘러보기 · 나의 스튜디오 · 의뢰 올리기 · 나)
+   안쪽은 본문과 같은 폭으로 가운데 */
+.mw-top {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.mw-top-in {
+  max-width: calc(var(--mk-width, 1200px) + 48px); margin: 0 auto; padding: 0 24px;
+  height: var(--topbar-h); display: flex; align-items: center; gap: 32px;
+}
+
+/* 같이 쓰는 찾기 탭 (layout.jsx MarketTabs): 그림 + 진한 글자, 지금 화면은 주황 그림과 궤도 곡선. 찜 목록은 오른쪽 끝 */
+.mk-top-tabs { display: flex; align-items: stretch; gap: 20px; }
+.mk-top-tab {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none;
+  color: var(--ink); font-size: 15px; font-weight: 650; letter-spacing: -.02em; white-space: nowrap; text-decoration: none; transition: color .15s;
+}
+.mk-top-tab:not(.is-fav) svg { color: var(--muted); transition: color .15s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.mk-top-tab:not(.is-fav):is(:hover, .is-on) svg { color: var(--tab-mark, var(--accent-ink)); }
+.mk-top-tab:not(.is-fav):hover svg { transform: translateY(-2px) scale(1.08); }
+.mk-top-tab:hover { color: var(--ink); text-decoration: none; }
+.mk-top-tab.is-on { color: var(--ink); font-weight: 800; }
+/* 지금 보는 탭: 로고처럼 살짝 기운 궤도 곡선 + 끝에 앉은 점. 탭을 옮기면 곡선이 그려지고 점이 톡 나타나요 */
+.mk-top-tab:not(.is-fav)::before, .mk-top-tab:not(.is-fav)::after { content: ''; position: absolute; pointer-events: none; opacity: 0; }
+.mk-top-tab:not(.is-fav)::before {
+  left: -7px; right: -3px; top: calc(50% + 1px); height: 15px;
+  border: 0 solid transparent; border-bottom: 2.5px solid var(--tab-mark, var(--accent-ink)); border-radius: 50%;
+  transform: rotate(-3deg);
+}
+.mk-top-tab:not(.is-fav)::after {
+  right: -9px; top: calc(50% + 2px); width: 7px; height: 7px; border-radius: 50%; background: var(--tab-mark, var(--accent-ink));
+}
+.mk-top-tab.is-on:not(.is-fav)::before { opacity: 1; animation: tab-orbit .42s cubic-bezier(.3, .7, .2, 1); }
+.mk-top-tab.is-on:not(.is-fav)::after { opacity: 1; animation: tab-dot .3s .3s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.mk-top-tab:not(.is-on):not(.is-fav):hover::after { opacity: .45; }
+@keyframes tab-orbit { from { clip-path: inset(0 100% -4px 0); } to { clip-path: inset(0 0 -4px 0); } }
+@keyframes tab-dot { from { transform: scale(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mk-top-tab::before, .mk-top-tab::after { animation: none !important; } }
+.mk-top-tab.is-fav { margin-left: auto; }
+/* 휴대폰에서는 네 개가 한 줄에 다 보이게 찾기 탭의 그림을 빼요 */
+@media (max-width: 480px) { .mk-top-tab:not(.is-fav) svg { display: none; } }
+.mk-top-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+
+/* 메뉴 (layout.jsx MarketNav): 글자 링크. 지금 화면은 굵게 + 막대 아래 먹색 줄 */
+.mk-gnb { flex: 0 1 auto; display: flex; align-items: stretch; gap: 22px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.mk-gnb::-webkit-scrollbar { display: none; }
+/* 묶음 제목(상품 보기 · 의뢰 등록)은 넓은 화면의 왼쪽 메뉴에서만 보여요 (desktop.css) */
+.mk-gnb-title { display: none; }
+/* 소메뉴(내가 올린 의뢰 아래)는 좁은 화면 한 줄 메뉴에서 조금 작고 옅게 */
+.mk-gnb-sub { font-size: 14px; color: var(--muted); }
+/* 소메뉴 묶음(NavGroup)은 넓은 화면에서만 접고 펼쳐요 (desktop.css). 좁은 화면에서는 감싼 칸 없이 한 줄로 */
+.mk-gnb-group, .mk-gnb-row, .mk-gnb-subs, .mk-gnb-subs-in { display: contents; }
+.mk-gnb-badge.is-alert, .mw .mk-gnb-badge.is-alert { background: #d92d20; }
+/* 좁은 화면의 가로 메뉴는 끝이 가려져서, 새 답변이 있을 때만 문의 사항을 오른쪽 끝에 붙여 둬요 */
+@media (max-width: 1079px) { .mk-gnb-item:is([data-tour='inquiries'], [data-tour='s-inquiries']):has(.is-alert) { position: sticky; right: 0; z-index: 1; padding-left: 14px; background: var(--mw-head, var(--surface)); } }
+.mk-gnb-toggle { display: none; }
+.mk-gnb-label { align-self: center; flex: none; padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+.mk-gnb-item {
+  position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px;
+  color: var(--ink-2); font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap;
+}
+.mk-gnb-item:hover { color: var(--ink); text-decoration: none; }
+.mk-gnb:empty { display: none; }
+.mk-gnb-item.is-on { color: var(--accent-ink); font-weight: 700; }
+.mk-gnb-item.is-on::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; border-radius: 3px; }
+.mk-gnb-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bad); margin-top: -10px; }
+.mk-gnb-badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+
+/* 마켓 ↔ 작업자 전환 (layout.jsx MarketSwitch): 두 칸 중 지금 쪽에 바탕이 미끄러져 와요 */
+.mk-mode { position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 10px; background: var(--surface-2); }
+.mk-mode::before {
+  content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+  border-radius: 8px; background: var(--ink); transition: transform .22s cubic-bezier(.2, .7, .2, 1);
+}
+.mk-mode.is-worker::before { transform: translateX(100%); }
+.mk-mode.is-none::before { opacity: 0; }
+.mk-mode-btn {
+  position: relative; display: grid; place-items: center; min-height: 32px; padding: 0 12px; border-radius: 8px;
+  color: var(--ink-2); font-size: 13.5px; font-weight: 600; white-space: nowrap; text-decoration: none; transition: color .15s;
+}
+.mk-mode-btn:hover { color: var(--ink); text-decoration: none; }
+.mk-mode-btn.is-on, .mk-mode-btn.is-on:hover { color: var(--bg); }
+.mk-mode-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .mk-mode::before { transition: none; } }
+
+/* 로고 "orbit마켓": orbit 과 같은 그림 안에 같은 글꼴·굵기로 '마켓' 을 이어 써요 (OrbitLogo suffix). 누르면 마켓 첫 화면 */
+.mw-brand { position: relative; display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; flex: none; --brand-suffix: var(--ink); }
+
+.mw-right { margin-left: auto; flex: none; display: flex; align-items: center; gap: 10px; }
+/* 알림 창(NotificationBell)은 이 묶음의 오른쪽 끝에 맞춰 열려요 */
+.mw-right { position: relative; }
+.mw .notif .notif-bell { background: none; box-shadow: none; }
+.mw .notif .notif-bell:hover, .mw .notif .notif-bell[aria-expanded='true'] { background: var(--surface-2); }
+/* 목적(맡기기·개인·크루)은 작은 글자 칩으로 */
+.mw .mw-purpose { min-height: 28px; padding: 0 10px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); font-weight: 500; box-shadow: none; }
+.mw-user { display: inline-flex; align-items: center; gap: 6px; }
+.mw-user-name { display: none; }
+/* 왼쪽 메뉴 맨 아래의 내 계정은 왼쪽 메뉴가 있는 넓은 화면에서만 (desktop.css) */
+.mw-foot { display: none; }
+
+/* 화면이 끼워 넣는 도구 자리 (메시지 화면의 대화방 색 고르기 등). 비어 있으면 자리를 차지하지 않아요 */
+.mw-slot { display: flex; align-items: center; justify-content: center; min-width: 0; }
+.mw-slot:empty { display: none; }
+
+/* 관리자 페이지 이동: 넓은 화면에서는 왼쪽 메뉴 맨 아래의 버튼 (desktop.css), 좁은 화면의 위 막대에서는 아이콘만 */
+.mw .mw-admin { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; color: var(--ink); }
+.mw .mw-admin:hover { background: var(--surface-2); text-decoration: none; }
+.mw .mw-admin:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mw-admin span { display: none; }
+
+@media (max-width: 1400px) {
+  .mw-purpose small { display: none; }
+}
+/* 좁은 화면: 로고 · 오른쪽 → 찾기 탭 → 내 메뉴(옆으로 밀어요) 세 줄. 왼쪽 메뉴가 서는 1080px(desktop.css) 전까지 */
+@media (max-width: 1079.98px) {
+  .mw-top-in { height: auto; flex-wrap: wrap; gap: 0 12px; padding: 0 16px; }
+  .mw-top-in > .mw-brand, .mw-top-in > .mw-right { height: 56px; }
+  .mk-top-tabs { order: 3; width: 100%; height: 42px; }
+  .mk-gnb { order: 4; width: 100%; height: 40px; gap: 18px; }
+  .mk-gnb-item { font-size: 14px; }
+  .mw-right .mw-cta, .mw-right > .mw-orbit { display: none; }
+  .mw-right { gap: 6px; }
+}
+/* 휴대폰에서 로그인 전에는 로그인 버튼 자리가 먼저예요 */
+@media (max-width: 480px) {
+  .mw-top-in:not(:has(.mw-acct)) .mk-mode { display: none; }
+  /* 로고 · 전환 · (관리자) · 종 · 계정이 한 줄에 들어가게 */
+  .mw-top-in { column-gap: 6px; padding: 0 12px; }
+  .mw-top-in .mk-mode-btn { padding: 0 6px; font-size: 13px; }
+  .mw-right { gap: 0; }
+  .mw-top-in .mw-acct-btn > svg { display: none; }
+  .mw-top-in:has(.mw-admin) { padding: 0 8px; }
+  .mw-top-in:has(.mw-admin) .mk-mode-btn { padding: 0 3px; }
+  .mw .mw-admin { width: 30px; }
+}

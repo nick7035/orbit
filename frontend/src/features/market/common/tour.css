@@ -1,0 +1,46 @@
+/* 처음 이용자 튜토리얼 (MarketTour.jsx): 화면을 어둡게 하고 설명할 메뉴만 밝게 비춰요 */
+.mt-tour { --mt-move: .5s cubic-bezier(.3, .9, .25, 1); position: fixed; inset: 0; z-index: 1000; animation: mt-fade .3s ease; }
+/* 비추는 자리. 다음 메뉴로 넘어갈 때 구멍이 미끄러져 가요. 비출 곳이 없으면 가운데로 오므라들어요 */
+.mt-spot {
+  position: fixed; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(15, 20, 30, .64), 0 0 0 3px #ff582e, 0 0 30px 6px rgba(255, 88, 46, .55);
+  transition: top var(--mt-move), left var(--mt-move), width var(--mt-move), height var(--mt-move);
+}
+.mt-spot.is-none { box-shadow: 0 0 0 9999px rgba(15, 20, 30, .64); }
+.mt-spot:not(.is-none)::after {
+  content: ''; position: absolute; inset: -3px; border: 3px solid #ff582e; border-radius: 15px; animation: mt-pulse 1.6s ease-out infinite;
+}
+.mt-card {
+  position: fixed; top: 0; left: 0; width: min(360px, calc(100vw - 24px)); box-sizing: border-box; padding: 14px 20px 18px; border-radius: 20px;
+  background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, .32); transition: transform var(--mt-move);
+}
+.mt-head { display: flex; align-items: center; gap: 10px; }
+.mt-parts { flex: 1; display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mt-parts li { flex: 1; }
+.mt-parts button {
+  display: grid; grid-template-columns: 1fr; justify-items: stretch; justify-content: stretch; gap: 5px; width: 100%; min-height: 0; padding: 4px 0; border: 0; background: none; box-shadow: none;
+  color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.mt-parts [aria-current] button { color: var(--ink); font-weight: 750; }
+.mt-parts i { position: relative; display: block; height: 4px; overflow: hidden; border-radius: 4px; background: var(--line); }
+.mt-parts i::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: #ff582e; transform: scaleX(var(--done)); transform-origin: left; transition: transform var(--mt-move); }
+.mt-say { padding: 16px 0 18px; animation: mt-in .42s cubic-bezier(.2, .8, .2, 1); }
+.mt-say h2 { margin: 0 0 8px; font-size: 20px; letter-spacing: -.03em; }
+.mt-say p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.mt-ico, .mt-ask-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 12px; border-radius: 16px; background: color-mix(in srgb, #ff582e 14%, transparent); color: #ff582e; animation: mt-pop .5s .1s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.mt-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.mt-count { margin-right: auto; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+/* "오르빗 마켓은 처음이신가요?" */
+.mt-ask { display: grid; justify-items: center; gap: 8px; text-align: center; }
+.mt-ask-ico { margin-bottom: 0; }
+.mt-ask p { margin: 4px 0 12px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+.mt-ask .btn { width: 100%; min-height: 48px; }
+
+@keyframes mt-fade { from { opacity: 0; } }
+@keyframes mt-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes mt-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes mt-pulse { from { opacity: .9; } to { inset: -14px; border-radius: 26px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mt-tour, .mt-tour *, .mt-tour ::after, .mt-ask-ico { transition: none !important; animation: none !important; }
+}

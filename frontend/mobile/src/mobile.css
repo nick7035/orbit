@@ -1,0 +1,372 @@
+.m-app {
+  margin: auto;
+  width: min(640px, 100%);
+  /* 앱에서 크롬이 주소창 높이만큼 100dvh를 크게 잡을 때가 있어요. */
+  position: fixed;
+  inset: 0;
+  padding-top: env(safe-area-inset-top);
+  background: var(--surface);
+  font: 16px/1.45 var(--font-sans);
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  /* 꾹 누를 때 글자 고르기가 뜨지 않게 해요. 복사할 다른 길이 없는 글만 .m-select 를 붙여요. */
+  user-select: none;
+}
+.m-app :is(input, textarea, .m-select, .m-select *) { user-select: text; }
+/* 막대가 자리를 차지하면 오른쪽 여백만 넓어져요. */
+.m-app :is(.m-scroll, .m-log, .m-mentions, .modal)::-webkit-scrollbar { display: none; }
+.m-app code { font-family: var(--font-mono); }
+.m-app :is(a, img) { -webkit-user-drag: none; }
+.m-app :is(button, .button, summary, .modal-body a, .m-bubble a) {
+  min-height: 44px;
+  min-width: 44px;
+  white-space: normal;
+  touch-action: manipulation;
+}
+.m-app :is(input, textarea, select, .input) { font-size: 16px; min-width: 0; }
+.m-app textarea { width: 100%; resize: none; min-height: 44px; }
+.m-app .m-plain {
+  background: transparent;
+  color: var(--ink);
+  font-size: inherit;
+  padding: 0;
+}
+.m-app .m-plain:active { background: var(--surface-2); }
+.m-app button:not(.m-plain, .switch):active:not(:disabled) { scale: 0.97; }
+.m-app h1, .m-app .m-team { font-size: 19px; font-weight: 700; margin: 0; min-width: 0; }
+.m-app main h2 { font-size: 17px; margin: 0 0 6px; }
+.m-app p { margin: 10px 0; color: var(--muted); }
+.m-app > p, .m-error, .m-notice { padding: 10px 18px; }
+:is(.m-scroll, .modal) .m-error { padding-inline: 0; }
+.m-app .m-error, .m-app .bad { color: var(--bad); }
+.m-notice { background: var(--accent-soft); color: var(--accent-ink); }
+.m-app small, .m-app time { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.m-app time { flex: none; }
+.m-head, .m-tabs, .m-compose, .m-line, .m-pair, .m-app .m-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-head { min-height: 60px; padding: 8px 12px; flex: none; }
+.m-head:has(.m-grow > small:first-child) { padding-top: 14px; }
+.m-head.is-inner { min-height: 57px; padding-block: 6px; border-bottom: 1px solid var(--line); }
+.m-app .m-head h1 { line-height: 1.3; }
+.m-app .m-head:not(.is-inner) h1 { font-size: 24px; letter-spacing: -0.02em; }
+.m-app .m-head.is-inner h1 { font-size: 18px; }
+.m-head > :is(.m-grow, .m-team):first-child { margin-left: 8px; }
+.m-team svg { flex: none; }
+.m-head .m-team, .m-grow { flex: 1; min-width: 0; justify-content: flex-start; }
+.m-cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 줄 사이에는 선이 없어요. 누르면 글보다 10px 넓은 둥근 바탕이 깔려요. */
+.m-app :is(.m-row, button.m-row) {
+  width: calc(100% + 20px);
+  min-height: 56px;
+  margin-inline: -10px;
+  padding: 8px 10px;
+  gap: 12px;
+  justify-content: flex-start;
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+  border-radius: 12px;
+  text-decoration: none;
+}
+.m-app a.m-row:active { background: var(--surface-2); }
+.m-app .m-row.bad { color: var(--bad); }
+.m-app .m-row b { font-weight: 600; }
+.m-app .m-row small { font-size: 14px; }
+.m-row > :is(div, span:not(.avatar)) { min-width: 0; }
+.m-app .m-row .avatar:not(.lg) { width: 44px; height: 44px; font-size: 16px; }
+.m-app .m-row .m-tile {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 20px;
+  font-weight: 600;
+}
+.m-line { gap: 8px; }
+.m-line > .m-cut { flex: 1; min-width: 0; }
+.m-pair { gap: 6px; flex: none; }
+.m-row .m-pair button { min-width: 52px; padding-inline: 12px; }
+/* 줄 전체가 단추라서 모양만 단추예요. */
+.m-look { flex: none; padding: 8px 14px; border-radius: 10px; background: var(--surface-2); font-size: 14px; font-weight: 600; }
+.m-row:active .m-look { background: var(--surface-3); }
+.m-row > svg:last-child { flex: none; color: var(--muted-soft); }
+
+/* 구역은 선이나 상자 대신 바닥색 띠로 나눠요. */
+.m-section { margin-inline: -20px; padding: 18px 20px 12px; }
+.m-section:first-child { padding-top: 6px; }
+.m-section:not(:has(> :is(h1, h2, .m-loading))) { padding-block: 8px; }
+.m-section ~ .m-section { border-top: 8px solid var(--bg); }
+.m-card { margin: 0 0 14px; padding: 16px; border-radius: 16px; background: var(--surface-2); }
+.m-card .secondary { background: var(--surface-3); }
+
+/* 홈 */
+.m-app .m-headline { font-size: 26px; line-height: 1.3; letter-spacing: -0.02em; }
+.m-app .m-subline { margin: 2px 0 10px; font-size: 15px; }
+.m-subline b { font-weight: 600; }
+.m-subline .warn { color: var(--warn); }
+.m-headline + .m-task { margin-top: 8px; }
+.m-app a.m-task { min-height: 62px; }
+.m-task > svg { flex: none; color: var(--accent); }
+.m-task > svg[aria-label='할 일'] { color: var(--muted-soft); }
+.m-task.is-sent > svg { color: var(--good); }
+.m-app .m-task.is-sent { color: var(--muted); }
+.m-due { flex: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.m-due.warn { color: var(--warn); }
+.m-app .m-due.bad { color: var(--bad); }
+.m-bell { position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--ink); }
+.m-bell:active { background: var(--surface-2); }
+.m-bell .m-badge {
+  position: absolute;
+  left: 23px;
+  top: 4px;
+  min-width: 18px;
+  padding: 0 5px;
+  box-shadow: 0 0 0 2px var(--surface); /* 종 그림과 숫자 사이를 띄워요 */
+  font-size: 11px;
+  line-height: 18px;
+}
+/* 홈 머리줄은 단추가 셋이라 팀 이름 자리를 남기려고 붙여 둬요. */
+.m-head > :is(button, a):not(.m-team) + :is(button, a) { margin-left: -10px; }
+.m-loading { display: grid; gap: 14px; padding: 4px 0 12px; }
+.m-loading span { height: 44px; border-radius: 12px; background: var(--surface-2); animation: m-wait 1.2s ease-in-out infinite alternate; }
+.m-loading span:first-child { width: 60%; height: 34px; }
+@keyframes m-wait { to { opacity: 0.45; } }
+.m-scroll, .m-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 8px 20px 24px;
+}
+.m-tabs, .m-input {
+  flex: none;
+  border-top: 1px solid var(--line);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.m-app .m-tabs .m-plain {
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  position: relative;
+  min-height: 50px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.m-app .m-tabs [aria-current] { color: var(--accent-ink); font-weight: 700; }
+.m-tabs svg { transition: scale var(--dur-fade) var(--ease-fade); }
+.m-tabs .m-plain:active svg { scale: 0.88; }
+.m-badge {
+  flex: none;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #1b64da; /* 어두운 화면에서도 흰 숫자가 읽히게 --accent-hover 를 안 써요 */
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap; /* 자리가 좁아도 두 자리 숫자가 두 줄로 나뉘지 않게 */
+}
+.m-tabs .m-badge { position: absolute; left: calc(50% + 10px); top: 0; }
+.m-tabs .m-badge.is-dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 2px; }
+
+/* 할 일 · 공지 보기 */
+.m-app main .m-title { margin: 0; font-size: 22px; line-height: 1.35; letter-spacing: -0.02em; }
+.m-app .m-feedback { margin: 12px 0; }
+.m-app .m-feedback :is(.m-select, small) { margin-top: 4px; }
+.m-section > .m-select { display: block; }
+.m-section > small { margin-top: 6px; }
+.m-links a { display: flex; align-items: center; min-height: 44px; }
+.m-checks { list-style: none; margin: 0; padding: 0; }
+.m-checks li { display: flex; gap: 10px; padding: 7px 0; }
+.m-checks svg { flex: none; margin-top: 1px; color: var(--muted-soft); }
+.m-checks .is-done { color: var(--muted); }
+.m-checks .is-done svg { color: var(--good); }
+.m-comment { display: flex; gap: 10px; padding: 8px 0; }
+.m-app .m-comment .avatar { width: 36px; height: 36px; font-size: 14px; }
+.m-comment b { font-size: 15px; font-weight: 600; }
+.m-app .m-comment b.m-cut { flex: 0 1 auto; }
+.m-actions { display: flex; gap: 8px; padding-inline: 20px; }
+.m-app .m-actions button { flex: 1; min-height: 50px; border-radius: 12px; font-size: 16px; }
+.m-app .m-actions p { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; min-height: 50px; }
+
+/* 알림 */
+.m-app .m-head-text { padding-inline: 8px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+.m-app button.m-alert { align-items: flex-start; padding-block: 12px; font-weight: 400; color: var(--ink-2); }
+.m-app button.m-alert.is-new { color: var(--ink); font-weight: 600; }
+.m-dot { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--accent); }
+
+/* 대화방 */
+.m-log { overflow-anchor: none; padding: 12px 16px; }
+.m-date { margin: 12px auto; text-align: center; color: var(--muted); font-size: 13px; }
+.m-message { display: flex; align-items: flex-start; gap: 10px; margin-top: 16px; padding-right: 20px; }
+/* 이어 쓴 글은 사진 자리(36 + 10)만큼 비우고 붙여요. */
+.m-message.is-next { margin-top: 5px; padding-left: 46px; }
+.m-message:is(.is-direct, .m-mine) { padding-left: 0; }
+.m-message.m-mine { justify-content: flex-end; padding: 0 0 0 40px; }
+.m-app .m-message .avatar { width: 36px; height: 36px; font-size: 14px; }
+.m-body { min-width: 0; user-select: none; }
+/* 꾹 누르기를 못 하는 키보드·화면 읽기용 단추. 키보드로 왔을 때만 보여요. */
+.m-app .m-msg-menu:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.m-app .m-body > small { margin-bottom: 5px; color: var(--ink-2); font-weight: 600; }
+.m-said { display: flex; align-items: flex-end; gap: 7px; }
+.m-mine .m-said { flex-direction: row-reverse; }
+.m-said.is-card { flex-direction: column; align-items: stretch; gap: 5px; }
+.m-app .m-said time { font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.m-said time > * { display: block; }
+.m-said time b { color: var(--accent-ink); }
+.m-mine time { text-align: right; }
+.m-bubble { min-width: 0; padding: 9px 13px; border-radius: 6px 15px 15px; background: var(--surface-2); }
+.m-mine .m-bubble { border-radius: 15px 6px 15px 15px; background: var(--accent-soft); }
+.m-message.is-next .m-bubble { border-radius: 15px; }
+.m-bubble.is-gone { color: var(--muted); }
+.m-app .m-bubble.is-photo { padding: 0; background: none; }
+.is-photo .m-photo { border-radius: 15px; }
+.m-text { white-space: pre-wrap; }
+.m-at { border-radius: 6px; padding: 1px 4px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.m-mine .m-at { background: none; padding-inline: 0; }
+.m-bubble a, .m-app .modal-body a:not(.button) { display: flex; align-items: center; }
+.m-app .m-text a { display: inline; }
+.m-app .m-file { gap: 12px; padding: 2px 3px 2px 0; color: var(--ink); text-decoration: none; }
+.m-file > span { min-width: 0; }
+.m-file b { display: block; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.m-app .m-get { flex: none; justify-content: center; color: var(--ink-2); }
+/* 답장: 누구에게 · 원래 글 한 줄 · 가는 선 · 내 글. 말풍선 안에 상자를 또 넣지 않아요. */
+.m-app .m-plain.m-quote {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: left;
+}
+.m-app .m-plain.m-quote:active { background: none; opacity: 0.6; }
+.m-quote b { color: var(--ink); font-weight: 700; }
+.m-photo { display: block; max-width: 100%; max-height: 65dvh; object-fit: contain; }
+.m-picked-photo { max-height: 35dvh; justify-self: center; }
+.m-bubble button { max-width: 100%; }
+.m-compose { gap: 4px; align-items: flex-end; }
+.m-app .m-compose textarea { field-sizing: content; flex: 1; min-height: 46px; max-height: 25dvh; border-radius: 12px; padding: 11px 14px; }
+.m-app .m-compose button { flex: none; min-width: 46px; min-height: 46px; border-radius: 50%; }
+.m-app .m-send { color: var(--accent-ink); }
+.m-app .m-send:disabled { color: var(--muted-soft); opacity: 1; }
+.m-replying { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; padding-left: 10px; font-size: 14px; }
+.m-replying b { font-weight: 700; }
+.m-app .m-replying button { flex: none; border-radius: 50%; color: var(--muted); }
+.m-mentions { display: flex; overflow: auto; gap: 16px; }
+.m-mentions button { flex: none; }
+.m-app .modal-backdrop { align-items: flex-end; padding: 0; }
+.m-app .modal {
+  width: min(640px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: 20px 20px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  /* 아래에서 올라와요. 튕기는 곡선은 바닥이 들려 보여서 안 써요. */
+  animation: m-sheet-in 340ms var(--ease-out) backwards;
+}
+@keyframes m-sheet-in { from { translate: 0 100%; } }
+.m-app .modal-head { padding: 14px 12px 6px 20px; border-bottom: 0; }
+.m-app .modal-head h2 { font-size: 19px; }
+.m-app .modal-body { padding: 8px 20px 20px; }
+.m-app :is(.modal-body, .m-stack) > :is(button, .button):not(.m-plain) { min-height: 50px; border-radius: 12px; font-size: 16px; }
+.m-app .modal-body > button + button { margin-top: -6px; }
+.m-app .modal-body > :is(.m-row, details) + :is(.m-row, details) { margin-top: -14px; }
+.m-app .modal-foot, .m-app .vote-foot, .m-app .vote-head { flex-wrap: wrap; }
+.m-app .vote-form fieldset, .m-app .vote-form-option { min-width: 0; }
+.m-app .vote-option { text-align: left; }
+.m-app .vote-form-settings { display: flex; flex-direction: column; }
+.m-app .vote-form-chips { flex-wrap: wrap; }
+.m-app .vote-card { padding: 12px; }
+.m-app .vote-card button, .m-app .modal button:not(.m-row) { min-height: 44px; }
+.m-app .modal .icon-btn { min-width: 44px; }
+.m-app .modal .switch { border-block: 8px solid transparent; background-clip: padding-box; }
+.m-app .modal .switch-knob { top: 3px; }
+.m-app .modal :is(input, select) { min-height: 44px; }
+.m-app summary { cursor: pointer; line-height: 44px; }
+.m-app .m-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0; }
+.m-stack :is(input, select, progress), .m-app .m-search { width: 100%; }
+.m-stack :is(input, select), .m-app .m-search { min-height: 44px; }
+.m-app input[hidden] { display: none; }
+
+/* 파일 */
+.m-app .m-empty { padding: 48px 0; text-align: center; }
+/* 높이가 없는 자리라서 단추가 목록 위에 떠요. 목록 끝은 단추만큼 비워요. */
+.m-fab { position: relative; flex: none; height: 0; }
+.m-scroll:has(+ .m-fab) { padding-bottom: 88px; }
+.m-app .m-fab button {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 20px 0 16px;
+  border-radius: 16px;
+  background: #1b64da;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: var(--shadow-pop);
+}
+.m-app:not(:has(.m-tabs)) .m-fab button { bottom: calc(16px + env(safe-area-inset-bottom)); }
+.m-file-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.m-file-actions button { flex: 1 1 auto; padding-inline: 8px; }
+.m-preview { position: relative; }
+.m-preview :is(video, audio), .m-preview .zoom-img { width: 100%; height: 100%; }
+.m-preview audio { height: 54px; }
+.m-preview .zoom-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.m-pdf > div { width: 100%; margin-bottom: 8px; background: var(--surface-2); }
+.m-pdf canvas { display: block; width: 100%; height: 100%; }
+.m-app .modal:has(.tjq-code, .tjq-empty) {
+  width: min(640px, 100%) !important;
+  height: 100%;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+}
+.m-app .modal .tjq-code { width: min(100%, 50dvh); }
+.m-app .modal:has(.tjq-code) .row { flex-wrap: wrap; }
+.m-app .modal-head h2 { min-width: 0; overflow-wrap: anywhere; }
+
+/* 내 정보 */
+.m-profile { display: flex; align-items: center; gap: 16px; padding: 22px 0 20px; }
+.m-app .m-profile .avatar { width: 64px; height: 64px; font-size: 24px; }
+.m-app .m-profile h1 { font-size: 23px; line-height: 1.3; letter-spacing: -0.02em; }
+.m-app .m-profile small { font-size: 14.5px; }
+.m-profile + .m-section { border-top: 8px solid var(--bg); }
+.m-segment { flex: none; display: flex; padding: 3px; border-radius: 12px; background: var(--surface-2); }
+.m-app .m-segment button { min-width: 62px; min-height: 38px; border-radius: 9px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.m-app .m-segment [aria-pressed='true'] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: var(--shadow-card); }
+:root[data-theme='dark'] .m-app .m-segment [aria-pressed='true'] { background: var(--surface-3); }
+.m-app .ns-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.m-app .ns-days .ns-day { width: auto; min-width: 0; }
+.m-app .ns-time legend { min-width: 30px; }
+/* 비밀번호 화면은 머리줄에 제목이 있어서 PC 카드의 제목과 틀을 빼요. */
+.m-app .m-password .card { border: 0; box-shadow: none; padding: 0; }
+.m-app .m-password .card h2 { display: none; }
+/* 눕힌 화면에서는 투표 창의 제목 · 내용 · 단추가 함께 스크롤돼요. */
+@media (max-height: 420px) {
+  .m-app .modal:has(> .modal-body > .vote-form) { overflow-y: auto; }
+  .m-app .modal:has(> .modal-body > .vote-form) > * { flex-shrink: 0; }
+  .m-app .modal-body:has(> .vote-form) { overflow: visible; }
+}

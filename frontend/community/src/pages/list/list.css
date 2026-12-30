@@ -1,0 +1,259 @@
+/* 레시피 목록 · 카드 (저장한 레시피 화면도 카드를 같이 써요) */
+
+/* 저장한 설계도 화면의 제목 줄 */
+.cm-list-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.cm-list-intro { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cm-main .cm-list-intro h1 { margin: 0; }
+.cm-list-intro p { margin: 0; color: var(--ink-2); font-size: 15px; }
+.cm-app .cm-upload {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px;
+  background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.cm-app .cm-upload:hover { background: var(--accent-hover); text-decoration: none; }
+
+/* ── 첫 화면 소개 (Hero.jsx) ─────────────────────────────────────────── */
+.cm-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 24px; }
+.cm-hero-text { min-width: 0; }
+.cm-main .cm-hero h1 { margin: 0; font-size: 30px; line-height: 1.3; font-weight: 800; letter-spacing: -0.035em; }
+.cm-hero h1 span { display: inline-block; }
+.cm-hero p { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.6; }
+.cm-app .cm-hero .cm-upload { flex: none; min-height: 48px; padding: 0 20px; font-size: 15px; }
+
+/* ── 인기 설계도 띠 (Popular.jsx) ─────────────────────────────────────── */
+.cm-popular {
+  --band: #191f28; --band-card: #272832; --band-card-hover: #30323d; --band-ink: #f2f4f6; --band-muted: #a1abb7;
+  margin-bottom: 28px; padding: 22px 24px 24px; border-radius: 24px; background: var(--band); color: var(--band-ink);
+}
+:root[data-theme='dark'] .cm-popular { --band: #24242c; --band-card: #2e2f3a; --band-card-hover: #383a47; }
+.cm-popular-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 16px; }
+.cm-main .cm-popular-head h2 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: var(--band-ink); }
+.cm-popular-head span { color: var(--band-muted); font-size: 13px; }
+.cm-popular-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cm-popular-list > li { display: flex; min-width: 0; }
+.cm-popular-list > li:first-child, .cm-popular-list > li:nth-child(2):last-child { grid-column: 1 / -1; }
+
+/* 1등은 사진이 좁으면 글이 그만큼 더 넓어져요 */
+.cm-feature, .cm-popular-ghost:first-child {
+  display: flex; align-items: center; gap: 28px; width: 100%; min-width: 0; padding-bottom: 8px;
+}
+.cm-feature-photo, .cm-popular-ghost:first-child::before { width: 50%; max-width: 50%; flex: none; }
+.cm-feature-photo:has(.is-loaded) { width: fit-content; }
+.cm-feature-cover, .cm-popular-ghost:first-child::before {
+  aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--band-card);
+}
+.cm-feature-cover.is-loaded { aspect-ratio: auto; }
+.cm-feature-cover:not(.is-loaded) img { visibility: hidden; }
+.cm-feature-cover img { display: block; max-width: 100%; max-height: 420px; height: auto; }
+.cm-feature-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.cm-feature-info h3 {
+  display: flex; align-items: baseline; gap: 12px; font-size: 26px; line-height: 1.35; letter-spacing: -0.025em;
+}
+.cm-feature-info h3 .cm-popular-rank { font-size: 30px; }
+.cm-app .cm-feature-info h3 a { color: var(--band-ink); }
+.cm-feature-info blockquote {
+  margin: 0; font-size: 15px; line-height: 1.65; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
+}
+.cm-feature-author { color: var(--band-muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-feature-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.cm-app .cm-feature-actions a { text-decoration: none; }
+.cm-app .cm-feature-view {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px;
+  background: var(--band-card); color: var(--band-ink); border-radius: 14px; font-size: 15px; font-weight: 700;
+}
+.cm-app .cm-feature-view:hover { background: var(--band-card-hover); }
+
+.cm-popular-ghost { opacity: 0.6; }
+.cm-popular-ghost:first-child::before { content: ''; }
+.cm-popular-ghost:first-child::after { content: ''; flex: 1; min-height: 260px; border-radius: 16px; background: var(--band-card); }
+.cm-popular-ghost:not(:first-child) { height: 88px; border-radius: 16px; background: var(--band-card); }
+.cm-app .cm-popular-item {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; padding: 12px 14px 12px 12px; border-radius: 16px;
+  background: var(--band-card); color: var(--band-ink); text-decoration: none;
+  transition: background-color 0.2s var(--ease-out), translate 0.3s var(--ease-out);
+}
+.cm-app .cm-popular-item:hover { background: var(--band-card-hover); translate: 0 -2px; text-decoration: none; }
+.cm-popular-item:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+.cm-popular-rank {
+  flex: none; width: 22px; text-align: center; font-size: 22px; font-weight: 800; color: #72acff;
+  font-variant-numeric: tabular-nums;
+}
+.cm-popular-thumb {
+  flex: none; display: grid; place-items: center; width: 84px; height: 64px; overflow: hidden; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.cm-popular-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cm-popular-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cm-popular-text strong {
+  font-size: 15px; line-height: 1.4; letter-spacing: -0.02em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cm-popular-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--band-muted); font-size: 12.5px; }
+.cm-popular-like, .cm-popular-launch { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cm-popular-like { color: #ff8a95; }
+.cm-popular-launch { color: var(--band-ink); }
+
+/* ── 왼쪽 거르기 + 카드 ──────────────────────────────────────────────── */
+.cm-browse { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; align-items: start; }
+.cm-rail {
+  position: sticky; top: 16px; display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 14px;
+  border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sheet);
+}
+.cm-rail-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cm-rail-title { margin: 0 0 4px; color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.cm-rail-list { display: flex; flex-direction: column; gap: 2px; }
+.cm-rail-list button {
+  min-height: 38px; padding: 0; border-radius: 10px; background: transparent; color: var(--ink-2);
+  font-size: 14px; font-weight: 500; text-align: left; justify-content: space-between;
+}
+.cm-rail-list button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-rail-list button svg { flex-shrink: 0; }
+.cm-rail-list button[aria-pressed='false']:hover { color: var(--ink); }
+.cm-rail-list button[aria-pressed='true'] { color: var(--accent-ink); font-weight: 700; }
+.cm-rail-multi { border-top: 1px solid var(--line); padding-top: 8px; }
+.cm-rail-switch {
+  width: 100%; min-height: 44px; padding: 0; justify-content: space-between; gap: 4px;
+  background: transparent; color: var(--ink); font-size: 15px; font-weight: 700; white-space: normal;
+}
+.cm-rail-switch .switch:not(.on) { background: var(--muted-soft); }
+.cm-rail-multi p { margin: 0; font-size: 13px; color: var(--muted); }
+
+.cm-browse-main { min-width: 0; }
+/* 왼쪽 거르기 옆이라 카드를 조금 좁게 받아서 넓은 화면에서 3줄이 돼요 */
+.cm-browse .cm-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.cm-browse-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 14px; }
+.cm-main .cm-browse-head :is(h1, h2) { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.cm-browse-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.cm-browse-tools .seg { background: var(--surface-3); }
+/* 어두운 화면에서는 고른 단추가 틀보다 밝게 보이게 */
+:root[data-theme='dark'] .cm-browse-tools .seg { background: var(--surface); }
+.cm-browse-tools .seg-btn { min-height: 38px; padding: 0 14px; font-size: 14px; color: var(--ink-2); }
+.cm-browse-tools .seg-btn.is-on { color: var(--ink); font-weight: 700; }
+
+/* 카테고리 버튼 줄: 좁은 화면에서는 줄을 바꿔서 고른 버튼이 가려지지 않아요 */
+.cm-cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.cm-cats button {
+  min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+}
+.cm-cats button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
+.cm-cats button[aria-pressed='true'],
+.cm-cats button[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+
+.cm-cards {
+  margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.cm-cards > li { display: flex; }
+
+.cm-card {
+  --card-line: #c9d0d8;
+  position: relative; display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0;
+  height: 100%; padding-bottom: 14px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--card-line); border-radius: 16px;
+}
+html[data-theme='dark'] .cm-card { --card-line: #484852; }
+.cm-card:hover { border-color: color-mix(in srgb, var(--card-line), var(--ink) 15%); }
+.cm-card:focus-within { box-shadow: 0 0 0 3px var(--accent-ring); }
+.cm-card > :not(.cm-card-cover) { margin-inline: 14px; }
+
+.cm-card-cover {
+  flex: none; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+  background-color: var(--surface-2); border-bottom: 1px solid var(--line);
+}
+.cm-card-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.cm-card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cm-main .cm-card-title { margin: 0; font-size: 16px; line-height: 1.4; letter-spacing: -0.02em; }
+.cm-app .cm-card-link {
+  color: var(--ink); font-weight: 700; text-decoration: none;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cm-app .cm-card-link:hover { text-decoration: none; }
+.cm-card-link:focus-visible { outline: none; }
+/* 카드 전체를 덮어서 어디를 눌러도 상세로 가요 */
+.cm-card-link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.cm-card-author { margin: 0; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-card-hidden {
+  align-self: flex-start; padding: 3px 8px; border-radius: 8px;
+  background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 600;
+}
+
+.cm-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cm-card-tags > li { max-width: 100%; min-width: 0; }
+.cm-tag {
+  display: inline-block; max-width: 100%; box-sizing: border-box; padding: 3px 8px; border-radius: 6px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 500; line-height: 1.5;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: top;
+}
+/* 도구 이름은 덮는 링크 위로 올려서 따로 누를 수 있어요 */
+.cm-tag-category { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+.cm-tag-multi { background: var(--ink); color: var(--surface); font-weight: 700; }
+.cm-tag-button { position: relative; z-index: 2; min-height: 0; border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; }
+.cm-tag-button:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent-ink); }
+/* 지금 거르고 있는 도구 */
+.cm-tag-button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+
+.cm-card-foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: auto; padding-top: 12px;
+  border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+}
+.cm-card-foot > span { display: inline-flex; align-items: center; gap: 5px; }
+.cm-card-foot .is-on { color: var(--accent-ink); font-weight: 600; }
+.cm-card-questions { margin-left: auto; }
+
+.cm-more { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; color: var(--bad); font-size: 13px; }
+.cm-state .btn { margin-top: 12px; }
+
+/* 찾는 레시피가 없을 때. 회색 바탕 위라 버튼은 흰 칸으로 */
+.cm-list-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 56px 0; }
+.cm-list-empty p { margin: 0; }
+.cm-list-empty > p:first-child { color: var(--ink); font-size: 15px; font-weight: 600; }
+.cm-list-empty-hint { font-size: 13.5px; }
+.cm-app .cm-empty-btn {
+  min-height: 44px; margin-top: 12px; padding: 0 18px; border-radius: 12px;
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sheet); font-size: 14px; font-weight: 600;
+}
+.cm-app .cm-empty-btn:hover { background: var(--surface-hover); }
+
+@media (700px < width <= 1000px) {
+  .cm-feature, .cm-popular-ghost:first-child { gap: 20px; }
+  .cm-feature-info h3 { font-size: 21px; }
+}
+
+@media (max-width: 700px) {
+  .cm-feature, .cm-popular-ghost:first-child { flex-direction: column; align-items: stretch; gap: 18px; }
+  .cm-feature-photo, .cm-popular-ghost:first-child::before { width: 100%; max-width: 100%; }
+  .cm-feature-photo:has(.is-loaded) { width: 100%; }
+  .cm-feature-cover img { width: 100%; max-height: none; }
+}
+
+/* 좁은 화면에서는 도구를 가로로 밀고 그 아래에 스위치를 둬요 */
+@media (max-width: 860px) {
+  .cm-browse { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cm-rail { position: static; gap: 6px; padding: 10px; }
+  .cm-rail-group { flex-direction: row; align-items: center; gap: 8px; }
+  .cm-rail-title { margin: 0; padding-left: 4px; font-size: 15px; white-space: nowrap; }
+  /* 오른쪽 끝을 흐리게 해서 옆으로 더 있는 것을 알려요. 끝까지 밀면 마지막 버튼은 흐린 자리 앞에서 멈춰요 */
+  .cm-rail-list {
+    flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 2px 26px 2px 2px; margin: -2px;
+    mask-image: linear-gradient(to right, var(--ink) calc(100% - 28px), transparent);
+  }
+  .cm-rail-list::-webkit-scrollbar { display: none; }
+  .cm-rail-list button { flex: none; min-height: 36px; padding: 0 12px; }
+  .cm-rail-list button:focus-visible { outline-offset: -3px; }
+  .cm-rail-list button[aria-pressed='true'] { background: var(--accent-soft); }
+  .cm-rail-list button svg, .cm-rail-multi p { display: none; }
+  .cm-rail-multi { border: 0; padding: 0 4px; }
+}
+
+@media (max-width: 640px) {
+  .cm-list-head { align-items: stretch; flex-direction: column; }
+  .cm-app .cm-upload { justify-content: center; }
+  .cm-hero { flex-direction: column; align-items: stretch; margin-bottom: 20px; }
+  .cm-main .cm-hero h1 { font-size: 26px; }
+  .cm-popular { padding: 18px 16px 16px; border-radius: 20px; }
+  .cm-popular-list { grid-template-columns: minmax(0, 1fr); }
+  .cm-feature-info h3 { font-size: 21px; gap: 8px; }
+  .cm-feature-actions > a { flex: 1 1 auto; min-width: 0; }
+}

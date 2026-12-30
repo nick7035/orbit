@@ -1,0 +1,188 @@
+/* AI 비서: 오른쪽 아래 버튼 + 작은 대화 창 (DESIGN.md: 1px 테두리 없이 면과 그림자) */
+/* 오른쪽 거리는 창 끝에서 재요: 스크롤 막대가 있는 화면·없는 화면에서 버튼이 옆으로 움직이지 않게
+   (100vw 는 스크롤 막대를 포함하고 100% 는 빼요. 막대가 없으면 차이는 0) */
+.as-fab {
+  position: fixed;
+  right: calc(20px - (100vw - 100%));
+  bottom: 20px;
+  z-index: 55;
+  width: 52px;
+  height: 52px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.as-fab:hover { background: var(--accent-hover); }
+.as-fab:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+
+/* 겹침 피하기 ─ 회의 참여 막대(.mt-pill) 위로. 팀 대화에서는 입력창 오른쪽 빈자리에 (chat.css 의 .composer-wrap 여백),
+   회의 막대가 함께 있으면 입력창 위로 */
+body:has(.mt-pill) .as-fab { bottom: 84px; }
+body:has(.composer-wrap) .as-fab { right: 34px; bottom: 38px; }
+body:has(.composer-wrap):has(.mt-pill) .as-fab { bottom: 160px; }
+/* 알림 토스트는 버튼 위로 (회의 막대가 함께 있으면 더 위로) */
+body:has(.as-fab) .toast { bottom: 88px; }
+body:has(.as-fab):has(.mt-pill) .toast,
+body:has(.as-fab):has(.mt-upload) .toast { bottom: 148px; }
+/* 메시지를 여러 개 고르는 동안에는 아래 도구 줄을 가리지 않게 숨겨요 */
+body:has(.chat-select-bar) .as-fab { display: none; }
+/* 할 일 상세가 열려 있으면 버튼을 숨겨요 (대화 창이 열려 있으면 그대로) */
+body:has(.tdp) .as-fab { display: none; }
+
+/* 끝까지 내리면 마지막 줄이 버튼(위 끝이 창 아래 72px) 위로 올라오게, 스크롤되는 페이지 끝에 여백을 둬요.
+   대화 창이 열려 버튼이 빠져도(.as-panel) 그대로 둬요: 여닫을 때마다 페이지가 들썩이지 않게.
+   마켓 메시지는 입력 줄 자리를 맞춰 둔 화면이라 빼요 (dm.css 의 mk-chat-foot 규칙).
+   여행 계획(.pl)은 계획 칸 안에 끝 여백이 있어서 빼요. 여기서 또 주면 지도와 계획 아래로 빈 띠가 생겨요 */
+body:has(.as-fab, .as-panel) .ws-content:not(.is-full):not(:has(.mk-chat-foot, .pl)) { padding-bottom: 88px; }
+/* 화면 높이에 맞춘 페이지(.is-full)는 창 아래 20px 에서 끝나서, 오른쪽 아래에 닿는 칸마다 비켜요 */
+body:has(.as-fab, .as-panel) .cloud-main .file-area,
+body:has(.as-fab, .as-panel) .cl-a-info,
+body:has(.as-fab, .as-panel) .cal-page,
+body:has(.as-fab, .as-panel) .cal-side-scroll { padding-bottom: 64px; }
+
+.as-panel {
+  position: fixed;
+  right: calc(20px - (100vw - 100%));
+  bottom: 20px;
+  z-index: 65;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  height: min(520px, calc(100dvh - var(--topbar-h, 56px) - 96px));
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius-xl, 16px);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+}
+body:has(.mt-pill) .as-panel { bottom: 84px; height: min(520px, calc(100dvh - var(--topbar-h, 56px) - 172px)); }
+/* 여행 팀 [AI 추천]: 장소 카드가 들어가서 조금 크게.
+   [AI 비서 | AI 추천] 전환 줄(.as-mode)이 있는 여행 팀에서는 AI 비서도 같은 크기로 맞춰요 (바꿀 때 창 크기가 튀지 않게) */
+.as-panel.is-trip,
+.as-panel.is-ai:has(.as-mode) { width: 400px; height: min(640px, calc(100dvh - var(--topbar-h, 56px) - 96px)); }
+body:has(.mt-pill) .as-panel.is-trip,
+body:has(.mt-pill) .as-panel.is-ai:has(.as-mode) { height: min(640px, calc(100dvh - var(--topbar-h, 56px) - 172px)); }
+.as-mode { display: flex; gap: 4px; padding: 0 12px 10px; background: var(--surface-subtle); }
+.as-mode button {
+  flex: 1; min-height: 34px; padding: 0 10px; border: 0; border-radius: 9px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 600;
+}
+.as-mode button:hover:not(.is-on) { background: var(--surface-2); }
+.as-mode button.is-on { background: var(--surface); color: var(--accent); box-shadow: var(--shadow-card); }
+.as-mode button:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 1px; }
+.as-trip { display: contents; }
+.as-trip[hidden] { display: none; }
+.as-loading { margin: 0; padding: 16px; color: var(--muted); font-size: 13px; }
+/*
+ * 대화 창이 열려 있으면 알림 토스트를 창 왼쪽으로 빼요 (창 오른쪽 20px + 너비 360px + 사이 12px).
+ * 토스트는 위쪽 막대(z-index 20) 안에 있어서 z-index 를 올려도 창(65) 위로 못 올라가요.
+ * 할 일 상세(.tdp)가 열려 있으면 그쪽 규칙(notification.css)이 이미 더 왼쪽으로 빼요.
+ */
+body:has(.as-panel):not(:has(.tdp)) .toast { right: 392px; }
+body:has(.as-panel.is-trip):not(:has(.tdp)) .toast,
+body:has(.as-panel.is-ai .as-mode):not(:has(.tdp)) .toast { right: 432px; }
+
+.as-head { display: flex; align-items: center; gap: 4px; padding: 12px 8px 10px 16px; background: var(--surface-subtle); }
+.as-head-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.as-head-text strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-head-text span { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.as-icon-btn { width: 32px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.as-icon-btn:hover:not(:disabled) { background: var(--surface-hover); }
+.as-icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+.as-log { flex: 1; overflow-y: auto; padding: 14px 14px 8px; display: flex; flex-direction: column; gap: 12px; }
+.as-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.as-empty p { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
+.as-empty .as-notice { font-size: 12px; color: var(--muted-soft); line-height: 1.5; }
+.as-chip { min-height: 0; border: 0; border-radius: 14px; padding: 8px 13px; background: var(--surface-2); color: var(--ink); font-size: 13px; line-height: 1.4; white-space: normal; cursor: pointer; text-align: left; }
+.as-chip:hover:not(:disabled) { background: var(--surface-hover); }
+
+.as-msg { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.as-msg.is-user { align-items: flex-end; }
+.as-bubble { max-width: 92%; padding: 9px 12px; border-radius: 14px; background: var(--surface-2); font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.as-msg.is-user .as-bubble { background: var(--accent); color: #fff; }
+.as-typing { color: var(--muted); }
+.as-fail { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--bad); }
+.as-link { min-height: 0; border: 0; background: transparent; color: var(--accent-ink); font-size: 12px; cursor: pointer; padding: 0; text-decoration: underline; }
+
+.as-card { width: 100%; padding: 12px; border-radius: 12px; background: var(--card-elevated, var(--surface-2)); box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 4px; }
+.as-card.is-muted { color: var(--muted); font-size: 12.5px; box-shadow: none; background: var(--surface-subtle); }
+.as-card.is-done { box-shadow: none; background: var(--surface-subtle); }
+.as-done-head { color: var(--good); }
+.as-card-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.as-card-title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.as-card-when { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.as-card-sub { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.as-card-memo { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
+.as-card-link { font-size: 12.5px; margin-top: 2px; }
+.as-warn { font-size: 12px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 4px 8px; align-self: flex-start; }
+.as-error { font-size: 12px; color: var(--bad); }
+.as-card-actions { display: flex; gap: 6px; margin-top: 6px; }
+.as-edit { display: flex; flex-direction: column; gap: 6px; }
+.as-edit label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.as-edit .as-check { flex-direction: row; align-items: center; gap: 6px; color: var(--ink-2); }
+.as-edit input:not([type='checkbox']) { padding: 6px 8px; min-height: 34px; font-size: 12.5px; }
+.as-edit-row { display: flex; gap: 6px; }
+.as-edit-row input { flex: 1; min-width: 0; }
+
+.as-input { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px; background: var(--surface); }
+.as-input textarea { flex: 1; resize: none; max-height: 96px; min-height: 38px; padding: 9px 12px; font: inherit; font-size: 13.5px; border-radius: 12px; field-sizing: content; }
+.as-send { width: 38px; height: 38px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; flex: none; }
+.as-send:disabled { background: var(--surface-3); color: var(--muted-soft); cursor: default; }
+
+/* 팀 대화의 버튼 자리: 화면 여백이 12px 로 줄면 그만큼 끝으로, 휴대폰에서는 작게 */
+@media (max-width: 960px) {
+  body:has(.composer-wrap) .as-fab { right: 22px; bottom: 30px; }
+  /* 옆 메뉴를 열면 그 위에 뜨지 않게 */
+  body:has(.ws-side.is-open) .as-fab { display: none; }
+}
+@media (max-width: 760px) {
+  body:has(.composer-wrap):not(:has(.mt-pill)) .as-fab { width: 44px; height: 44px; bottom: 22px; }
+}
+
+/* 대시보드 편집 사이드바가 시트로 쌓이는 좁은 화면(≤1180px)에서는 편집 중에 버튼을 숨겨요 */
+@media (max-width: 1180px) {
+  body:has(.hd-shell.is-editing) .as-fab { display: none; }
+}
+/* 클라우드 정보 시트는 ≤1100px 에서만 시트예요 */
+@media (max-width: 1100px) {
+  body:has(.cl-a-info) .as-fab { display: none; }
+}
+
+@media (max-width: 720px) {
+  .as-fab { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.mt-pill) .as-fab { bottom: 84px; }
+  body:has(.composer-wrap):has(.mt-pill) .as-fab { bottom: 160px; }
+  .as-panel,
+  body:has(.mt-pill) .as-panel {
+    right: 0; left: 0; width: auto; max-width: none;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: min(78dvh, 560px, calc(100dvh - var(--topbar-h, 56px) - 12px));
+  }
+  .as-panel { bottom: 0; }
+  /* 회의 막대(아래 14px, 한 줄 높이 ~58px) 위로 시트를 올려요 */
+  body:has(.mt-pill) .as-panel {
+    bottom: 84px;
+    height: min(78dvh, 560px, calc(100dvh - var(--topbar-h, 56px) - 96px));
+  }
+  /* 좁은 화면에선 창이 아래를 다 덮어서, 토스트를 위쪽 막대 바로 아래로 올려요 */
+  body:has(.as-panel) .toast,
+  body:has(.as-panel):not(:has(.tdp)) .toast {
+    left: 12px; right: 12px; bottom: auto; top: calc(var(--topbar-h, 56px) + 8px);
+  }
+}
+
+/* 지우기·취소 카드: 위험 색은 머리줄 글자와 버튼에만 (면 전체를 칠하지 않아요) */
+.as-remove-head { color: var(--bad); }

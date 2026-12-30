@@ -1,0 +1,14 @@
+[
+    {
+        "relation":  [
+                         "delegate_permission/common.handle_all_urls"
+                     ],
+        "target":  {
+                       "namespace":  "android_app",
+                       "package_name":  "kr.co.orbitstation.app",
+                       "sha256_cert_fingerprints":  [
+                                                        "C9:75:35:E5:44:60:0B:28:4B:3C:B2:86:76:ED:A5:4D:46:3E:AB:37:9B:6F:33:BE:10:37:C6:18:E1:38:C0:21"
+                                                    ]
+                   }
+    }
+]

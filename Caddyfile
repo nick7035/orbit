@@ -1,0 +1,114 @@
+# 배포 서버의 HTTPS 입구 (docker-compose.prod.yml 의 caddy 컨테이너가 읽어요)
+# 도메인은 서버 .env 의 ORBIT_DOMAIN 에서 가져와요. 인증서는 Caddy 가 자동으로 받고 갱신해요
+{$ORBIT_DOMAIN} {
+	# 접속 허용 IP: 서버 .env 의 ORBIT_ALLOWED_IPS (공백으로 여러 개, CIDR 가능. 예: 203.0.113.10 198.51.100.0/24)
+	# 그 밖의 IP 는 403 이에요. 포트는 열어 두고 화면만 막아서 인증서 자동 갱신(Let's Encrypt 확인)은 그대로 돼요
+	# 단, 링크 미리보기 로봇(카톡 · 디스코드 · 슬랙 …)은 미리보기에 필요한 주소만 통과시켜요.
+	#   카톡 미리보기는 카카오 서버가 직접 읽어 가서, 막으면 공유 링크에 제목 · 그림이 안 나와요.
+	#   로봇 이름은 frontend/nginx.conf 의 $orbit_link_bot 과 같게 맞춰요 (그쪽이 미리보기 HTML 을 돌려줘요).
+	#   주소: 커뮤니티 첫 화면 · 설계도 상세(/community/blueprint/번호, 예전 주소 /community/r/번호 도). 그 밖(API · 로그인 등)은 그대로 막혀요.
+	# 미리보기 그림(설계도 사진 · 기본 그림)은 로봇 이름과 상관없이 열어요. 카톡은 그림을 다른 이름으로 받아 가서
+	#   이름으로 거르면 제목만 나오고 그림이 비어요. 설계도 사진 주소는 추측할 수 없는 32자 무작위 값이에요.
+	@blocked {
+		not remote_ip {$ORBIT_ALLOWED_IPS}
+		not {
+			header_regexp User-Agent (?i)(kakaotalk-scrap|kakaostory-og-reader|facebookexternalhit|facebot|meta-externalfetcher|twitterbot|slackbot|discordbot|telegrambot|linkedinbot|whatsapp/|line-poker|skypeuripreview|microsoftpreview)
+			path_regexp ^/(community/?|community/(r|blueprint)/[0-9]{1,18}/?)$
+		}
+		not path_regexp ^/(api/community/images/[0-9a-f]{32}|og/community\.png|\.well-known/assetlinks\.json)$
+	}
+	# 등록한 휴대폰: 위에서 막힐 요청도, 허용된 와이파이에서 등록해 둔 휴대폰이면 밖(데이터)에서 열려요.
+	#   쿠키가 없으면 서버에 묻지 않고 여기서 막아서, 바깥사람이 서버를 두드릴 수 없는 것은 그대로예요.
+	#   X-Orbit-Gate 는 어디로 들어왔는지 서버에 알려 주는 표시예요 (inside 와이파이 · pass 등록한 휴대폰).
+	@inside remote_ip {$ORBIT_ALLOWED_IPS}
+	@nopass not header_regexp Cookie (?:^|;\s*)__Host-orbit-phone=[A-Za-z0-9_-]{64}(?:;|$)
+	# 업로드는 nginx 가 2GB 까지 받아요. Caddy 는 크기 제한이 없어서 그대로 넘겨요
+	encode gzip
+	# route 는 적은 순서대로 돌게 해요. 밖에서 꾸며 보낸 표시를 맨 먼저 지워야 해요
+	route {
+		request_header -X-Orbit-Gate
+		request_header @inside X-Orbit-Gate inside
+		route @blocked {
+			error @nopass 403
+			# 쿠키가 살아 있는지 서버에 물어요. 끊은 휴대폰이 바로 막히게 기억해 두지 않아요
+			forward_auth backend:8080 {
+				uri /api/phone-pass/check
+				# 웹소켓 연결 요청도 확인은 보통 요청으로 물어요
+				header_up -Upgrade
+				header_up -Connection
+				transport http {
+					dial_timeout 2s
+					response_header_timeout 5s
+				}
+				# 막는 화면을 여기에 바로 쓰면 문법 오류라 error 로 넘겨 아래 handle_errors 에서 그려요.
+				# 서버가 멈췄거나 오류면 열지 않고 안내해요. 옛 서버(404)도 막힘이에요
+				@no status 4xx
+				handle_response @no {
+					error 403
+				}
+				@down status 5xx
+				handle_response @down {
+					error 503
+				}
+			}
+			request_header X-Orbit-Gate pass
+		}
+		reverse_proxy frontend:80
+	}
+	handle_errors 403 {
+		@page header Accept *text/html*
+		handle @page {
+			header Content-Type "text/html; charset=utf-8"
+			respond 403 {
+				body <<HTML
+				<!doctype html><html lang="ko"><meta charset="utf-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1">
+				<title>와이파이를 확인해 주세요</title>
+				<style>
+				:root { color-scheme: light dark }
+				body { margin: 18vh auto; max-width: 26rem; padding: 1.5rem; font: 1rem/1.6 system-ui; word-break: keep-all }
+				h1 { font-size: 1.5rem }
+				a { display: inline-block; padding: .75rem 1.25rem; border: 1px solid; border-radius: .75rem; color: inherit }
+				</style>
+				<h1>와이파이를 확인해 주세요</h1>
+				<p>허용된 네트워크에서만 쓸 수 있어요.</p>
+				<p>와이파이에서 앱을 열고 내 정보에서 '이 휴대폰을 밖에서도 쓰기' 를 켜면 밖에서도 쓸 수 있어요.</p>
+				<a href="" onclick="location.reload(); return false">다시 시도</a></html>
+				HTML
+			}
+		}
+		handle {
+			header Content-Type "text/plain; charset=utf-8"
+			respond "접근 권한이 없어요. 허용된 네트워크에서만 들어올 수 있어요." 403
+		}
+	}
+	# 서버에 묻지 못했거나 화면이 꺼졌을 때. 앱(api.js)이 안내를 그대로 보여 주게 API 에는 JSON 으로 답해요
+	handle_errors 502 503 504 {
+		@page header Accept *text/html*
+		handle @page {
+			header Content-Type "text/html; charset=utf-8"
+			respond `<!doctype html><html lang="ko"><meta charset="utf-8">
+				<meta name="viewport" content="width=device-width, initial-scale=1">
+				<title>잠시 뒤에 다시 열어 주세요</title>
+				<style>
+				:root { color-scheme: light dark }
+				body { margin: 18vh auto; max-width: 26rem; padding: 1.5rem; font: 1rem/1.6 system-ui; word-break: keep-all }
+				h1 { font-size: 1.5rem }
+				a { display: inline-block; padding: .75rem 1.25rem; border: 1px solid; border-radius: .75rem; color: inherit }
+				</style>
+				<h1>잠시 뒤에 다시 열어 주세요</h1>
+				<p>서버가 잠깐 멈췄어요.</p>
+				<a href="" onclick="location.reload(); return false">다시 시도</a></html>` {err.status_code}
+		}
+		handle {
+			header Content-Type "application/json; charset=utf-8"
+			respond `{"success":false,"error":{"code":"SERVER_UNAVAILABLE","message":"서버가 잠깐 멈췄어요. 잠시 뒤에 다시 해 주세요"}}` {err.status_code}
+		}
+	}
+}
+
+# www 로 들어오면 본 주소로 보내요 (www.orbitstation.co.kr → orbitstation.co.kr).
+# www 인증서도 Caddy 가 따로 받아요. DNS 에 www A 레코드가 서버 IP 를 가리켜야 해요
+www.{$ORBIT_DOMAIN} {
+	redir https://{$ORBIT_DOMAIN}{uri} permanent
+}

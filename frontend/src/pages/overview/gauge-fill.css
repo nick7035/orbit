@@ -1,0 +1,13 @@
+/* 대시보드 진행률 막대: 처음 보일 때 0에서 값까지 차올라요 (gaugeFill.jsx 의 GAUGE_FILL 로 켜고 꺼요) */
+.hd-bar.hd-fill-in > span {
+  animation: hd-fill-in 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* 세 칸이 왼쪽부터 조금씩 늦게 차요 */
+.hd-metric + .hd-metric .hd-bar.hd-fill-in > span { animation-delay: 0.08s; }
+.hd-metric + .hd-metric + .hd-metric .hd-bar.hd-fill-in > span { animation-delay: 0.16s; }
+
+@keyframes hd-fill-in { from { width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-bar.hd-fill-in > span { animation: none; }
+}

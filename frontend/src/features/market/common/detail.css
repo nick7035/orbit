@@ -1,0 +1,154 @@
+/* 상세 화면 공통 (의뢰 상세 · 서비스 상세).
+   왼쪽은 사람이 올린 글처럼 읽히고, 오른쪽 상자에 금액·조건·버튼을 모아요 */
+.dt { container-type: inline-size; }
+* + .dt { margin-top: 24px; } /* 위에 안내 상자가 있을 때 */
+.dt :is(p, h1, h2, h3) { margin: 0; }
+.dt-grid { display: grid; grid-template-columns: minmax(0, 1fr) 356px; gap: 0 72px; align-items: start; }
+.dt-main { min-width: 0; max-width: 760px; }
+
+/* 머리 */
+.dt-path { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 28px; color: var(--muted); font-size: 14px; }
+.dt-path a { color: inherit; text-decoration: none; }
+.dt-path a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.dt h1.dt-title { margin: 10px 0 24px; font-size: 34px; font-weight: 750; line-height: 1.32; letter-spacing: -.045em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.dt-author { display: flex; align-items: center; gap: 12px; padding-bottom: 26px; border-bottom: 1px solid var(--line-strong); font-size: 14px; line-height: 21px; }
+.dt-author .mk-dot { background: var(--ink); color: var(--bg); }
+.dt-author > :nth-child(2) { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.dt-author a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.dt-author b { font-size: 15px; font-weight: 650; }
+.dt-author small { display: block; color: var(--muted); font-size: 13.5px; }
+/* 휴대폰: 이름이 한 줄을 다 쓰고, 문의 · 찜 · 신고 버튼은 아래 줄로 */
+@media (max-width: 560px) { .dt-author { flex-wrap: wrap; } .dt-author > :nth-child(2) { flex-basis: calc(100% - 64px); } }
+
+/* 글 */
+.dt-post { padding: 30px 0 44px; }
+.dt-text { font-size: 18px; line-height: 1.8; letter-spacing: -.012em; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.dt-post > * + * { margin-top: 28px; }
+.dt h2 { font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: -.03em; }
+.dt-want ul { margin: 10px 0 0; padding: 0; list-style: none; }
+.dt-want li { padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 16px; overflow-wrap: anywhere; }
+.dt-want li:first-child { border-top: 1px solid var(--line); }
+.dt-want h2 + .mk-chip-list, .dt-want h2 + .dt-options { margin-top: 12px; }
+
+/* 의뢰 사진: 대표 사진은 크게 한 장(자르지 않아요), 구성 사진은 아래에 같은 크기 칸으로. 누르면 크게 */
+.dt-shots h2 .num { margin-left: 4px; color: var(--muted); font-size: 15px; font-weight: 500; }
+.dt-cover { position: relative; display: block; width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; margin-top: 12px; padding: 0; overflow: hidden; border: 0; border-radius: 16px; background: var(--surface-2); box-shadow: none; cursor: zoom-in; }
+.dt-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dt-cover .dt-cover-back { object-fit: cover; filter: blur(28px); opacity: .45; transform: scale(1.15); }
+.dt .mk-thumbs { grid-template-columns: repeat(auto-fill, minmax(min(168px, 45%), 1fr)); gap: 12px; margin: 12px 0 0; }
+.dt .mk-thumb figcaption { display: none; }
+.dt .mk-thumb-img { height: auto; aspect-ratio: 1; border: 0; border-radius: 12px; box-shadow: none; cursor: zoom-in; }
+.dt .mk-thumb-img img { transition: transform .25s ease; }
+.dt .mk-thumb-img:hover img { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .dt .mk-thumb-img img { transition: none; } }
+/* 서비스 사진: 소개글 옆에 정해진 크기로. 세로 사진도 가로 사진도 자르지 않아요 */
+.dt-intro { display: flex; align-items: flex-start; gap: 24px; }
+.dt-intro .dt-text { flex: 1; min-width: 0; margin-top: -5px; }
+.dt-photo { display: block; flex: none; width: auto; max-width: 220px; height: auto; min-height: 0; padding: 0; border: 0; border-radius: 12px; background: none; box-shadow: none; overflow: hidden; cursor: zoom-in; }
+.dt-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 240px; }
+
+/* 탭 (서비스 / 포트폴리오 / 후기) */
+.dt-tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--line-strong); }
+.dt-head:has(+ .dt-tabs) .dt-author { padding-bottom: 14px; border-bottom: 0; }
+.dt-tabs button { min-height: 48px; margin-bottom: -1px; padding: 0 1px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: 16px; font-weight: 600; }
+.dt-tabs button:hover { background: none; color: var(--ink); }
+.dt-tabs button[aria-selected='true'] { border-bottom-color: var(--ink); color: var(--ink); }
+.dt-tabs .num { margin-left: 5px; color: var(--muted); font-size: 14px; font-weight: 500; }
+
+/* 포트폴리오 탭: 프로필과 같은 갤러리(portfolio.css)를 상자와 제목 없이 */
+.dt-works > section.card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.dt-works > .pf-show > h2 { display: none; }
+
+/* AI 요약: 글 끝에 붙는 조용한 도구 */
+.dt .dt-main > .ai-card.sheet { margin: 0 0 44px; padding: 16px 20px; border: 0; border-radius: 12px; background: var(--surface-2); box-shadow: none; }
+.dt .dt-main > .ai-card .ai-head { margin: 0; }
+.dt .dt-main > .ai-card .ai-head h2 { font-size: 15px; letter-spacing: -.02em; }
+.dt .ai-spark { display: none; }
+.dt .dt-main > .ai-card > .muted.small { margin-top: 2px; }
+
+/* 지원하기 */
+.dt-apply { margin-bottom: 44px; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.dt-apply > h2 { padding-bottom: 14px; border-bottom: 2px solid var(--ink); }
+.dt-apply > .muted, .dt-apply > .error-banner { margin-top: 14px; }
+.dt-who { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.dt-who-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.dt-who-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dt-who-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.dt-who form { margin-top: 16px; }
+.dt .ai-profile-pick { padding-top: 18px; }
+.dt .ai-analysis { margin: 0; padding: 18px 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.dt .ai-analysis .ai-title { font-size: 15px; font-weight: 650; }
+.dt .ai-analysis > .muted.small { max-width: 38em; font-size: 13.5px; line-height: 22px; word-break: keep-all; }
+
+.dt-fine { padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; line-height: 21px; word-break: keep-all; }
+
+/* ---------- 오른쪽 조건 상자 ---------- */
+.dt-ticket { position: sticky; top: calc(var(--topbar-h) + 20px); padding: 24px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--surface); }
+.dt-ticket-state { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+.dt-ticket-state b { color: var(--ink); font-weight: 650; }
+.dt-ticket-money { margin-top: 14px !important; font-size: 26px; font-weight: 700; line-height: 1.3; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.dt-ticket-money span { white-space: nowrap; }
+.dt-ticket dl { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.dt-ticket dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.dt-ticket dt { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
+.dt-ticket dd { flex: none; margin: 0; font-weight: 550; font-variant-numeric: tabular-nums; }
+.dt-ticket-acts { display: grid; gap: 8px; margin-top: 20px; }
+.dt-ticket-acts .btn { width: 100%; min-height: 46px; font-size: 15px; }
+.dt-noprofile { display: grid; justify-items: start; gap: 12px; padding: 16px 0; }
+/* 프로필이 여럿일 때: 누구로 지원·문의할지 고르기 */
+.dt-pick { display: grid; gap: 8px; margin-top: 20px; }
+.dt-pick p { margin: 0 0 4px; font-size: 14.5px; font-weight: 650; }
+.dt-pick button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); box-shadow: none; color: var(--ink); text-align: left; }
+.dt-pick button:hover { border-color: var(--ink); background: var(--surface); }
+.dt-pick button strong { min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.dt-pick button span { flex: none; font-size: 13px; color: var(--muted); }
+.dt-pick button.dt-pick-cancel, .dt-pick button.dt-pick-cancel:hover { justify-content: center; min-height: 40px; border: 0; background: none; color: var(--muted); font-size: 14px; }
+.dt-manage { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; }
+.dt-manage :is(a, button) { min-height: 28px; padding: 0; border: 0; background: none; box-shadow: none; color: var(--muted); font-size: 13.5px; font-weight: 500; line-height: 28px; text-decoration: none; }
+.dt-manage :is(a, button):hover { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.dt-ticket-note { margin-top: 12px !important; color: var(--muted); font-size: 13px; line-height: 20px; }
+.dt-ticket .error-banner { margin-top: 14px; }
+/* 영수증: 내역 다음에 합계 */
+.dt-ticket.is-receipt dl { margin: 0; padding: 0 0 12px; border-top: 0; border-bottom: 1px solid var(--line); }
+
+/* ---------- 서비스: 구성 고르기 ---------- */
+.dt-plans { display: grid; gap: 0; margin-top: 14px; border-top: 2px solid var(--ink); }
+.dt-plan { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 14px; padding: 18px 16px 18px 4px; border-bottom: 1px solid var(--line-strong); cursor: pointer; transition: background-color .15s; }
+.dt-plan:hover { background: var(--surface-hover); }
+.dt-plan.is-on { background: var(--surface); }
+.dt-plan input, .dt-opt input { flex: none; width: 17px; min-width: 0; height: 17px; min-height: 0; margin: 0; padding: 0; accent-color: var(--brand-dot, var(--accent)); }
+.dt-plan input { margin: 5px 0 0 4px; }
+.dt-plan b { font-size: 17px; font-weight: 700; line-height: 27px; letter-spacing: -.025em; }
+.dt-plan strong { font-size: 18px; font-weight: 700; line-height: 27px; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.dt-plan > span { grid-column: 2 / -1; color: var(--ink-2); font-size: 14.5px; line-height: 23px; overflow-wrap: anywhere; }
+.dt-plan > span.is-sub { color: var(--muted); font-size: 13.5px; }
+.dt-opt { display: flex; align-items: center; gap: 14px; padding: 13px 16px 13px 4px; border-bottom: 1px solid var(--line); font-size: 15px; cursor: pointer; }
+.dt-opt:first-child { border-top: 1px solid var(--line); }
+.dt-opt input { margin-left: 4px; }
+.dt-opt small { margin-left: 4px; color: var(--muted); font-size: 13px; }
+.dt-opt .num { margin-left: auto; font-weight: 600; white-space: nowrap; }
+
+@container (max-width: 940px) { .dt-grid { grid-template-columns: minmax(0, 1fr) 320px; column-gap: 40px; } }
+@container (max-width: 800px) {
+  .dt-grid { grid-template-columns: minmax(0, 1fr); }
+  .dt-main { display: contents; }
+  .dt-main > * { order: 2; }
+  .dt-main > .dt-head { order: 0; }
+  .dt h1.dt-title { margin-bottom: 18px; font-size: 26px; }
+  .dt-author { padding-bottom: 20px; }
+  .dt-text { font-size: 17px; }
+  .dt-tabs { margin-top: 16px; }
+  .dt-ticket { position: static; order: 1; margin-top: 20px; padding: 18px 20px 20px; }
+  .dt-author { padding-bottom: 0; border-bottom: 0; }
+  .dt-ticket-money { margin-top: 8px !important; font-size: 23px; }
+  /* 영수증은 화면 아래에 붙어 따라와요: 합계와 버튼만 */
+  .dt-ticket.is-receipt { position: sticky; bottom: 12px; z-index: 5; order: 3; padding: 12px 12px 12px 18px; box-shadow: var(--shadow-pop); }
+  .dt-ticket.is-receipt :is(dl, .dt-ticket-note) { display: none; }
+  .dt-receipt-end { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+  .dt-ticket.is-receipt .dt-ticket-money { margin-top: 0 !important; font-size: 20px; }
+  .dt-ticket.is-receipt .dt-ticket-acts { margin: 0; }
+  .dt-ticket.is-receipt .btn { padding: 0 26px; }
+}
+@container (max-width: 480px) {
+  .dt-intro { flex-direction: column; gap: 18px; }
+}

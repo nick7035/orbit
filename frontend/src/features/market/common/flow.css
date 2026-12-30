@@ -1,0 +1,45 @@
+/* 외주 진행 순서 바 (FlowSteps.jsx) */
+.flow { margin-bottom: 16px; padding: 16px 18px; }
+.flow-steps { display: flex; list-style: none; margin: -6px 0 0; padding: 6px 0 0; gap: 0; overflow-x: auto; } /* 위 6px: 지금 단계의 둥근 후광이 잘리지 않게 */
+.flow-step { flex: 1; min-width: 72px; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; font-size: 12.5px; color: var(--muted); }
+.flow-step:not(:last-child)::after {
+  content: ''; position: absolute; top: 13px; left: calc(50% + 16px); right: calc(-50% + 16px);
+  height: 2px; background: var(--line);
+}
+.flow-step.is-done:not(:last-child)::after { background: var(--accent); }
+.flow-dot {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700;
+  background: var(--surface-2); color: var(--muted); position: relative; z-index: 1;
+}
+.flow-step.is-done .flow-dot { background: var(--accent); color: #fff; }
+.flow-step.is-now .flow-dot { background: var(--accent); color: #fff; box-shadow: 0 0 0 4px var(--accent-soft); }
+.flow-step.is-now .flow-label { color: var(--accent-ink, var(--accent)); font-weight: 700; }
+.flow-step.is-done .flow-label { color: inherit; }
+.flow.is-cancelled .flow-steps { opacity: .45; }
+
+.flow-now {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px;
+  padding: 12px 14px; border-radius: 12px; background: var(--accent-soft);
+}
+.flow-now.is-waiting { background: var(--surface-2); }
+.flow-now strong { font-size: 15px; }
+.flow-now p { margin: 3px 0 0; }
+.flow-now .btn { flex-shrink: 0; }
+.flow-now-tag {
+  display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: var(--accent); color: #fff; vertical-align: 2px;
+}
+.flow-now.is-waiting .flow-now-tag { background: var(--line-strong, #ccc); color: var(--ink, #222); }
+@media (max-width: 640px) { .flow-now { flex-direction: column; align-items: stretch; } }
+
+/* 의뢰 올리기 마지막 단계 요약 */
+.mk-recap { display: grid; gap: 8px; margin: 0; }
+.mk-recap > div { display: grid; grid-template-columns: 88px 1fr; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mk-recap dt { color: var(--muted); font-size: 13px; }
+.mk-recap dd { margin: 0; word-break: break-word; }
+
+/* 의뢰를 올린 직후 안내 */
+.rq-posted { display: grid; gap: 10px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.rq-posted h2 { margin: 0; color: var(--accent-ink); }
+.rq-posted ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.rq-posted .row { gap: 8px; flex-wrap: wrap; }

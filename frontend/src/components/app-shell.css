@@ -1,0 +1,587 @@
+/* ── Orbit Unified Toss Minimal Sidebar Shell ─────────────────────────── */
+.ws-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+/* Left Sidebar */
+.ws-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 30;
+}
+
+.ws-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 4px;
+}
+
+.ws-brand-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ws-brand-link:hover { text-decoration: none; }
+
+.ws-theme-btn {
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+}
+.ws-theme-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* Team Switcher */
+.ws-switcher { position: relative; }
+
+.ws-team-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--ink);
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.ws-team-btn:hover:not(:disabled) { background: var(--surface-3); }
+
+.ws-team-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.ws-team-text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-team-text span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-team-caret { color: var(--muted-soft); flex: none; }
+
+.ws-team-empty {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+  font-size: 13.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ws-team-empty:hover { text-decoration: none; opacity: 0.9; }
+.ws-team-empty + .ws-team-empty { margin-top: 8px; }
+
+.ws-switch-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  box-shadow: var(--shadow-pop);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ws-switch-head {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 4px 8px 6px;
+}
+.ws-switch-list {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-switch-item {
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+  font-weight: 500;
+}
+.ws-switch-item:hover:not(:disabled) { background: var(--surface-2); }
+.ws-switch-item.is-on { background: var(--accent-soft); color: var(--accent-ink); }
+.ws-switch-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.ws-switch-name b {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-switch-name small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.ws-switch-foot {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-switch-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ws-switch-action:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+
+/* Navigation */
+.ws-nav {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ws-nav-group {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted-soft);
+  padding: 4px 10px 6px;
+}
+.ws-nav-group-gap { margin-top: 14px; }
+
+/* 묶음 제목을 누르면 접고 펴요. 오른쪽 화살표는 팀 전환 버튼과 같은 모양 */
+.ws-nav-fold {
+  width: 100%;
+  min-height: 28px;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 13px 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+}
+.ws-nav-fold:hover:not(:disabled) { background: var(--surface-2); color: var(--ink-2); }
+.ws-nav-fold-caret {
+  flex: none;
+  color: var(--muted-soft);
+  transition: rotate var(--dur-settle, 0.2s) ease;
+}
+.ws-nav-fold[aria-expanded='true'] .ws-nav-fold-caret { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) {
+  .ws-nav-fold-caret { transition: none; }
+}
+
+.ws-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 0 11px;
+  border-radius: 10px;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.ws-nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.ws-nav-item[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.ws-nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+}
+/* 안 읽은 메시지는 빨간 배지 (팀 대화 안 방 목록 배지와 같은 색) */
+.ws-nav-count.is-unread { background: var(--bad-solid); color: #ffffff; }
+.ws-nav-item[aria-current='page'] .ws-nav-count {
+  background: var(--accent);
+  color: #ffffff;
+}
+/* 안 읽은 게 있을 때 (마켓 새 메시지) */
+.ws-nav-count.is-alert,
+.ws-nav-item[aria-current='page'] .ws-nav-count.is-alert {
+  background: var(--bad-solid);
+  color: #ffffff;
+}
+
+/* 메뉴 옵션 (나에게만 숨기기·메뉴 설정) */
+.ws-nav-row { position: relative; display: flex; flex-direction: column; flex: none; }
+.ws-nav-row > .ws-nav-item { padding-right: 36px; }
+/* 안 읽은 수는 다른 메뉴의 숫자와 같은 줄에. 마우스를 올려 … 버튼이 나오면 숨겨요 (늘 보이는 터치 화면에서는 버튼 왼쪽에) */
+@media (hover: hover) {
+  .ws-nav-row .ws-nav-count { margin-right: -25px; }
+  .ws-nav-row:is(:hover, :focus-within, .is-open) .ws-nav-count { visibility: hidden; }
+}
+.ws-nav-row .ws-nav-more {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  width: 29px;
+  height: 29px;
+  min-height: 29px;
+  opacity: 0;
+}
+.ws-nav-row:hover .ws-nav-more,
+.ws-nav-row:focus-within .ws-nav-more,
+.ws-nav-row.is-open .ws-nav-more { opacity: 1; }
+@media (hover: none) {
+  .ws-nav-row .ws-nav-more { opacity: 1; }
+}
+.ws-nav-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 4px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+}
+.ws-nav-pop-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ws-nav-pop-item:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.ws-menu-error { margin: 2px 11px; }
+
+/* User Footer */
+.ws-user-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ws-user-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ws-user-link:hover, .ws-user-link[aria-current='page'] {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.ws-user-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.ws-user-meta b {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ws-user-meta small {
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Right Main Column */
+.ws-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--topbar-h);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--bg);
+}
+
+.ws-topbar-left, .ws-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+/* 알림 창·팀원 접속 창이 이 묶음의 오른쪽 끝에 붙어 열려요 */
+.ws-topbar-right { position: relative; }
+/* 화면이 끼워 넣는 도구 자리: 가운데 빈 곳을 채워요. 비어 있으면 아무것도 안 보여요 */
+.ws-topbar-slot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ws-topbar .ws-new-team-btn {
+  min-height: 36px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sheet);
+}
+.ws-topbar .ws-new-team-btn:hover {
+  background: var(--surface-2);
+}
+
+.ws-menu-btn { display: none; }
+
+.ws-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Chat & Cloud full-viewport modular sheet container */
+.ws-content.is-full {
+  /* flex: 1 이면 내용 길이만큼 늘어나 페이지째 길어져요. 높이를 화면에 고정해야 채팅 목록이 안에서 스크롤돼요 */
+  flex: none;
+  min-height: 0;
+  padding: 2px 24px 20px;
+  height: calc(100vh - var(--topbar-h) - var(--arc-h, 0px));
+  overflow: hidden;
+}
+
+/* 보관한 팀 안내 띠 (ArchivedBar.jsx). 높이가 정해져 있어야 화면에 꼭 맞춘 메뉴들이 그만큼 줄어요 */
+.ws-shell:has(.arc-bar) { --arc-h: 52px; }
+.arc-bar { flex: none; height: 52px; padding: 0 24px 8px; }
+.arc-bar-in {
+  height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
+  border-radius: 12px; background: var(--warn-soft); color: var(--ink); font-size: 13.5px;
+}
+.arc-bar-in svg { flex: none; color: var(--warn); }
+.arc-bar-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.arc-bar-text b { font-weight: 700; }
+.arc-bar .btn { flex: none; }
+@media (max-width: 960px) { .arc-bar { padding-inline: 12px; } }
+
+.ws-backdrop { display: none; }
+
+@media (max-width: 960px) {
+  .ws-shell { grid-template-columns: 1fr; }
+  .ws-side {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 264px;
+    transform: translateX(-100%);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* 그림자는 열렸을 때만 (닫혀 있으면 화면 왼쪽 끝에 비쳐요) */
+  .ws-side.is-open { transform: translateX(0); box-shadow: var(--shadow-pop); }
+  .ws-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 20, 30, 0.45);
+    z-index: 25;
+  }
+  .ws-menu-btn { display: inline-flex; }
+  .ws-topbar { padding: 0 16px; }
+  .ws-content.is-full { padding: 2px 12px 12px; }
+}
+
+/* 사이드바 회의실: 회의 참여중 표시 */
+.ws-nav-live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ws-nav-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+/* 내가 들어가 있지 않은, 팀에서 진행 중인 회의: 초록 + 점이 숨 쉬듯 깜빡여요 (참여중의 빨강과 구분) */
+.ws-nav-live.is-ongoing { background: var(--good-soft); color: var(--good); }
+.ws-nav-live.is-ongoing .ws-nav-live-dot { background: var(--good); animation: ws-live-pulse 1.6s ease-in-out infinite; }
+@keyframes ws-live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); }
+  50% { box-shadow: 0 0 0 4px transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-nav-live.is-ongoing .ws-nav-live-dot { animation: none; }
+}
+
+/* ── Electron 데스크톱 통합 상단바 ───────────────────────────────────── */
+:root[data-desktop='true'] .ws-side {
+  padding-top: 0;
+}
+:root[data-desktop='true'] .ws-brand-row {
+  height: var(--topbar-h);
+  padding: 0 6px;
+  flex: none;
+  -webkit-app-region: drag;
+  user-select: none;
+}
+:root[data-desktop='true'][data-platform='darwin'] .ws-brand-row {
+  padding-left: max(6px, var(--desk-controls-left));
+}
+:root[data-desktop='true'] .ws-brand-row a,
+:root[data-desktop='true'] .ws-brand-row button {
+  -webkit-app-region: no-drag;
+}
+:root[data-desktop='true'] .ws-topbar {
+  padding-right: calc(var(--desk-controls-right) + 10px);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+:root[data-desktop='true'] .ws-topbar a,
+:root[data-desktop='true'] .ws-topbar button,
+:root[data-desktop='true'] .ws-topbar input,
+:root[data-desktop='true'] .ws-topbar [role='button'],
+:root[data-desktop='true'] .ws-topbar-right > * {
+  -webkit-app-region: no-drag;
+}
+.ws-desk-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.ws-desk-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line-strong);
+  flex: none;
+}
+
+/* 새 창으로 열리는 메뉴(마켓으로 가기 · 커뮤니티 가기) 끝의 작은 ↗ 표시 */
+.ws-nav-item .ws-nav-ext { margin-left: auto; flex: none; opacity: 0.5; }
+.ws-nav-item .ws-nav-count + .ws-nav-ext { margin-left: 6px; }
+
+/* ── 사이드바 접기: 아이콘만 남긴 좁은 띠 (961px 이상에서만) ─────────── */
+.ws-rail-btn { flex: none; width: 28px; height: 28px; min-height: 28px; color: var(--muted); }
+.ws-shell.is-rail { --sidebar-w: 72px; }
+.is-rail .ws-side { padding-inline: 10px; }
+.is-rail .ws-brand-row { flex-direction: column; justify-content: center; gap: 8px; padding-inline: 0; }
+.is-rail .ws-rail-btn { rotate: 180deg; }
+.is-rail .ws-team-btn { justify-content: center; padding: 8px; }
+.is-rail .ws-team-caret,
+.is-rail .ws-nav-more,
+.is-rail .ws-nav-ext,
+.is-rail .ws-menu-error,
+.is-rail .ws-nav-row > :not(.ws-nav-item) { display: none; }
+.is-rail .ws-switch-pop { right: auto; width: 240px; }
+/* 글자는 눈에만 안 보이게 해서 화면 읽기 프로그램은 그대로 읽어요 */
+.is-rail .ws-team-text,
+.is-rail .ws-user-meta,
+.is-rail .ws-team-empty > span,
+.is-rail .ws-nav-item > span:not(.ws-nav-count, .ws-nav-live) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+/* 묶음 제목 대신 가는 선 하나 (첫 묶음은 선도 없이) */
+.is-rail .ws-nav-group { display: none; }
+.is-rail .ws-nav-group-gap { display: block; flex: none; width: auto; height: 1px; min-height: 0; margin: 8px 12px; padding: 0; background: var(--line); pointer-events: none; }
+.is-rail .ws-nav-group-gap > * { display: none; }
+.is-rail .ws-nav-item { position: relative; flex: none; justify-content: center; min-height: 42px; padding: 0; }
+/* 안 읽은 수는 아이콘 오른쪽 위에 작게 */
+.is-rail .ws-nav-item .ws-nav-count { position: absolute; top: 3px; right: 3px; min-width: 16px; margin: 0; visibility: visible; padding: 0 4px; font-size: 10px; line-height: 16px; }
+.is-rail .ws-nav-count:not(.is-unread, .is-alert) { display: none; }
+/* 회의 중 표시는 점만 */
+.is-rail .ws-nav-live { position: absolute; top: 7px; right: 11px; margin: 0; padding: 0; background: transparent; font-size: 0; }
+.is-rail .ws-user-foot { flex-direction: column; }
+.is-rail .ws-user-link { flex: none; }
+:root[data-desktop='true'] .is-rail .ws-brand-row { height: auto; padding: 14px 0 0; }
+:root[data-desktop='true'][data-platform='darwin'] .is-rail .ws-brand-row { padding-top: var(--topbar-h); }

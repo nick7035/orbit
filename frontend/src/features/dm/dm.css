@@ -1,0 +1,273 @@
+/* 대화 버튼·창 안의 1:1 대화. 창과 버튼의 바탕 모양은 assistant.css (as-fab, as-panel) 를 같이 써요 */
+.dm-ai:not([hidden]),
+.dm-convo { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dm-convo { position: relative; }
+
+/* AI 비서는 사람 대화와 한눈에 다르게: 머리줄과 입력칸을 옅은 파랑으로 */
+.as-panel.is-ai .as-head,
+.as-panel.is-ai .as-mode { background: var(--accent-soft); }
+.as-panel.is-ai .as-input textarea { background-color: var(--accent-soft); }
+
+.dm-badge {
+  position: absolute; top: 3px; right: 3px;
+  min-width: 18px; height: 18px; padding: 0 4px; border-radius: 99px;
+  background: var(--bad-solid); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.dm-badge.is-dot { min-width: 10px; width: 10px; height: 10px; padding: 0; top: 6px; right: 6px; } /* 다른 프로젝트에 온 것 */
+
+/* ── 목록 ── */
+.dm-search { padding: 0 12px 10px; background: var(--surface-subtle); }
+.dm-search input { width: 100%; min-height: 36px; padding: 7px 12px; font-size: 13.5px; }
+.dm-pinned { flex: none; padding: 6px 8px 2px; }
+.dm-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 2px 8px 10px; }
+.dm-start { display: flex; justify-content: center; }
+.dm-rows { list-style: none; margin: 0; padding: 0; }
+.dm-item { display: flex; align-items: center; gap: 2px; border-radius: 12px; }
+.dm-item:hover { background: var(--surface-2); }
+.dm-row {
+  flex: 1; width: 100%; min-width: 0; min-height: 52px; padding: 8px 10px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px;
+  background: transparent; color: var(--ink); text-align: left; font-weight: 400;
+}
+.dm-row:hover:not(:disabled) { background: var(--surface-2); }
+.dm-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dm-row-text b,
+.dm-row-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-row-text b { font-size: 13.5px; }
+.dm-row-text small { font-size: 12px; color: var(--muted); }
+.dm-row-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 11.5px; color: var(--muted); }
+.dm-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+  background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.dm-more { flex: none; margin-right: 4px; opacity: 0; }
+.dm-item:hover .dm-more,
+.dm-item:focus-within .dm-more { opacity: 1; }
+@media (hover: none) { .dm-more { opacity: 1; } }
+.dm-ai-row { background: var(--accent-soft); }
+.dm-ai-row:hover:not(:disabled) { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-ring); }
+.dm-ai-row:disabled { background: var(--surface-subtle); }
+.dm-ai-face {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); color: var(--accent-ink);
+}
+.dm-group { margin: 12px 10px 4px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.dm-note { margin: 14px 10px; font-size: 13px; color: var(--muted); text-align: center; }
+.dm-note.bad { color: var(--bad); }
+
+/* ── 대화 ── */
+.dm-convo .as-head { gap: 8px; padding-left: 8px; }
+.dm-head-text span { font-size: 11.5px; }
+.dm-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 14px; display: flex; flex-direction: column; gap: 3px; }
+.dm-log > * { flex: none; }
+.dm-older { margin: 4px 0; text-align: center; font-size: 12px; color: var(--muted); }
+.dm-day { display: flex; justify-content: center; margin: 12px 0 2px; font-size: 11.5px; color: var(--muted); }
+.dm-day span { padding: 2px 10px; border-radius: 99px; background: var(--surface-subtle); }
+.dm-msg { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.dm-msg.is-mine { align-items: flex-end; }
+.dm-msg.is-first { margin-top: 8px; }
+.dm-bubble {
+  max-width: 82%; padding: 8px 12px; border-radius: 14px; background: var(--surface-2);
+  font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text;
+}
+.dm-msg.is-mine .dm-bubble { background: var(--accent); color: #fff; }
+.dm-bubble.is-pending { opacity: 0.6; }
+.dm-time, .dm-read { font-size: 11px; color: var(--muted); }
+.dm-read { color: var(--accent-ink); }
+.dm-photo { max-width: 78%; min-width: 60px; min-height: 60px; padding: 0; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.dm-photo:hover:not(:disabled) { background: var(--surface-2); }
+.dm-photo img { display: block; max-width: 100%; max-height: 220px; }
+.dm-file {
+  max-width: 85%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink);
+}
+.dm-file:hover { background: var(--surface-3); text-decoration: none; }
+.dm-file svg { flex: none; color: var(--ink-2); }
+.dm-file span { min-width: 0; display: flex; flex-direction: column; }
+.dm-file b { font-size: 13px; overflow-wrap: anywhere; }
+.dm-file small { font-size: 11.5px; color: var(--muted); }
+.dm-fail { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; font-size: 12px; color: var(--bad); }
+.dm-attach { flex: none; height: 38px; }
+.dm-blocked { margin: 0; padding: 14px 16px; background: var(--surface-subtle); color: var(--muted); font-size: 12.5px; line-height: 1.5; text-align: center; }
+.dm-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; color: var(--muted); font-size: 13.5px; }
+.dm-empty p { margin: 0; }
+.dm-drop {
+  position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px;
+  pointer-events: none; background: color-mix(in srgb, var(--accent-soft) 70%, var(--surface)); color: var(--accent-ink); font-weight: 700;
+}
+
+/* 어두운 테마: 창 바탕(--card-elevated)이 --surface-2 와 거의 같아서, 글자색을 조금 섞은 면으로 구분해요 */
+:root[data-theme='dark'] .dm-panel {
+  --dm-fill: color-mix(in srgb, var(--ink) 12%, var(--card-elevated));
+  --dm-hover: color-mix(in srgb, var(--ink) 7%, var(--card-elevated));
+}
+:root[data-theme='dark'] .dm-msg:not(.is-mine) .dm-bubble,
+:root[data-theme='dark'] .dm-photo,
+:root[data-theme='dark'] .dm-photo:hover:not(:disabled),
+:root[data-theme='dark'] .dm-file { background: var(--dm-fill); }
+:root[data-theme='dark'] .dm-file:hover { background: color-mix(in srgb, var(--ink) 18%, var(--card-elevated)); }
+:root[data-theme='dark'] .dm-file small { color: var(--ink-2); }
+:root[data-theme='dark'] .dm-item:hover,
+:root[data-theme='dark'] .dm-item .dm-row:hover:not(:disabled),
+:root[data-theme='dark'] .dm-day span { background: var(--dm-hover); }
+
+/* 접속 목록의 말풍선 버튼 */
+.pres-dm { flex: none; width: 28px; height: 28px; min-height: 28px; margin: -3px -4px -3px 0; }
+
+/* ── 미리보기와 겹침 ── */
+.dm-live { position: absolute; width: 0; height: 0; } /* 안의 미리보기는 fixed 예요 */
+
+/* --dm-bottom: 지금 화면에서 대화 버튼의 아래 거리 (assistant.css 의 값과 같아요) */
+body { --dm-bottom: 20px; }
+/* 회의 참여 막대: 그 위 거리(--dm-pill). 화면 공유 줄이나 내 카메라가 있으면 막대가 더 커요 */
+body:has(.mt-pill) { --dm-pill: 84px; --dm-bottom: var(--dm-pill); }
+body:has(.mt-pill-share) { --dm-pill: 96px; }
+body:has(.mt-pill.has-cam) { --dm-pill: 110px; }
+body:has(.composer-wrap) { --dm-bottom: 38px; --dm-above: 104px; } /* 버튼은 입력창 옆, 넓은 미리보기·토스트는 입력창 위에 */
+body:has(.composer-wrap):has(.mt-pill) { --dm-bottom: calc(var(--dm-pill) + 76px); }
+/* 마켓 메시지(넓은 화면): 입력 줄이 창 아래 86px 위에서 끝나 버튼은 기본 자리면 돼요.
+   미리보기·토스트는 넓어서 기본 자리에서도 보내기를 덮으니 --dm-above 높이를 지켜요. 좁은 화면 값은 맨 아래에 */
+body:has(.mk-chat-foot) { --dm-above: 112px; }
+body:has(.mk-chat-foot):has(.mt-pill) { --dm-bottom: 176px; } /* 회의 막대를 피해 올라가면 입력 줄(위 끝 170px)까지 넘어요 */
+/* 회의실: 버튼은 아래 도구 막대 줄의 오른쪽 빈자리, 줄 높이(85px)의 가운데에 둬요. 위로 올리면 회의 채팅 목록을 덮어요.
+   회의 화면은 창 끝에서 오른쪽 24px·아래 20px 안쪽이에요 (.ws-content.is-full). 좁은 화면 값은 맨 아래에.
+   미리보기·토스트는 넓어서 이 자리면 채팅 보내기를 덮으니 --dm-above 로 도구 막대(채팅이 열려 있으면 입력 줄) 위에 */
+body:has(.mt-host.is-visible) { --dm-bottom: 36px; --dm-above: 120px; }
+body:has(.mt-host.is-visible .mt-chat-form) { --dm-above: 184px; }
+body:has(.mt-host.is-visible) .as-fab { right: 40px; }
+
+body:has(.mk-chat-foot) .as-fab,
+body:has(.mt-host.is-visible) .as-fab { bottom: var(--dm-bottom); }
+/* 미리보기가 있을 때는 아래의 +132px 규칙이 맡아요 (빌드가 두 선택자를 :is 로 합쳐 우선순위가 올라가서 여기서 빼요) */
+body:has(.composer-wrap):has(.as-fab):not(:has(.mt-pill)):not(:has(.dm-preview)) .toast,
+body:has(.mk-chat-foot):has(.as-fab):not(:has(.dm-preview)) .toast,
+body:has(.mt-host.is-visible):has(.as-fab):not(:has(.dm-preview)) .toast { bottom: calc(max(var(--dm-bottom), var(--dm-above, 0px)) + 68px); }
+body:has(.mt-host.is-visible) .as-panel { bottom: 120px; height: min(520px, calc(100dvh - var(--topbar-h, 56px) - 136px)); }
+body:has(.mt-host.is-visible) .as-panel.is-trip { height: min(640px, calc(100dvh - var(--topbar-h, 56px) - 136px)); }
+
+body:has(.mt-pill):has(.mt-pill) .as-fab { bottom: var(--dm-bottom); }
+body:has(.mt-pill):has(.as-fab) .toast { bottom: calc(var(--dm-bottom) + 64px); }
+body:has(.mt-pill):has(.mt-pill) .as-panel { bottom: var(--dm-pill); height: min(520px, calc(100dvh - var(--topbar-h, 56px) - var(--dm-pill) - 88px)); }
+body:has(.mt-pill):has(.mt-pill) .as-panel.is-trip { height: min(640px, calc(100dvh - var(--topbar-h, 56px) - var(--dm-pill) - 88px)); }
+
+.dm-preview {
+  position: fixed; right: calc(20px - (100vw - 100%)); bottom: calc(max(var(--dm-bottom), var(--dm-above, 0px)) + 64px); z-index: 66;
+  width: min(280px, calc(100vw - 28px)); height: 60px; padding: 0 14px; border-radius: 14px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px;
+  background: var(--card-elevated); color: var(--ink); box-shadow: var(--shadow-pop); text-align: left;
+  animation: dm-preview-in 0.18s ease-out;
+  -webkit-app-region: no-drag;
+}
+.dm-preview:hover:not(:disabled) { background: var(--surface-hover); }
+:root[data-theme='dark'] .dm-preview { box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong); }
+.dm-preview b,
+.dm-preview span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-preview b { font-size: 13px; }
+.dm-preview span { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+@keyframes dm-preview-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .dm-preview { animation: none; } }
+
+/* 회의실: 버튼과 같은 세로줄에 (아래의 창 규칙이 뒤에 있어서 창이 열리면 그쪽이 이겨요) */
+body:has(.mt-host.is-visible) .dm-preview { right: 40px; }
+
+/* 할 일 상세가 열려 버튼이 숨어도 미리보기는 패널 왼쪽에 */
+body:has(.tdp) .dm-preview { right: min(662px, calc(100vw - 292px)); bottom: 20px; }
+/* 창이 열려 있으면 미리보기는 창 왼쪽에 */
+body:has(.as-panel):has(.dm-preview) .dm-preview { right: 392px; bottom: 20px; width: min(280px, calc(100vw - 404px)); }
+body:has(.as-panel.is-trip):has(.dm-preview) .dm-preview { right: 432px; width: min(280px, calc(100vw - 444px)); }
+
+/* 미리보기가 떠 있으면 알림 토스트·타이머·내려받기 표시를 비켜요 */
+body:has(.dm-preview):has(.dm-preview) .toast { bottom: calc(max(var(--dm-bottom), var(--dm-above, 0px)) + 132px); }
+body:has(.dm-preview):has(.dm-preview) .tw-stack { bottom: calc(var(--dm-bottom) + 132px); }
+body:has(.dm-preview):has(.dm-preview) .dl-stack { right: 312px; }
+body:has(.dm-preview):has(.tdp) .toast { bottom: 88px; }
+
+/* 창이 열려 있으면 내려받기 표시는 창 왼쪽에 (미리보기가 있으면 그 위) */
+body:has(.as-panel):has(.as-panel) .dl-stack { right: 392px; max-width: calc(100vw - 404px); }
+body:has(.as-panel):has(.as-panel.is-trip) .dl-stack { right: 432px; max-width: calc(100vw - 444px); }
+body:has(.as-panel):has(.dm-preview) .toast,
+body:has(.as-panel):has(.dm-preview) .dl-stack { bottom: 88px; }
+body:has(.as-panel):has(.dm-preview) .tw-stack { bottom: 84px; }
+
+@media (max-width: 720px) {
+  body { --dm-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.composer-wrap) { --dm-bottom: 22px; }
+  body:has(.mt-host.is-visible) { --dm-above: 100px; }
+  body:has(.mt-host.is-visible .mt-chat-form) { --dm-above: 164px; }
+  body:has(.mt-host.is-visible) .as-panel,
+  body:has(.mt-host.is-visible) .as-panel.is-trip { bottom: 100px; height: min(78dvh, 560px, calc(100dvh - var(--topbar-h, 56px) - 112px)); }
+
+  body:has(.mt-pill):has(.mt-pill) .as-panel,
+  body:has(.mt-pill):has(.mt-pill) .as-panel.is-trip { height: min(78dvh, 560px, calc(100dvh - var(--topbar-h, 56px) - var(--dm-pill) - 68px)); } /* 68: 위쪽 토스트 자리 */
+
+  .dm-preview { right: 14px; }
+  body:has(.tdp) .dm-preview { right: 12px; }
+  body:has(.dm-preview):has(.dm-preview) .dl-stack { right: 16px; bottom: calc(max(var(--dm-bottom), var(--dm-above, 0px)) + 132px); }
+
+  /* 창이 아래를 덮으니 미리보기·토스트·내려받기는 위쪽 막대 아래로 */
+  body:has(.as-panel):has(.dm-preview) .dm-preview,
+  body:has(.as-panel.is-trip):has(.dm-preview) .dm-preview { top: calc(var(--topbar-h, 56px) + 8px); bottom: auto; right: 12px; left: 12px; width: auto; }
+  body:has(.as-panel):has(.dm-preview) .toast { top: calc(var(--topbar-h, 56px) + 76px); bottom: auto; }
+  body:has(.as-panel):has(.as-panel) .dl-stack,
+  body:has(.as-panel):has(.as-panel.is-trip) .dl-stack { top: calc(var(--topbar-h, 56px) + 8px); bottom: auto; right: 16px; max-width: calc(100vw - 32px); }
+  body:has(.as-panel):has(.dm-preview) .dl-stack { top: calc(var(--topbar-h, 56px) + 76px); bottom: auto; }
+}
+
+/* 창이 열려 있어도 창 왼쪽의 미리보기·토스트가 회의 막대에 가리지 않게 */
+@media (min-width: 721px) {
+  body:has(.mt-pill):has(.as-panel) .toast { bottom: var(--dm-pill); }
+  body:has(.mt-pill):has(.as-panel):has(.dm-preview) .dm-preview { bottom: var(--dm-pill); }
+  body:has(.mt-pill):has(.as-panel):has(.dm-preview) .toast { bottom: calc(var(--dm-pill) + 68px); }
+}
+
+/* 좁은 화면에서는 회의 막대가 두 줄로 접혀요 (meeting.css 의 760px 과 같아요. 회의 제목이 길면 넓은 폭에서도 접혀요) */
+@media (max-width: 760px) {
+  body:has(.mt-pill) { --dm-pill: 116px; }
+  body:has(.mt-pill-share) { --dm-pill: 128px; }
+  body:has(.mt-pill.has-cam) { --dm-pill: 142px; }
+  body:has(.composer-wrap):has(.mt-pill) { --dm-bottom: calc(var(--dm-pill) + 44px); }
+}
+
+/* 마켓 메시지에서 페이지가 스크롤되는 화면: .mk-shell 이 한 단이 되는 960px 이하, 또는 .mk-msg-layout 의
+   min-height(420px)에 걸리는 낮은 창. 끝까지 내리면 보내기가 아래 50~88px 에 와요 */
+@media (max-width: 960px), (max-height: 589px) {
+  body:has(.mk-chat-foot) { --dm-bottom: 112px; }
+}
+/* 낮고 넓은 창은 위의 176px 그대로 (입력 줄 위 끝이 140px 라서) */
+@media (max-width: 960px) {
+  body:has(.mk-chat-foot):has(.mt-pill) { --dm-bottom: max(130px, var(--dm-pill)); } /* 130: 입력 줄(위 끝 124px) 위 */
+}
+
+/* 회의실 좁은 화면: 회의 화면 여백이 12px 로 줄고(≤960px), 도구 막대 줄은 77px 로 낮아져요(≤760px) */
+@media (max-width: 960px) {
+  body:has(.mt-host.is-visible) { --dm-bottom: 28px; }
+  body:has(.mt-host.is-visible) .as-fab,
+  body:has(.mt-host.is-visible) .dm-preview { right: 28px; }
+}
+@media (max-width: 760px) {
+  body:has(.mt-host.is-visible) { --dm-bottom: 24px; }
+}
+/* 도구 막대를 가운데에 두면 버튼 자리(52px + 양옆 여유)가 모자라는 회의 화면: 막대를 그만큼 왼쪽으로 밀어요.
+   막대 묶음은 약 562px 라서 회의 화면이 740px 보다 좁으면 밀어요 */
+.mt-host { container: mt-host / inline-size; }
+@media (min-width: 681px) {
+  @container mt-host (max-width: 739px) {
+    body:has(.as-fab, .as-panel) .mt-dock { padding-right: 80px; }
+  }
+}
+/* 아주 좁은 창(≤680px)은 막대를 밀 자리도 없어서 버튼을 전처럼 도구 막대(채팅이 열려 있으면 입력 줄) 위로 올려요 */
+@media (max-width: 680px) {
+  body:has(.mt-host.is-visible) { --dm-bottom: var(--dm-above); }
+  body:has(.mt-host.is-visible) .as-fab,
+  body:has(.mt-host.is-visible) .dm-preview { right: 14px; }
+}
+
+/* 대화는 프로젝트마다 따로: 머리에 지금 프로젝트 이름, 아래에 다른 프로젝트의 안 읽은 대화 */
+.as-head-text .dm-team-name {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-elsewhere { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }

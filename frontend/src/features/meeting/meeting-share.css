@@ -1,0 +1,138 @@
+/* 화면 공유 관련 UI (팝업 캠·공유 화면 썸네일 줄·웹 안내). 기존 meeting.css 는 그대로 두고 여기에만 더해요 */
+
+/* ── 회의 밖 팝업: 왼쪽 내 카메라 ───────────────── */
+.mt-pill-cam {
+  position: relative; flex: none; width: 104px; height: 64px; border-radius: 9px; overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 14%, transparent);
+}
+.mt-pill-cam video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.mt-pill-cam-me {
+  position: absolute; left: 6px; bottom: 4px; font-size: 10.5px; font-weight: 700; color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); pointer-events: none;
+}
+.mt-pill.has-cam { padding-top: 8px; padding-bottom: 8px; }
+.mt-pill-text > .mt-pill-share {
+  display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600;
+}
+:root[data-theme='dark'] .mt-pill-text > .mt-pill-share { color: var(--accent-hover); }
+
+/* ── 여러 명이 공유할 때: 위쪽 실시간 썸네일 줄 ───────────────── */
+.mt-share-list { flex: none; display: flex; flex-wrap: nowrap; gap: 10px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+.mt-share-thumb {
+  flex: none; width: 184px; min-height: 0; padding: 4px; display: flex; flex-direction: column; align-items: stretch; gap: 0;
+  border: 2px solid transparent; border-radius: 12px; background: var(--mt-tile); color: var(--mt-ink-2);
+  cursor: pointer; text-align: left; transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.mt-share-thumb:hover:not(:disabled) { background: var(--mt-tile-hover); color: var(--mt-text); }
+.mt-share-thumb:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.mt-share-thumb.is-on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--mt-tile)); color: var(--mt-text); }
+.mt-share-thumb-frame { display: block; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #0d0d11; }
+.mt-share-thumb-video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.mt-share-thumb-name { display: flex; align-items: center; gap: 6px; padding: 6px 3px 2px; min-width: 0; font-size: 12.5px; }
+.mt-share-thumb-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-share-thumb.is-on .mt-share-thumb-label { font-weight: 700; }
+.mt-share-thumb-on { flex: none; font-size: 11px; font-weight: 700; color: #72acff; }
+@media (max-width: 760px) {
+  .mt-share-thumb { width: 140px; }
+}
+
+/* ── 내가 공유 중일 때 무대 위 표시 ───────────────── */
+.mt-screen .mt-sharing-bar { position: absolute; left: 50%; top: 12px; translate: -50% 0; z-index: 1; }
+.mt-sharing-bar {
+  display: inline-flex; align-items: center; gap: 10px; padding: 6px 6px 6px 14px; border-radius: 12px; white-space: nowrap;
+  background: rgba(23, 23, 28, 0.9); border: 1px solid var(--mt-line-strong); color: var(--mt-text);
+  font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.mt-sharing-dot { width: 8px; height: 8px; border-radius: 50%; background: #36d399; box-shadow: 0 0 0 3px rgba(54, 211, 153, 0.22); }
+.mt-sharing-stop {
+  min-height: 30px; padding: 0 12px; border-radius: 8px; border: 0; font-size: 12.5px; font-weight: 700;
+  background: #d92d3b; color: #ffffff; cursor: pointer;
+}
+.mt-sharing-stop:hover:not(:disabled) { background: #c0222f; color: #ffffff; }
+
+/* ── 웹: 브라우저 선택 창 전 안내 ───────────────── */
+.mt-coach-desc { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.mt-coach-kinds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mt-coach-kinds li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--well); }
+.mt-coach-kinds b { font-size: 13.5px; color: var(--ink); }
+.mt-coach-kinds span { font-size: 12.5px; color: var(--muted); }
+.mt-coach-tip { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.mt-coach-tip b { color: var(--ink); }
+.mt-coach-skip { margin-right: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.mt-coach-skip input { width: auto; margin: 0; accent-color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mt-share-thumb { transition: none; }
+}
+
+/* 공유 화면 전체 화면 버튼 (디스코드처럼: 화면 위에 마우스를 올리면 오른쪽 아래에 나와요) */
+.mt-screen-tools { position: absolute; right: 12px; bottom: 12px; z-index: 2; display: flex; gap: 6px; }
+.mt-screen-fs {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px; border: 0; border-radius: 10px; cursor: pointer;
+  background: rgba(23, 23, 28, 0.86); color: #fff; font-size: 13px; font-weight: 600;
+  opacity: 0; transition: opacity 0.15s ease, background 0.15s ease;
+}
+.mt-screen:hover .mt-screen-fs, .mt-screen-fs:focus-visible, .mt-screen-tools:focus-within .mt-screen-fs { opacity: 1; }
+.mt-screen-fs:hover { background: rgba(23, 23, 28, 0.96); }
+@media (hover: none) { .mt-screen-fs { opacity: 1; } }
+/* 전체 화면일 때: 모서리 없이 검은 바탕에 화면만 */
+.mt-screen.is-full, .mt-screen:fullscreen { border-radius: 0; background: #000; }
+.mt-screen.is-full .mt-video, .mt-screen:fullscreen .mt-video { background: #000; }
+
+/* 여러 명이 공유할 때: 아래 참여자 칸에서 공유 중인 사람을 눌러 그 화면을 크게 봐요 (위쪽 썸네일 줄 대신) */
+.mt-tile.is-pickable { cursor: pointer; }
+.mt-tile.is-pickable:hover { border-color: rgba(255, 255, 255, 0.28); }
+.mt-tile.is-viewing { border-color: var(--accent, #3b82f6); cursor: default; }
+.mt-tile.is-viewing .mt-tile-tag { background: var(--accent, #3b82f6); color: #fff; }
+
+/* 화면 공유 보기 (디스코드처럼 눌러야 받아요) */
+.mt-screen-wait { margin: auto; color: rgba(255, 255, 255, 0.7); font-size: 14px; }
+.mt-screen-close {
+  position: absolute; right: 12px; top: 12px; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 0; border-radius: 10px; background: rgba(23, 23, 28, 0.86); color: #fff; cursor: pointer;
+}
+.mt-screen-close:hover { background: rgba(23, 23, 28, 0.96); }
+.mt-tile.is-pickable .mt-tile-tag { background: #e5484d; color: #fff; font-weight: 700; }
+.mt-tile.is-pickable.is-viewing .mt-tile-tag { background: var(--accent, #3b82f6); }
+
+/* 같이 보는 화면을 아래 칸 안에 작게 (디스코드처럼) */
+.mt-tile.has-screen { background: #000; }
+.mt-tile-video.is-screen { object-fit: contain; background: #000; }
+.mt-tile-unwatch {
+  position: absolute; right: 8px; top: 8px; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px;
+  border: 0; border-radius: 8px; background: rgba(23, 23, 28, 0.86); color: #fff; cursor: pointer; opacity: 0; transition: opacity 0.15s ease;
+}
+.mt-tile:hover .mt-tile-unwatch, .mt-tile-unwatch:focus-visible { opacity: 1; }
+@media (hover: none) { .mt-tile-unwatch { opacity: 1; } }
+
+/* 같이 보는 화면 나란히 (디스코드처럼: 2개는 좌우, 3~4개는 2×2) */
+.mt-screens { flex: 1; min-height: 220px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.mt-screens.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mt-screens.n3, .mt-screens.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.mt-screens > .mt-screen { min-height: 0; }
+.mt-screen.is-pickable { cursor: zoom-in; }
+.mt-screen.is-pickable:hover { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28); }
+@media (max-width: 900px) { .mt-screens.n2, .mt-screens.n3, .mt-screens.n4 { grid-template-columns: minmax(0, 1fr); } }
+.mt-screen.is-focused { cursor: zoom-out; }
+
+/* ── 카메라 칸 (디스코드처럼): 누르면 크게, 더블클릭 전체 화면, 마우스를 올리면 팝업·전체 화면 버튼 ── */
+.mt-tile.is-cam-pickable { cursor: zoom-in; }
+.mt-tile.is-cam-pickable:hover { border-color: rgba(255, 255, 255, 0.28); }
+.mt-tile.is-viewing-cam { border-color: var(--accent, #3b82f6); }
+.mt-tile-tools { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s ease; }
+.mt-tile:hover .mt-tile-tools, .mt-tile-tools:focus-within { opacity: 1; }
+@media (hover: none) { .mt-tile-tools { opacity: 1; } }
+.mt-tile-tool {
+  display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0;
+  border: 0; border-radius: 8px; background: rgba(23, 23, 28, 0.86); color: #fff; cursor: pointer;
+}
+.mt-tile-tool:hover { background: rgba(23, 23, 28, 0.98); }
+.mt-tile.small .mt-tile-tool { width: 24px; height: 24px; }
+/* 카메라 칸 전체 화면: 모서리 없이 검은 바탕, 영상은 잘리지 않게 */
+.mt-tile.is-full, .mt-tile:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; background: #000; }
+.mt-tile.is-full .mt-tile-video, .mt-tile:fullscreen .mt-tile-video { object-fit: contain; }
+.mt-tile.is-full .mt-tile-name, .mt-tile:fullscreen .mt-tile-name { left: 16px; bottom: 16px; font-size: 14px; }
+/* 무대에 크게 보는 카메라 */
+.mt-screen.is-cam .mt-video { object-fit: contain; }
+.mt-video.is-mirror { transform: scaleX(-1); }

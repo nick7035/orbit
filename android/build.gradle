@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application' version '9.5.3'
+}
+
+android {
+    namespace = 'kr.co.orbitstation.app'
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = 'kr.co.orbitstation.app'
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 2
+        versionName = '1.0.1'
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

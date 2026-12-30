@@ -1,0 +1,52 @@
+/* 알림 설정 화면 (ns-) */
+
+.ns-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.ns-back:hover { color: var(--ink); text-decoration: none; }
+
+.ns-h { font-size: 16px; font-weight: 700; margin: 0; }
+.ns-types { list-style: none; margin: 12px 0 8px; padding: 0; display: flex; flex-direction: column; }
+.ns-types > li + li { border-top: 1px solid var(--line); }
+.ns-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; }
+.ns-quiet { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ns-quiet:disabled { opacity: 0.5; }
+.ns-time { border: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px; }
+.ns-time legend { float: left; margin-right: 6px; padding: 0; font-size: 13.5px; color: var(--ink-2); }
+.ns-time select { padding-right: 30px; }
+.ns-times { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.ns-tilde { color: var(--muted); }
+/* 좁은 화면: 시작·끝을 위아래로 나란히 세우고 물결은 숨겨요 */
+@media (max-width: 640px) {
+  .ns-times { flex-direction: column; align-items: flex-start; }
+  .ns-tilde { display: none; }
+  .ns-time legend { min-width: 28px; }
+}
+.ns-days { display: flex; gap: 6px; flex-wrap: wrap; }
+.ns-day {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.ns-day:hover:not(:disabled) { background: var(--surface-3); color: var(--ink); }
+.ns-day.is-on, .ns-day.is-on:hover:not(:disabled) { background: var(--accent); color: #ffffff; }
+.ns-actions { margin-top: 20px; }
+.ns-type { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 500; }
+.nf-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-2); cursor: pointer; }
+
+.ns-type small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 400; }
+.ns-type svg { flex: none; }
+.ns-fixed { flex: none; }
+.ns-link { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--ink-2); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.ns-link:hover:not(:disabled) { background: none; color: var(--ink); }

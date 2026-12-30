@@ -1,0 +1,65 @@
+erDiagram
+  teams ||--o{ chat_rooms : "채팅방"
+  chat_rooms ||--o{ chat_messages : "메시지"
+  users |o--o{ chat_messages : "보냄(시스템은 null)"
+  chat_messages ||--o{ message_mentions : "멘션"
+  users ||--o{ message_mentions : "멘션됨"
+  chat_rooms ||--o{ chat_read_status : "읽음"
+  users ||--o{ chat_read_status : "어디까지 읽음"
+  chat_messages ||--o| votes : "투표 카드"
+  votes ||--|{ vote_options : "선택지"
+  vote_options ||--o{ vote_responses : "응답"
+  users ||--o{ vote_responses : "투표함"
+  teams { bigint id PK }
+  users { bigint id PK }
+  chat_rooms {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar type "방 종류: TEAM(팀 채팅), MEETING(회의 중 채팅), CODE(편집기 옆 채팅)"
+    varchar name "방 이름"
+    timestamptz created_at "만든 시각"
+  }
+  chat_messages {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint room_id FK "채팅방 (chat_rooms.id)"
+    bigint sender_id FK "보낸 사람 (users.id). 시스템 메시지는 null"
+    varchar type "메시지 종류: TEXT, SYSTEM, FILE, VOTE, COMMIT, AI"
+    text content "메시지 내용"
+    varchar ref_type "연결된 대상 종류 (FILE, VOTE, COMMIT 등)"
+    bigint ref_id "연결된 대상의 id"
+    timestamptz created_at "만든 시각"
+    timestamptz edited_at "수정한 시각"
+    timestamptz deleted_at "삭제한 시각 (null 이면 삭제 안 됨)"
+  }
+  message_mentions {
+    bigint message_id PK, FK "메시지 (chat_messages.id)"
+    bigint user_id PK, FK "멘션된 회원 (users.id)"
+  }
+  chat_read_status {
+    bigint room_id PK, FK "채팅방 (chat_rooms.id)"
+    bigint user_id PK, FK "회원 (users.id)"
+    bigint last_read_message_id FK "마지막으로 읽은 메시지 (chat_messages.id)"
+    timestamptz updated_at "마지막으로 읽은 시각"
+  }
+  votes {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint message_id FK "투표 카드가 담긴 메시지 (chat_messages.id, 중복 불가)"
+    varchar title "투표 제목"
+    boolean multiple "복수 선택 가능 여부"
+    boolean anonymous "익명 투표 여부"
+    timestamptz closes_at "마감 시각 (null 이면 마감 없음)"
+    bigint created_by FK "만든 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  vote_options {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint vote_id FK "투표 (votes.id)"
+    varchar label "선택지 내용"
+    int position "화면 표시 순서 (작을수록 위)"
+  }
+  vote_responses {
+    bigint option_id PK, FK "고른 선택지 (vote_options.id)"
+    bigint user_id PK, FK "투표한 회원 (users.id)"
+    bigint vote_id FK "투표 (votes.id, 집계·단일 선택 확인용)"
+    timestamptz voted_at "투표한 시각"
+  }

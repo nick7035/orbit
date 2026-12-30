@@ -1,0 +1,39 @@
+/* 마켓 약관 동의서 (가입 화면 · 마켓 첫 입장) 와 약관 보기 화면 */
+.auth-card.mterm-card { width: min(520px, 100%); }
+.mterm-form { display: flex; flex-direction: column; gap: 14px; }
+.mterm-form input[type='checkbox'] { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+
+.mterm-points { padding: 14px 16px; border-radius: 12px; background: var(--surface-2); font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.mterm-points b { color: var(--ink); }
+.mterm-points ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; word-break: keep-all; }
+
+.mterm-all { display: flex; align-items: center; gap: 10px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 15.5px; cursor: pointer; }
+.mterm-all small { margin-left: 8px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+
+.mterm-list { list-style: none; margin: 0; padding: 0; }
+.mterm-row { display: flex; align-items: center; gap: 8px; }
+.mterm-row label { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer; }
+.mterm-row em { font-style: normal; font-weight: 600; font-size: 13px; color: var(--muted); }
+.mterm-row em.is-must { color: var(--accent-ink, var(--accent)); }
+.mterm-more { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+.mterm-more:hover { color: var(--ink); }
+.mterm-more[aria-expanded='true'] svg { transform: rotate(180deg); }
+
+.mterm-doc { max-height: 240px; overflow-y: auto; margin-bottom: 8px; padding: 14px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+.mterm-doc, .mterm-page { font-size: 13px; line-height: 1.65; color: var(--ink-2); word-break: keep-all; overflow-wrap: anywhere; }
+.mterm-doc section + section, .mterm-page section section + section { margin-top: 14px; }
+.mterm-doc h3, .mterm-page h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.mterm-doc p, .mterm-page h3 + p { margin: 0; }
+.mterm-doc ol, .mterm-page ol { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+
+.mterm-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
+
+.mterm-page { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; font-size: 14.5px; }
+.mterm-page h1 { margin: 0 0 6px; font-size: 28px; color: var(--ink); }
+.mterm-page h2 { margin: 36px 0 14px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 19px; color: var(--ink); }
+.mterm-page h3 { font-size: 15px; }
+
+/* "혹시 오르빗 계정이 있으십니까?" 의 두 선택지: 같은 크기로 나란히, 좁으면 위아래로 */
+.mterm-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mterm-ask .btn { min-height: 48px; }
+@media (max-width: 420px) { .mterm-ask { grid-template-columns: 1fr; } }

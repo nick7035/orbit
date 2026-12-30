@@ -1,0 +1,76 @@
+erDiagram
+  teams ||--o{ folders : "폴더"
+  folders |o--o{ folders : "하위 폴더"
+  folders |o--o{ files : "담김"
+  teams ||--o{ files : "파일"
+  files ||--|{ file_versions : "버전 기록"
+  files ||--o{ file_comments : "댓글"
+  users ||--o{ file_comments : "작성"
+  users ||--o{ file_versions : "올림"
+  file_versions ||--o| file_previews : "미리보기"
+  file_blobs ||--o{ file_blob_chunks : "내용 조각"
+  teams { bigint id PK }
+  users { bigint id PK }
+  folders {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint parent_id FK "상위 폴더 (folders.id, null 이면 최상위)"
+    varchar name "폴더 이름"
+    bigint created_by FK "만든 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  files {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    bigint folder_id FK "들어 있는 폴더 (folders.id, null 이면 최상위)"
+    varchar name "파일 이름"
+    bigint current_version_id FK "지금 버전 (file_versions.id)"
+    text ai_summary "AI 세 줄 요약"
+    jsonb ai_tags "AI 가 붙인 태그 (JSON 배열)"
+    bigint uploaded_by FK "처음 올린 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+    timestamptz deleted_at "휴지통에 넣은 시각 (30일 뒤 완전 삭제)"
+    varchar ai_status "AI 요약 상태: PENDING, RUNNING, DONE, FAILED, SKIPPED (null 이면 요청한 적 없음)"
+    bigint ai_version_id FK "AI 가 요약한 버전 (file_versions.id)"
+    int ai_attempts "AI 요약을 시도한 횟수"
+    varchar ai_error "AI 요약에 실패했거나 건너뛴 이유"
+    varchar ai_model "AI 요약에 쓴 모델"
+    timestamptz ai_started_at "AI 요약을 시작한 시각"
+    timestamptz ai_updated_at "AI 요약이 끝난 시각"
+  }
+  file_versions {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint file_id FK "파일 (files.id)"
+    int version_no "버전 번호 (1부터, 파일 안에서 중복 불가)"
+    varchar storage_key "저장 위치 (file_blobs.storage_key)"
+    bigint size_bytes "파일 크기 (바이트, 팀 사용 용량 계산)"
+    varchar mime_type "파일 종류 (image/png 등)"
+    bigint uploaded_by FK "이 버전을 올린 사람 (users.id)"
+    timestamptz created_at "만든 시각"
+  }
+  file_comments {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint file_id FK "파일 (files.id)"
+    bigint user_id FK "댓글 쓴 사람 (users.id)"
+    text content "댓글 내용"
+    timestamptz created_at "만든 시각"
+    timestamptz deleted_at "삭제한 시각 (null 이면 삭제 안 됨)"
+  }
+  file_previews {
+    bigint version_id PK, FK "파일 버전 (file_versions.id)"
+    varchar status "변환 상태: PENDING(바꾸는 중), READY(완료), FAILED(실패)"
+    varchar storage_key "변환된 PDF 저장 위치 (READY 일 때만)"
+    varchar error "실패 이유 (FAILED 일 때만)"
+    timestamptz created_at "만든 시각"
+    timestamptz updated_at "마지막으로 고친 시각"
+  }
+  file_blobs {
+    varchar storage_key PK "저장 위치 (file_versions.storage_key 등과 같은 값)"
+    bigint size_bytes "파일 크기 (바이트). 비어 있으면 아직 다 쓰지 않은 것"
+    timestamptz created_at "만든 시각"
+  }
+  file_blob_chunks {
+    varchar storage_key PK, FK "어느 파일의 조각인지 (file_blobs.storage_key)"
+    int chunk_no PK "조각 순서 (0 부터)"
+    bytea data "조각 내용"
+  }

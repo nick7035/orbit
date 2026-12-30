@@ -1,0 +1,59 @@
+# 비밀 값
+.env
+*.local
+
+# backend
+backend/target/
+# 팀 클라우드 업로드 파일 (orbit.storage.local-dir 기본값 ./data/uploads)
+backend/data/
+data/
+*.class
+*.log
+
+# frontend
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
+frontend/public/pdfjs/
+
+# desktop (Electron)
+desktop/node_modules/
+desktop/dist/
+
+# 에디터 / OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# DB 백업 (scripts/db-backup.sh). 회원 정보가 들어 있어서 git 에 올리지 않아요
+backups/
+
+# Git Bash 가 멈출 때 생기는 오류 기록
+*.stackdump
+
+# ai-server (파이썬)
+ai-server/.venv/
+__pycache__/
+
+# 로컬 AI 에이전트 스킬 / Impeccable 로컬 설정
+.agents/
+.impeccable/config.local.json
+# Claude 가 보낸 파일 (캡처 등)
+Claude outputs/
+
+# 개인용 AI 작업 규칙 (Claude Code 가 자동으로 읽어요)
+CLAUDE.local.md
+
+# 안드로이드 앱
+android/.gradle/
+android/build/
+android/dist/
+android/local.properties
+*.p12
+*.jks
+*.keystore
+*.apk
+*.idsig

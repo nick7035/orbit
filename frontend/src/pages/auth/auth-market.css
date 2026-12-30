@@ -1,0 +1,72 @@
+/* 마켓에서 온 로그인·가입·비밀번호 찾기 (AuthShell).
+   이 화면은 Orbit 쪽이라 마켓 스타일이 없어요. 값은 market/src/market-theme.css 의 라이트 색과 같아요. 그쪽을 바꾸면 여기도 바꿔요.
+   Orbit 을 다크로 쓰던 사람도 여기서는 라이트로 보여요 (저장된 설정은 건드리지 않아요) */
+.auth-shell.is-market {
+  --font-sans: 'Pretendard Variable', Pretendard, 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-display: var(--font-sans);
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-2: #eeede9;
+  --surface-3: #e3e1da;
+  --surface-hover: #f0efeb;
+  --surface-subtle: #f5f4ef;
+  --well: #f5f4ef;
+  --line: #e3e1da;
+  --line-strong: #cccac2;
+  --ink: #1d1d1b;
+  --ink-2: #43423e;
+  --muted: #706e68;
+  --muted-soft: #8f8c84;
+  --accent: #22221f;
+  --accent-hover: #403f3b;
+  --accent-ink: #b83b18;
+  --accent-soft: #ffede5;
+  --accent-ring: #ff582e4d;
+  --good: #1f8a5b;
+  --good-soft: #e7f4ed;
+  --bad: #cf2433;
+  --bad-soft: #ffebee;
+  --shadow-sheet: none;
+  --shadow-card: none;
+  color-scheme: light;
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.is-market :is(h1, input, button) { font-family: inherit; }
+
+/* 위 줄: 마켓 위 막대와 같은 높이와 선 */
+.is-market .auth-top { height: 72px; padding-inline: 32px; border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) { .is-market .auth-top { height: 60px; padding-inline: 16px; } }
+
+/* 카드: 그림자 대신 얇은 선 */
+.is-market .auth-card { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+.is-market .auth-head h1 { color: var(--ink); font-size: 26px; letter-spacing: -.04em; }
+.is-market .auth-head p { font-size: 15px; }
+
+/* 로그인 · 회원가입: 마켓의 맡길래요 · 일할래요 와 같은 모양 (고른 쪽이 먹색) */
+.is-market .auth-tabs { border-radius: 10px; }
+.is-market .auth-tab { min-height: 38px; border-radius: 8px; font-size: 14px; }
+.is-market .auth-tab.is-on { background: var(--ink); color: var(--bg); }
+
+/* 입력칸: 44px, 얇은 선, 초점이면 먹색 선과 주황 빛 */
+.is-market .form :is(input[type='email'], input[type='password'], input[type='text']) {
+  min-height: 44px; border: 0; border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.is-market .form :is(input[type='email'], input[type='password'], input[type='text']):hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--muted-soft); }
+.is-market .form :is(input[type='email'], input[type='password'], input[type='text']):focus { outline: 0; box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 4px var(--accent-ring); }
+.is-market input[type='checkbox'] { accent-color: var(--accent); }
+.is-market .hint a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 버튼: 둥근 먹색 */
+.is-market :is(.btn, .social-btn) { border-radius: 99px; }
+.is-market .btn-primary { background: var(--accent); color: #fff; box-shadow: none; }
+.is-market .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.is-market .btn-secondary { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.is-market .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); }
+.is-market .auth-submit { min-height: 46px; font-size: 15px; }
+.is-market .social-btn { min-height: 46px; }
+.auth-shell.is-market .social-btn.social-github { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* Orbit 을 다크로 쓰던 사람: 화면 바깥(스크롤 막대, 끝까지 당겼을 때 보이는 바탕)과 안 고른 체크 상자도 라이트로 */
+:root:has(.auth-shell.is-market) { --bg: #faf9f6; --line-strong: #cccac2; --muted-soft: #8f8c84; background: var(--bg); color-scheme: light; }
+:root[data-theme='dark'] .auth-shell.is-market input[type='checkbox']:not(:checked):not(:indeterminate) { border: 1px solid #767676; background: var(--surface); }

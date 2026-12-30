@@ -1,0 +1,127 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbit ERD 초안</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky domain index on wide screens, single column of diagram panels; diagrams sit on a fixed paper panel so they read in both themes */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #ffffff;
+  --fg: #16181d;
+  --muted: #5b6270;
+  --line: #dfe2e8;
+  --accent: #2f5bd3;
+  --accent-soft: #e8eefc;
+  --later: #8a6d1f;
+  --later-soft: #fbf3dc;
+  --font-body: "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --surface: #1a1d24; --paper: #f4f5f7; --fg: #e8eaef; --muted: #9aa1ae;
+    --line: #2c313b; --accent: #8aa8ff; --accent-soft: #1f2a47; --later: #e2c271; --later-soft: #3a3018;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --surface: #1a1d24; --paper: #f4f5f7; --fg: #e8eaef; --muted: #9aa1ae;
+  --line: #2c313b; --accent: #8aa8ff; --accent-soft: #1f2a47; --later: #e2c271; --later-soft: #3a3018;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } nav.toc { position: static !important; } }
+header { grid-column: 1 / -1; display: grid; gap: 8px; }
+h1 { font-size: 28px; font-weight: 700; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 70ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }
+.chip.later { background: var(--later-soft); color: var(--later); }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: grid; gap: 2px; }
+nav.toc .label { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+nav.toc a { display: flex; justify-content: space-between; gap: 8px; color: var(--fg); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--surface); outline: none; }
+nav.toc a:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+nav.toc a span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+main { display: grid; gap: 40px; min-width: 0; }
+section { display: grid; gap: 12px; min-width: 0; scroll-margin-top: 16px; }
+section h2 { font-size: 19px; margin: 0; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+section h2 .n { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-weight: 500; }
+section p { margin: 0; color: var(--muted); max-width: 72ch; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; padding: 16px; }
+.panel pre.mermaid { margin: 0; background: transparent; color: #16181d; font-family: var(--font-body); min-width: max-content; display: flex; justify-content: center; }
+.rules { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 8px; }
+.rules h2 { font-size: 16px; margin: 0; }
+.rules ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend code { background: transparent; color: var(--fg); padding: 0; }
+table.tables { border-collapse: collapse; font-size: 13.5px; width: 100%; max-width: 760px; }
+table.tables th, table.tables td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.tables th { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.04em; }
+table.tables td:first-child { white-space: nowrap; width: 1%; }
+.panel .mermaid-error { color: #b42318; font-family: var(--font-mono); font-size: 13px; white-space: pre-wrap; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Orbit ERD 초안</h1>
+    <p class="sub">기획서와 역할분담을 기준으로 만든 전체 테이블 구조예요. 처음에 다 만들어 두고, 각자 개발하면서 Flyway 파일을 추가해 고쳐 나가요. 다른 영역의 테이블은 <code>id</code>만 적은 작은 상자로 표시했어요.</p>
+    <div class="meta">
+      <span class="chip">테이블 __TOTAL__개</span>
+      <span class="chip">PostgreSQL 18 · Flyway</span>
+      <span class="chip later">⑩ 외주·마켓은 2단계</span>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="영역 목록">
+    <div class="label">영역</div>
+    __TOC__
+  </nav>
+
+  <main>
+    <div class="rules">
+      <h2>공통 규칙</h2>
+      <ul>
+        <li>PK는 <code>bigint generated always as identity</code>, 시간은 모두 <code>timestamptz</code></li>
+        <li>상태 값은 enum 대신 <code>varchar</code> + <code>check</code> (JPA와 맞추기 쉽고 값 추가가 편해요)</li>
+        <li>팀을 지우면 팀 데이터도 함께 지워져요 (<code>on delete cascade</code>). 휴지통·메시지 삭제는 <code>deleted_at</code>으로 표시만 해요</li>
+        <li><code>document_chunks.embedding</code>은 pgvector가 필요해서 DB 이미지를 <code>pgvector/pgvector:pg18-trixie</code>로 바꿨어요 (postgres:18과 같은 OS)</li>
+        <li>컬럼 옆 설명은 DB 주석(<code>V12__comments.sql</code>)과 같아요. 원본은 <code>docs/erd/comments.txt</code>이고 <code>python docs/erd/generate.py</code>로 다시 만들어요</li>
+      </ul>
+      <div class="legend"><span><code>PK</code> 기본 키</span><span><code>FK</code> 다른 테이블 참조</span><span><code>UK</code> 중복 불가</span><span><code>||--o{</code> 1 : 여러 개</span><span><code>|o--o{</code> 없거나 1 : 여러 개</span></div>
+    </div>
+    __SECTIONS__
+  </main>
+</div>
+
+<!-- 파일을 직접 열어도 그림이 보이게 mermaid 를 불러와요 (인터넷 연결 필요) -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+  (function () {
+    if (!window.mermaid) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'neutral',
+      securityLevel: 'loose',
+      fontFamily: '"IBM Plex Sans KR", "Malgun Gothic", sans-serif',
+      er: { useMaxWidth: false },
+      flowchart: { useMaxWidth: false },
+    });
+    var run = function () {
+      var nodes = document.querySelectorAll('pre.mermaid:not([data-processed])');
+      if (nodes.length) window.mermaid.run({ nodes: nodes, suppressErrors: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+    else run();
+  })();
+</script>

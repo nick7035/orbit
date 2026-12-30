@@ -1,0 +1,120 @@
+/* 질문에 답하며 일 맡기기 (RequestChat.jsx) */
+/* 왼쪽은 질문(760px), 오른쪽 빈 곳은 저장하기·다시 쓰기. 다 답하면 정리한 글이 전체 너비를 써요 */
+.rc { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 1fr); column-gap: 48px; }
+.rc > * { grid-column: 1; min-width: 0; }
+.rc.is-done { grid-template-columns: minmax(0, 1fr); }
+.rc-log { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; align-content: start; }
+.rc.is-done .rc-turn:not(.rc-final) { width: 100%; max-width: 760px; }
+.rc > .rc-side { grid-column: 2; grid-row: 1 / span 3; }
+.rc-follow { width: 200px; animation: rc-fade .3s ease-out; transition: transform .6s cubic-bezier(.22, .8, .24, 1); }
+.rc-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rc-acts .btn { gap: 7px; }
+.rc-acts .btn.is-saved { color: var(--good); }
+.rc-saved { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; word-break: keep-all; }
+.rc-saved:empty { display: none; }
+.rc-follow .rc-acts { flex-direction: column-reverse; }
+.rc-follow .rc-acts .btn { width: 100%; min-height: 44px; }
+.rc-follow .rc-saved { order: -1; text-align: center; }
+.rc-turn { display: grid; gap: 12px; animation: rc-in .28s cubic-bezier(.2, .8, .2, 1); }
+.rc-ask { justify-self: start; max-width: 100%; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; letter-spacing: -.02em; word-break: keep-all; }
+.rc-count { margin-left: 10px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.rc-polish { justify-self: start; gap: 6px; }
+.rc-ask.is-writing { color: var(--muted); font-weight: 600; animation: rc-wait 1.4s ease-in-out infinite alternate; }
+.rc-reply { display: grid; gap: 12px; }
+/* 내 답: 오른쪽 말풍선. 누르면 그 질문에 다시 답해요 */
+.rc .rc-mine {
+  justify-self: end; display: flex; align-items: flex-start; gap: 8px; max-width: min(100%, 560px); height: auto; min-height: 44px; padding: 11px 16px;
+  border-radius: 18px 18px 4px 18px; background: var(--ink); box-shadow: none; color: var(--bg); font-size: 15px; font-weight: 550; line-height: 1.5; text-align: left; white-space: normal;
+}
+.rc .rc-mine:hover:not(:disabled) { background: var(--ink); color: var(--bg); opacity: .88; }
+.rc-mine > span:first-child { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.rc-mine svg { flex: none; margin-top: 4px; opacity: .6; }
+.rc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rc .rc-chips button {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border-radius: 99px;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font-size: 15px; font-weight: 550;
+}
+.rc .rc-chips button:hover { background: var(--surface-2); color: var(--ink); }
+.rc .rc-chips button.is-on, .rc .rc-chips button.is-on:hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent-ink); }
+.rc :is(button, input, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rc-text { display: grid; gap: 10px; }
+.rc-text textarea { width: 100%; font-size: 15.5px; line-height: 1.6; }
+.rc-text .btn, .rc-next { justify-self: end; min-width: 96px; }
+.rc-line { display: flex; gap: 8px; max-width: 420px; }
+.rc-line input { flex: 1; min-width: 0; }
+.rc-line .btn { flex: none; }
+.rc-note { margin: 0; color: var(--muted); font-size: 13px; }
+.rc-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 32px; }
+.rc .rc-write { height: auto; min-height: 40px; padding: 0; background: none; box-shadow: none; color: var(--muted); font-size: 14px; font-weight: 550; text-decoration: underline; text-underline-offset: 3px; }
+.rc .rc-write:hover { background: none; color: var(--ink); }
+/* 다 답한 뒤 정리한 글: 의뢰 상세처럼 왼쪽 글, 오른쪽 조건 */
+.rc-final { gap: 16px; }
+.rc-final-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.rc-sheet { display: grid; grid-template-columns: minmax(0, 1fr) 340px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); overflow: hidden; }
+.rc-paper { display: grid; align-content: start; gap: 20px; padding: 32px 36px; }
+.rc-cat { justify-self: start; padding: 4px 10px; border-radius: 4px; background: color-mix(in srgb, var(--c1) 12%, var(--surface)); color: var(--c2); font-size: 12.5px; font-weight: 650; }
+.rc-edit { display: grid; gap: 4px; cursor: text; }
+.rc-edit > span { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 550; }
+.rc-edit svg { opacity: .55; }
+.rc .rc-edit textarea {
+  width: calc(100% + 24px); min-height: 0; margin: 0 -12px; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; box-shadow: none; resize: none; field-sizing: content;
+  color: var(--ink); font-size: 16px; font-weight: 450; line-height: 1.75; overflow-wrap: anywhere; transition: background-color .15s;
+}
+.rc .rc-edit:not(.is-title) textarea { min-height: 180px; max-height: 560px; }
+.rc .rc-edit.is-title textarea { font-size: 25px; font-weight: 700; line-height: 1.4; letter-spacing: -.035em; }
+.rc .rc-edit textarea:hover { background: var(--surface-subtle); }
+.rc .rc-edit textarea:focus { background: var(--surface-subtle); outline: 0; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.rc-files { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+.rc-files p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.rc-files b { margin-right: 8px; color: var(--ink); font-size: 14.5px; font-weight: 650; }
+.rc-terms { padding: 32px 30px; border-left: 1px solid var(--line); background: var(--surface-subtle); }
+.rc-terms > p { margin: 0 0 4px; color: var(--muted); font-size: 14px; }
+.rc-terms > strong { display: block; font-size: 25px; font-weight: 700; line-height: 1.35; letter-spacing: -.04em; word-break: keep-all; }
+.rc-terms dl { margin: 20px 0 0; border-top: 1px solid var(--line-strong); }
+.rc-terms dl > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; line-height: 1.5; }
+.rc-terms dl > div:last-child { border-bottom: 0; }
+.rc-terms dt { color: var(--muted); }
+.rc-terms dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; word-break: keep-all; }
+.rc-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 16px 24px 16px 36px; border-top: 1px solid var(--line); }
+.rc-foot .btn { min-height: 46px; padding: 0 20px; font-size: 15px; }
+.rc-foot .btn-primary { padding: 0 28px; }
+.rc-foot .rc-acts { flex: 1; justify-content: flex-end; align-items: center; }
+.rc-foot .rc-saved { order: -1; }
+@keyframes rc-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rc-fade { from { opacity: 0; } }
+@keyframes rc-wait { from { opacity: 1; } to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .rc-turn, .rc-ask.is-writing, .rc-follow { animation: none; } .rc-follow { transition: none; } }
+/* 옆에 자리가 없으면 버튼은 질문 아래에 가로로 */
+@media (max-width: 1080px) {
+  .rc { grid-template-columns: minmax(0, 1fr); }
+  .rc > .rc-side { grid-column: 1; grid-row: auto; max-width: 760px; margin-top: 28px; }
+  .rc-follow { width: auto; transform: none !important; }
+  .rc-follow .rc-acts { flex-direction: row; }
+  .rc-follow .rc-acts .btn { width: auto; }
+  .rc-follow .rc-saved { order: 0; width: 100%; text-align: left; }
+}
+@media (max-width: 900px) {
+  .rc-sheet { grid-template-columns: minmax(0, 1fr); }
+  .rc-paper, .rc-terms { padding: 24px 20px; }
+  .rc-terms { border-top: 1px solid var(--line); border-left: 0; }
+  .rc-foot { flex-wrap: wrap; padding: 16px 20px; }
+  .rc-foot .rc-write { order: 3; margin: 0 auto; }
+  .rc-foot .rc-acts { flex: 1 1 100%; }
+  .rc-foot .rc-acts .btn, .rc-foot > .btn { flex: 1; }
+  .rc-foot .rc-saved { width: 100%; }
+}
+@media (max-width: 480px) { .rc-ask { font-size: 17px; } .rc .rc-edit.is-title textarea { font-size: 21px; } }
+/* 임시 저장 안내 한 줄 (RequestFormPage) */
+.rq-draft { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 28px; margin: 0 0 18px; color: var(--muted); font-size: 13.5px; }
+.rq-draft button { height: auto; min-height: 28px; padding: 0; background: none; box-shadow: none; color: var(--ink); font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.rq-draft button:hover { background: none; }
+/* 양식의 자세한 질문 (BriefFields.jsx) */
+.rb-fields { display: grid; gap: 20px; }
+.rb-fields .rb-own { max-width: 420px; }
+/* 한눈에 보기 표 (의뢰 상세) */
+.rq-brief { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; }
+.dt .rq-brief + .dt-text { margin-top: 28px; }
+.rq-brief > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.5; }
+.rq-brief dt { color: var(--muted); }
+.rq-brief dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .rq-brief { grid-template-columns: minmax(0, 1fr); } }

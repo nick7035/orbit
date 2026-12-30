@@ -1,0 +1,49 @@
+erDiagram
+  teams ||--o{ sprints : "스프린트"
+  teams ||--o{ task_columns : "보드 열"
+  teams ||--o{ tasks : "할 일"
+  sprints |o--o{ tasks : "포함"
+  task_columns ||--o{ tasks : "현재 열"
+  users |o--o{ tasks : "담당자"
+  tasks ||--o{ task_files : "연결"
+  files ||--o{ task_files : "연결된 파일"
+  teams { bigint id PK }
+  users { bigint id PK }
+  files { bigint id PK }
+  sprints {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    int number "몇 주차인지 (1주차 = 1, 팀 안에서 중복 불가)"
+    date start_date "시작일"
+    date end_date "종료일"
+  }
+  task_columns {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    varchar name "칸 이름 (템플릿마다 다름)"
+    int position "화면 표시 순서 (작을수록 위)"
+    boolean is_done "완료 칸인지 (이 칸으로 옮기면 완료 처리)"
+  }
+  tasks {
+    bigint id PK "기본 키 (자동 증가)"
+    bigint team_id FK "팀 (teams.id)"
+    int number "카드 번호 #1, #2 (팀 안에서 중복 불가)"
+    bigint sprint_id FK "속한 스프린트 (sprints.id, 없으면 null)"
+    bigint column_id FK "지금 있는 보드 칸 (task_columns.id)"
+    varchar title "제목"
+    text description "내용"
+    varchar tag "분야 태그 (기획, 디자인, 백엔드 등)"
+    bigint assignee_id FK "담당자 (users.id)"
+    timestamptz due_at "마감 시각"
+    int position "칸 안에서의 순서"
+    boolean review_requested "리뷰 요청 여부"
+    bigint reviewer_id FK "리뷰어 (users.id)"
+    bigint created_by FK "만든 사람 (users.id)"
+    timestamptz completed_at "완료한 시각 (null 이면 미완료)"
+    timestamptz created_at "만든 시각"
+    timestamptz updated_at "마지막으로 고친 시각"
+  }
+  task_files {
+    bigint task_id PK, FK "할 일 카드 (tasks.id)"
+    bigint file_id PK, FK "파일 (files.id)"
+  }

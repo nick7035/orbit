@@ -1,0 +1,41 @@
+/* 입력·확인 창: 틀은 공통 .modal, 여기는 겹침 순서와 안쪽 내용만 */
+.ask-layer .modal-backdrop { z-index: 100; animation: ask-fade 0.14s ease-out; }
+.ask-layer .modal { animation: ask-pop var(--dur-soft) var(--ease-soft); }
+.ask-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+  white-space: pre-line;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.ask-field { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ask-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.ask-count { font-weight: 500; color: var(--muted-soft); }
+.ask-count.is-over { color: var(--bad); }
+.ask-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1.5px solid transparent;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  outline: none;
+}
+.ask-input::placeholder { color: var(--muted-soft); font-weight: 400; }
+.ask-input:hover { background: var(--surface-hover); }
+.ask-input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+.ask-hint { font-size: 12px; color: var(--muted); }
+
+@keyframes ask-fade { from { opacity: 0; } }
+@keyframes ask-pop { from { opacity: 0; translate: 0 10px; scale: 0.97; } }
+@media (prefers-reduced-motion: reduce) {
+  .ask-layer .modal-backdrop, .ask-layer .modal { animation: none; }
+}

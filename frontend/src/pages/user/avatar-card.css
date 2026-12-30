@@ -1,0 +1,54 @@
+/* 내 정보: 프로필 사진 카드 */
+.avatar-card-main {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.avatar-card-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.avatar-card-label { margin: 18px 0 8px; font-size: 13.5px; color: var(--muted); }
+
+.avatar-presets { display: flex; gap: 10px; flex-wrap: wrap; }
+/* 버튼 기본 모양(파란 배경·여백)을 지우고 그림만 보이게 */
+.avatar-preset,
+.avatar-preset:hover:not(:disabled) {
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  line-height: 0;
+}
+.avatar-preset { position: relative; }
+.avatar-preset img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: block;
+}
+/* 1px 테두리는 그림 위에 따로 그려서, 선택 링(바깥 box-shadow)과 겹치지 않아요 */
+.avatar-preset::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+.avatar-preset:hover:not(:disabled) img { opacity: 0.85; }
+.avatar-preset.is-on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.avatar-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* 고른 사진은 [저장]을 눌러야 적용돼요 */
+.avatar-card-save {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.avatar-card-save .hint { margin: 0 auto 0 0; }

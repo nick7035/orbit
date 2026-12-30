@@ -1,0 +1,176 @@
+/* 채팅 AI 요약 창 — 팀 대화 채팅방(chat.css 의 .msg / .msg-bubble)과 같은 글씨·말풍선.
+   "AI" 프로필 옆에 말풍선이 차례로 쌓여요 */
+.ai-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(68vh, 620px);
+  overflow-y: auto;
+  margin: -4px -6px;
+  padding: 4px 6px 8px;
+}
+
+.ai-empty {
+  padding: 6px 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-empty strong { font-size: 14.5px; }
+.ai-empty p { margin: 0; max-width: 48ch; }
+
+/* 날짜 줄 (채팅방의 .day-sep 과 같아요) */
+.ai-day {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ai-day::before, .ai-day::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* 메시지 한 개 = 프로필 + 이름·시각 + 말풍선들 */
+.ai-msg { display: flex; gap: 10px; }
+.ai-msg-gutter { flex: none; width: 34px; display: flex; justify-content: center; align-items: flex-start; }
+.ai-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.ai-msg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.ai-msg-meta { display: flex; align-items: baseline; gap: 8px; margin: 0 0 2px 4px; }
+.ai-msg-meta b { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.ai-msg-meta time { font-size: 11.5px; color: var(--muted-soft); }
+
+/* 말풍선 (.msg-bubble 과 같은 값) */
+.ai-bubble {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 15px;
+  max-width: min(560px, 92%);
+  min-width: 0;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.ai-msg-body > .ai-bubble:first-of-type { border-top-left-radius: 6px; }
+.ai-bubble.is-card { width: min(560px, 92%); }
+.ai-bubble-title {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ai-bubble-title svg { color: var(--accent); }
+.ai-bubble-title.is-good svg { color: var(--good); }
+.ai-bubble-title.is-warn svg { color: var(--warn); }
+.ai-bubble-title > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ai-bubble-hint { margin: -2px 0 8px; font-size: 12px; color: var(--muted); }
+
+/* 줄 목록: 채팅 글처럼, 앞에 작은 점 */
+.ai-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.ai-lines > li { position: relative; padding-left: 13px; }
+.ai-lines > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--muted-soft);
+}
+
+.ai-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.ai-who svg { color: var(--muted-soft); }
+.ai-summary .mention {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 1px 5px;
+  font-weight: 600;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  margin-left: 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  vertical-align: 1px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ai-badge.accent { background: var(--accent-soft); box-shadow: none; color: var(--accent-ink); }
+.ai-badge.good { background: var(--good-soft); box-shadow: none; color: var(--good); margin-left: 0; }
+
+/* 할 일 제안: 테두리 한 장 + 줄마다 머리카락 선 */
+.ai-suggestions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 11px;
+  background: var(--card-elevated);
+  overflow: hidden;
+}
+.ai-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px;
+}
+.ai-suggestion + .ai-suggestion { border-top: 1px solid var(--line); }
+.ai-suggestion-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ai-suggestion-main strong { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.ai-suggestion.rejected .ai-suggestion-main strong { color: var(--muted); font-weight: 500; }
+.ai-suggestion-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+.ai-suggestion-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.ai-suggestion-meta svg { color: var(--muted-soft); }
+.ai-reason { font-size: 12.5px; color: var(--muted-soft); }
+.ai-reason.bad { color: var(--bad); }
+
+.ai-suggestion-actions { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+.ai-add {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ai-add:hover:not(:disabled) { background: var(--surface-2); }
+.ai-link { font-size: 12.5px; font-weight: 600; margin-left: 6px; }
+
+.ai-notice { margin-right: auto; font-size: 12.5px; color: var(--muted); }
+.ai-notice.bad { color: var(--bad); }
+
+@media (max-width: 720px) {
+  .ai-suggestion { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ai-suggestion-actions { justify-content: flex-end; }
+}

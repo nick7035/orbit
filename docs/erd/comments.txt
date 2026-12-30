@@ -1,0 +1,498 @@
+# 테이블·컬럼 설명 (한 곳에서 관리)
+# 형식:  @테이블이름 테이블 설명   다음 줄부터  컬럼이름 컬럼 설명
+# 이 파일로 V12__comments.sql(DB 주석), ERD, sql/ 문서를 만들어요.
+# 비어 있는 공통 컬럼(id, created_at 등)은 아래 @default 설명을 써요.
+
+@default
+id 기본 키 (자동 증가)
+team_id 팀 (teams.id)
+user_id 회원 (users.id)
+created_by 만든 사람 (users.id)
+created_at 만든 시각
+updated_at 마지막으로 고친 시각
+deleted_at 삭제한 시각 (null 이면 삭제 안 됨)
+position 화면 표시 순서 (작을수록 위)
+model 결과를 만든 AI 모델 이름
+
+# ── ① 회원·팀 ─────────────────────────────
+@users 회원
+email 로그인 이메일 (중복 불가)
+password_hash 비밀번호 해시 (BCrypt 등). 소셜 로그인만 쓰면 null
+name 이름 (화면에 보이는 이름)
+nickname 닉네임 (화면에 보여 줄 별명, 없으면 name 을 보여 줌)
+avatar_url 프로필 사진 주소
+dnd_start 방해 금지 시작 시각
+dnd_end 방해 금지 끝 시각
+dnd_allow_mention 방해 금지 중에도 멘션 알림은 받을지
+dnd_days 방해 금지 요일 (월=1 화=2 수=4 목=8 금=16 토=32 일=64 의 합, 127 = 매일)
+
+@user_oauth_accounts 소셜 로그인 연결 (구글·GitHub)
+login GitHub 아이디
+avatar_url 제공자 프로필 사진 주소
+scopes 받은 권한 (repo, read:user)
+provider 로그인 제공자: GOOGLE, GITHUB
+provider_user_id 제공자 쪽 회원 번호 (provider 와 묶어 중복 불가)
+access_token_enc 제공자 접근 토큰 (암호화해서 저장, GitHub 연동용)
+
+@teams 팀 (프로젝트 하나 = 팀 하나)
+name 팀 이름
+project_name 프로젝트 이름
+intro 한 줄 소개
+slug 가입 주소 /join/{slug}, 정하지 않으면 랜덤 10자
+image_url 팀 이미지 주소 (없으면 팀 이름 첫 글자로 기본 이미지)
+template 시작 템플릿: STUDY(조별 과제), DEV(개발 프로젝트), CONTEST(공모전), BLANK(빈 템플릿)
+final_deadline 최종 마감일
+sprint_length_days 스프린트 길이 (일, 기본 7)
+features 팀 기능 설정 (JSON). menus: 사이드바 메뉴 순서와 켜기·끄기, aiFileSummary: 자료 자동 요약
+next_task_number 다음 할 일 카드 번호 (#번호 발급용)
+created_by 팀을 만든 사람 = 처음 리더 (users.id)
+
+@team_members 팀원 (누가 어느 팀에 속하는지)
+role 역할: LEADER(팀장), MANAGER(관리자), MEMBER(팀원)
+hidden_menus 나에게만 숨긴 사이드바 메뉴 키 (JSON 배열)
+joined_at 팀에 들어온 시각
+
+@team_member_logs 팀원 변동 기록 (가입·내보내기·나가기·역할 변경·팀장 넘기기)
+action 종류: JOINED(가입), KICKED(내보냄), LEFT(스스로 나감), ROLE_CHANGED(역할 변경), LEADER_TRANSFERRED(팀장 넘김)
+target_id 대상 팀원 (users.id)
+actor_id 한 사람 (users.id, 스스로 나가면 대상과 같음)
+from_role 이전 역할 (역할이 바뀐 경우)
+to_role 새 역할 (역할이 바뀐 경우)
+created_at 기록한 시각
+
+@team_invites 팀 초대 링크 (V25 부터 안 씀)
+token 초대 코드 (링크에 들어가는 랜덤 문자열, 중복 불가)
+created_by 초대 링크를 만든 사람 (users.id)
+expires_at 만료 시각 (null 이면 무제한)
+max_uses 최대 사용 횟수 (null 이면 무제한)
+use_count 이 링크로 가입 신청한 횟수
+
+@team_join_requests 팀 가입 신청
+user_id 신청한 회원 (users.id)
+invite_id 예전 초대 링크 기록 (team_invites.id, V25 부터는 null)
+inviter_id 예전 초대 링크로 초대한 사람 (users.id, V25 부터는 null)
+status 상태: PENDING(대기), APPROVED(수락), REJECTED(거절)
+reviewed_by 수락·거절한 사람 (users.id)
+reviewed_at 수락·거절한 시각
+
+@templates 프로젝트 템플릿 (조별 과제, 개발 프로젝트, 공모전, 빈 템플릿)
+default_menus 이 템플릿으로 팀을 만들 때 켜지는 사이드바 메뉴 키 (JSON 배열, 순서대로)
+code 템플릿 코드: STUDY, DEV, CONTEST, BLANK (teams.template 에 들어가는 값, 중복 불가)
+name 화면에 보이는 템플릿 이름
+description 템플릿 설명
+sort_order 목록 순서 (작을수록 앞)
+
+@template_columns 템플릿의 기본 보드 칸 (팀을 만들 때 task_columns 로 복사)
+template_id 템플릿 (templates.id)
+name 칸 이름 (할 일·진행 중·완료 등)
+position 칸 순서 (1부터)
+is_done 완료 칸인지 (이 칸으로 옮기면 완료)
+
+# ── ② 할 일 보드 ─────────────────────────────
+@sprints 스프린트 (주차)
+number 몇 주차인지 (1주차 = 1, 팀 안에서 중복 불가)
+start_date 시작일
+end_date 종료일
+
+@task_columns 할 일 보드의 칸 (할 일·진행 중·완료 등)
+name 칸 이름 (템플릿마다 다름)
+is_done 완료 칸인지 (이 칸으로 옮기면 완료 처리)
+
+@tasks 할 일 카드
+number 카드 번호 #1, #2 (팀 안에서 중복 불가)
+sprint_id 속한 스프린트 (sprints.id, 없으면 null)
+column_id 지금 있는 보드 칸 (task_columns.id)
+title 제목
+description 내용
+tag 분야 태그 (기획, 디자인, 백엔드 등)
+assignee_id 담당자 (users.id)
+due_at 마감 시각
+position 칸 안에서의 순서
+review_requested 리뷰 요청 여부
+reviewer_id 리뷰어 (users.id)
+completed_at 완료한 시각 (null 이면 미완료)
+
+# ── ③ 채팅·투표 ─────────────────────────────
+@chat_rooms 채팅방
+type 방 종류: TEAM(팀 채팅), MEETING(회의 중 채팅), CODE(편집기 옆 채팅)
+name 방 이름
+
+@chat_messages 채팅 메시지
+room_id 채팅방 (chat_rooms.id)
+sender_id 보낸 사람 (users.id). 시스템 메시지는 null
+type 메시지 종류: TEXT, SYSTEM, FILE, VOTE, COMMIT, AI
+content 메시지 내용
+ref_type 연결된 대상 종류 (FILE, VOTE, COMMIT 등)
+ref_id 연결된 대상의 id
+edited_at 수정한 시각
+
+@message_mentions 메시지 멘션 (@이름)
+message_id 메시지 (chat_messages.id)
+user_id 멘션된 회원 (users.id)
+
+@chat_read_status 채팅방별로 어디까지 읽었는지
+room_id 채팅방 (chat_rooms.id)
+last_read_message_id 마지막으로 읽은 메시지 (chat_messages.id)
+updated_at 마지막으로 읽은 시각
+
+@votes 투표 (채팅 안에서 만듦)
+message_id 투표 카드가 담긴 메시지 (chat_messages.id, 중복 불가)
+title 투표 제목
+multiple 복수 선택 가능 여부
+anonymous 익명 투표 여부
+closes_at 마감 시각 (null 이면 마감 없음)
+
+@vote_options 투표 선택지
+vote_id 투표 (votes.id)
+label 선택지 내용
+
+@vote_responses 투표 응답 (누가 무엇을 골랐는지)
+option_id 고른 선택지 (vote_options.id)
+user_id 투표한 회원 (users.id)
+vote_id 투표 (votes.id, 집계·단일 선택 확인용)
+voted_at 투표한 시각
+
+# ── ④ 팀 클라우드 ─────────────────────────────
+@folders 팀 클라우드 폴더
+parent_id 상위 폴더 (folders.id, null 이면 최상위)
+name 폴더 이름
+
+@files 팀 클라우드 파일
+ai_status AI 요약 상태: PENDING, RUNNING, DONE, FAILED, SKIPPED (null 이면 요청한 적 없음)
+ai_version_id AI 가 요약한 버전 (file_versions.id)
+ai_attempts AI 요약을 시도한 횟수
+ai_error AI 요약에 실패했거나 건너뛴 이유
+ai_model AI 요약에 쓴 모델
+ai_started_at AI 요약을 시작한 시각
+ai_updated_at AI 요약이 끝난 시각
+folder_id 들어 있는 폴더 (folders.id, null 이면 최상위)
+name 파일 이름
+current_version_id 지금 버전 (file_versions.id)
+ai_summary AI 세 줄 요약
+ai_tags AI 가 붙인 태그 (JSON 배열)
+uploaded_by 처음 올린 사람 (users.id)
+deleted_at 휴지통에 넣은 시각 (30일 뒤 완전 삭제)
+
+@file_versions 파일 버전 기록
+file_id 파일 (files.id)
+version_no 버전 번호 (1부터, 파일 안에서 중복 불가)
+storage_key 저장 위치 (file_blobs.storage_key)
+size_bytes 파일 크기 (바이트, 팀 사용 용량 계산)
+mime_type 파일 종류 (image/png 등)
+uploaded_by 이 버전을 올린 사람 (users.id)
+
+@file_comments 파일 댓글
+file_id 파일 (files.id)
+user_id 댓글 쓴 사람 (users.id)
+content 댓글 내용
+
+@task_files 할 일 카드와 파일 연결
+task_id 할 일 카드 (tasks.id)
+file_id 파일 (files.id)
+
+# ── ⑤ 알림·모바일 ─────────────────────────────
+@notifications 알림 (알림 센터)
+user_id 알림 받는 회원 (users.id)
+type 알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING
+title 알림 제목
+body 알림 내용
+link_url 누르면 이동할 화면 주소
+read_at 읽은 시각 (null 이면 안 읽음)
+silent 방해 금지 중에 만들어진 알림 (목록에만 남기고 화면에 바로 띄우지 않음)
+
+@notification_settings 알림 종류별 받을 채널 (행이 없으면 기본값)
+type 알림 종류: MENTION, TASK, COMMIT, FILE, DEADLINE, MEETING
+site 사이트 알림 받기
+email 이메일 알림 받기
+push 휴대폰 푸시 받기
+
+@push_subscriptions 휴대폰 웹 푸시 구독
+user_id 마지막으로 켠 회원 (users.id)
+endpoint 푸시를 받는 주소
+p256dh 기기의 P-256 공개 열쇠
+auth 기기의 인증 비밀값
+server_key 등록 당시 서버 공개 열쇠
+token_version 등록에 쓴 로그인 버전
+expires_at 등록에 쓴 로그인 만료 시각
+updated_at 마지막 등록 시각
+last_success_at 마지막 전송 성공 시각
+
+@push_tokens 휴대폰 푸시 토큰 (기기마다 하나)
+token 기기 푸시 토큰 (중복 불가)
+platform 기기 종류: ANDROID, IOS
+last_used_at 마지막으로 푸시를 보낸 시각
+
+@deadline_alerts_sent 마감 알림 보낸 기록 (같은 알림 두 번 방지)
+task_id 할 일 카드 (tasks.id)
+user_id 알림 받은 회원 (users.id)
+kind 알림 시점: D1(하루 전), DDAY(당일)
+sent_at 보낸 시각
+
+# ── ⑥ GitHub·실시간 코딩 ─────────────────────────────
+@github_repos 팀에 연결된 GitHub 저장소 (팀당 여러 개)
+team_id 팀 (teams.id)
+sort_order 목록 순서 (작을수록 앞)
+protected_branches 바로 커밋할 수 없는 브랜치 이름 (쉼표 구분, null 이면 기본 브랜치와 develop)
+owner 저장소 주인 (GitHub 계정·조직 이름)
+name 저장소 이름
+default_branch 기본 브랜치
+connected_by 연결한 사람 = 리더 (users.id)
+last_synced_at 마지막으로 커밋을 불러온 시각
+
+@github_commits GitHub 커밋
+committed_by Orbit 에서 커밋을 올린 사람 (users.id)
+repo_id 저장소 (github_repos.id)
+sha 커밋 해시 (저장소 안에서 중복 불가)
+message 커밋 메시지
+author_user_id 작성자 (users.id, Orbit 회원과 매칭될 때만)
+author_name GitHub 작성자 이름
+branch 브랜치
+committed_at 커밋한 시각
+
+@commit_coauthors 커밋 공동 작성자 (함께 편집한 팀원)
+commit_id 커밋 (github_commits.id)
+user_id 공동 작성자 (users.id)
+edited_lines 편집한 줄 수
+
+@commit_tasks 커밋과 할 일 카드 연결 (커밋 메시지의 #번호)
+commit_id 커밋 (github_commits.id)
+task_id 할 일 카드 (tasks.id)
+action 연결 방식: REF(언급), CLOSE(카드 완료 처리)
+
+@code_documents 실시간 공동 편집 중인 코드 파일
+path 파일 경로 (팀·저장소·브랜치 안에서 중복 불가)
+repo_id 저장소 (github_repos.id, null 이면 GitHub 없이 쓰는 팀 코드 공간)
+branch 브랜치 이름
+content 마지막으로 저장된 내용
+content_sha content 의 지문 (git blob sha). base_sha 와 다르면 고친 파일
+base_sha GitHub 에 있는 내용의 지문. null 이면 새 파일
+deleted 지운 파일 (커밋하면 GitHub 에서도 지움)
+conflict 불러오기 충돌 표시가 들어 있는지
+live_rev 동시 편집 세션 번호 (파일을 통째로 바꾸면 새로 시작)
+live_base 동시 편집 세션의 시작 내용
+live_seq 마지막으로 매긴 변경 순번
+saved_seq content 에 저장된 마지막 순번
+yjs_state 동시 편집 상태 (Yjs 바이너리)
+updated_by 마지막으로 고친 사람 (users.id)
+
+@code_edit_stats 팀원별 하루 코드 편집량 (기여도용)
+document_id 코드 파일 (code_documents.id)
+user_id 편집한 회원 (users.id)
+day 날짜
+lines_edited 편집한 줄 수
+
+# ── ⑦ 회의실 ─────────────────────────────
+@meetings 회의
+room_id 회의 중 채팅방 (chat_rooms.id)
+title 회의 제목
+scheduled_at 예정 시각 (10분 전 알림)
+started_at 실제 시작 시각
+ended_at 끝난 시각
+
+@meeting_participants 회의 참가 기록 (들어오고 나간 시각)
+meeting_id 회의 (meetings.id)
+user_id 참가자 (users.id)
+joined_at 들어온 시각
+left_at 나간 시각
+
+@meeting_recordings 회의 녹음 파일
+meeting_id 회의 (meetings.id)
+storage_key 저장 위치 (S3 키)
+duration_sec 녹음 길이 (초)
+
+@meeting_minutes AI 회의록
+meeting_id 회의 (meetings.id, 중복 불가)
+transcript 음성 인식 결과 전체
+summary 정리한 결과: 결정 사항, 할 일 (JSON)
+
+# ── ⑧ AI·기여도 ─────────────────────────────
+@ai_summaries AI 대화 요약 (같은 구간은 다시 만들지 않고 재사용)
+room_id 채팅방 (chat_rooms.id)
+user_id 요약을 요청한 회원 (users.id)
+from_message_id 요약 시작 메시지 (chat_messages.id)
+to_message_id 요약 끝 메시지 (chat_messages.id)
+format 요약 형식 (템플릿별로 다름)
+content 요약 결과: 결정된 것, 논의 중인 것, 나에게 요청된 것 (JSON)
+
+@ai_task_suggestions AI 가 대화에서 뽑은 할 일 제안
+source_message_id 근거 메시지 (chat_messages.id)
+payload 제안 내용: 제목, 담당자, 마감 (JSON)
+status 상태: PENDING(대기), ACCEPTED(수락), REJECTED(거절)
+task_id 수락해서 만든 카드 (tasks.id)
+decided_by 수락·거절한 사람 (users.id)
+
+@document_chunks 자료 Q&A(RAG)용 문서 조각과 벡터
+team_id 팀 (teams.id, 검색은 항상 팀 안에서만)
+file_version_id 원본 파일 버전 (file_versions.id)
+chunk_index 파일 안 조각 순서 (0부터)
+content 조각 내용 (텍스트)
+embedding 임베딩 벡터 (1024차원, bge-m3)
+
+@ai_qa_logs 자료 Q&A 질문·답변 기록
+user_id 질문한 회원 (users.id)
+question 질문
+answer 답변
+sources 답변 근거 파일 목록 (JSON)
+
+@weekly_reports 주간 진행 리포트
+week_start 주 시작일 (팀 안에서 중복 불가)
+content 리포트 내용: 완료한 일, 밀린 일, 다음 마감 (JSON)
+message_id 팀 채팅에 올린 메시지 (chat_messages.id)
+
+@activity_logs 활동 기록 (기여도 그래프의 재료)
+user_id 활동한 회원 (users.id)
+type 활동 종류: CHAT, UPLOAD, TASK_DONE, VOTE, COMMIT, REVIEW, CODE_EDIT
+ref_type 활동 대상 종류
+ref_id 활동 대상의 id
+weight 기여도 가중치 (할 일 완료·자료 기여가 더 큼)
+
+# ── ⑨ 캘린더 ─────────────────────────────
+@calendar_events 직접 만든 일정 (마감·회의는 각 테이블에서 가져옴)
+title 일정 제목
+type 일정 종류: MEETING, DEADLINE, GROUP_PLAN(MT 등 단체 일정), ETC
+starts_at 시작 시각
+ends_at 끝 시각
+all_day 하루 종일 일정 여부
+location 장소
+description 설명
+
+@calendar_event_attendees 일정 참석 여부
+event_id 일정 (calendar_events.id)
+user_id 회원 (users.id)
+rsvp 참석 응답: YES, NO, MAYBE (null 이면 아직 응답 안 함)
+
+# ── ⑩ 외주·마켓 (2단계) ─────────────────────────────
+@market_profiles 마켓 프로필 (개인 또는 팀)
+owner_type 프로필 주인 종류: USER(개인), TEAM(팀)
+user_id 개인 프로필의 주인 (users.id)
+team_id 팀 프로필의 팀 (teams.id, 팀당 1개)
+headline 한 줄 소개
+bio 자기소개
+is_public 마켓에 공개 여부
+
+@portfolios 포트폴리오로 공개한 프로젝트
+profile_id 마켓 프로필 (market_profiles.id)
+team_id 공개한 프로젝트 = 팀 (teams.id)
+visibility 공개 범위: RESULT(결과물만), PROCESS(과정까지)
+consent_at 팀원·교수 공개 동의를 받은 시각
+
+@services 판매하는 서비스
+profile_id 판매자 프로필 (market_profiles.id)
+title 서비스 이름
+category 분야
+description 설명
+
+@service_packages 서비스 가격 패키지 (3단)
+service_id 서비스 (services.id)
+tier 등급: BASIC, STANDARD, PREMIUM
+price 가격 (원)
+days 작업 기간 (일)
+revisions 무료 수정 횟수
+description 패키지 설명
+
+@client_requests 의뢰인이 올린 공개 의뢰
+client_id 의뢰인 (users.id)
+title 의뢰 제목
+description 의뢰 내용
+category 분야
+budget_type 예산 방식: FIXED(금액 고정), RANGE(범위), QUOTE(견적 받기)
+budget_min 최소 예산 (원)
+budget_max 최대 예산 (원)
+scope 지원 범위: ALL(누구나), VERIFIED_ONLY(인증 팀만)
+ai_review AI 의뢰 점검 결과: 예상 기간, 빠진 요구사항 (JSON)
+status 상태: OPEN(모집 중), CLOSED(마감), AWARDED(팀 결정됨)
+
+@request_applications 의뢰에 지원한 기록
+request_id 의뢰 (client_requests.id)
+profile_id 지원한 프로필 (market_profiles.id)
+price 제안 금액 (원)
+days 제안 기간 (일)
+revisions 무료 수정 횟수
+message 지원 메시지
+status 상태: PENDING, ACCEPTED, REJECTED, WITHDRAWN(지원 취소)
+
+@contracts 외주 계약 = 외주 진행 프로젝트
+client_id 의뢰인 (users.id)
+profile_id 작업자 프로필 (market_profiles.id)
+team_id 외주를 진행하는 팀 (teams.id)
+source 시작 경로: PACKAGE(서비스 구매), REQUEST(공개 의뢰), EXTERNAL(외부 사이트)
+request_id 공개 의뢰에서 시작했으면 그 의뢰 (client_requests.id)
+package_id 서비스 구매로 시작했으면 그 패키지 (service_packages.id)
+total_amount 총 계약 금액 (원)
+status 상태: PENDING_PAYMENT(결제 대기), IN_PROGRESS, COMPLETED, CANCELLED, DISPUTED(분쟁)
+
+@milestones 계약 단계 (단계마다 납품·승인·정산)
+contract_id 계약 (contracts.id)
+title 단계 이름
+ratio_pct 정산 비율 (%)
+due_date 납품 기한
+status 상태: WAITING(진행 중), SUBMITTED(납품함), APPROVED(승인), REVISION(수정 요청)
+submitted_at 납품한 시각
+approved_at 의뢰인이 승인한 시각
+
+@payments 안전결제 기록
+contract_id 계약 (contracts.id)
+amount 결제 금액 (원)
+pg_tid PG사 거래 번호
+status 상태: READY, PAID, REFUNDED, FAILED
+paid_at 결제한 시각
+
+@settlements 단계별 정산 (승인된 단계 비율만큼)
+milestone_id 정산한 단계 (milestones.id, 중복 불가)
+amount 정산 금액 (원)
+settled_at 정산한 시각
+
+@revenue_shares 정산금 팀원 분배
+settlement_id 정산 (settlements.id)
+user_id 받는 팀원 (users.id)
+amount 받는 금액 (원)
+
+@reviews 의뢰인 후기 (계약당 1개, 승인 후에만 작성)
+contract_id 계약 (contracts.id, 중복 불가)
+client_id 후기를 쓴 의뢰인 (users.id)
+rating 별점 (1~5)
+content 후기 내용
+
+# ── 나중에 추가된 테이블 (V19, V22, V23) ─────
+@code_branches 저장소·브랜치마다 마지막으로 맞춘 GitHub 커밋
+repo_id 저장소 (github_repos.id)
+branch 브랜치 이름
+head_sha 마지막으로 불러오거나 커밋한 커밋 해시
+synced_at 마지막으로 맞춘 시각
+
+@code_live_updates 동시 편집 변경 (Yjs update). 세션이 새로 시작되면 지워요
+document_id 코드 파일 (code_documents.id)
+seq 파일 안에서 변경 순번
+data Yjs 변경 내용 (바이너리)
+user_id 고친 사람 (users.id)
+
+@code_doc_authors 커밋 전에 파일을 고친 사람 (커밋할 때 공동 작성자로 넣고 지워요)
+document_id 코드 파일 (code_documents.id)
+user_id 고친 사람 (users.id)
+edits 고친 횟수
+last_edit_at 마지막으로 고친 시각
+
+@file_previews 문서 미리보기: PPT·워드·엑셀을 PDF 로 바꾼 결과 (파일 버전마다 하나)
+version_id 파일 버전 (file_versions.id)
+status 변환 상태: PENDING(바꾸는 중), READY(완료), FAILED(실패)
+storage_key 변환된 PDF 저장 위치 (READY 일 때만)
+error 실패 이유 (FAILED 일 때만)
+
+@file_blobs 파일 내용 (DB 저장). 내용은 file_blob_chunks 에 조각으로 있어요
+storage_key 저장 위치 (file_versions.storage_key 등과 같은 값)
+size_bytes 파일 크기 (바이트). 비어 있으면 아직 다 쓰지 않은 것
+
+@file_blob_chunks 파일 내용 조각 (1MB 씩)
+storage_key 어느 파일의 조각인지 (file_blobs.storage_key)
+chunk_no 조각 순서 (0 부터)
+data 조각 내용
+
+# ── 팀 가입 QR (V99) ─────────────────────────
+@team_join_qrs 팀 가입 QR (10분 동안 수락 없이 바로 가입)
+team_id 들어올 팀 (teams.id)
+created_by QR 을 만든 팀장 · 관리자 (users.id)
+token_hash 토큰의 SHA-256 (원문은 저장하지 않아요)
+last_log_id 만들 때 그 팀 변동 기록의 마지막 번호 (없으면 0)
+created_at 만든 시각
+expires_at 끝나는 시각
+revoked_at 끄거나 새 QR 로 바꾼 시각 (비어 있으면 켜 둔 것)

@@ -1,0 +1,6 @@
+/* 팀 가입 QR 창 */
+.tjq-code { display: block; width: min(280px, 100%); height: auto; margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; }
+.tjq-time { text-align: center; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tjq-note { text-align: center; }
+.tjq-empty { text-align: center; padding: 40px 0; }
+.tjq-title { font-size: 14px; font-weight: 700; margin: 4px 0 6px; }

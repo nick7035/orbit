@@ -1,0 +1,38 @@
+/* 대시보드 미니 타임라인 (MiniTimeline.jsx) */
+.mtl-sheet { display: flex; flex-direction: column; min-height: 0; }
+.mtl-empty { margin: 0; }
+.mtl-grid {
+  display: grid; grid-template-columns: minmax(110px, 30%) repeat(var(--mt-days), minmax(0, 1fr));
+  row-gap: 2px; overflow: auto; min-height: 0;
+}
+.mtl-corner { grid-column: 1; }
+.mtl-day {
+  display: flex; flex-direction: column; align-items: center; padding: 2px 0 6px; font-size: 11px; line-height: 1.15;
+  color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.mtl-day small { font-size: 9.5px; color: var(--muted); }
+.mtl-day.is-weekend { color: var(--muted); }
+.mtl-day.is-today { color: var(--accent); font-weight: 800; }
+.mtl-row {
+  grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-height: 30px;
+  border-radius: 8px; color: var(--ink); text-decoration: none;
+}
+.mtl-row:hover { background: var(--surface-hover); }
+.mtl-name { grid-column: 1; min-width: 0; padding: 0 8px; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mtl-track { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(var(--mt-days), minmax(0, 1fr)); }
+.mtl-bar {
+  --bar: var(--muted); --bar-soft: var(--surface-3);
+  height: 20px; margin: 0 1px; padding: 0 6px; border-radius: 6px; background: var(--bar-soft); color: var(--bar);
+  font-size: 11px; font-weight: 700; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mtl-bar.is-in_progress { --bar: var(--accent); --bar-soft: var(--accent-soft); }
+.mtl-bar.is-review { --bar: var(--warn); --bar-soft: var(--warn-soft); }
+.mtl-bar.is-overdue { --bar: var(--bad); --bar-soft: var(--bad-soft); }
+.mtl-bar.cut-start { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+.mtl-bar.cut-end { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+.mtl-more { grid-column: 1 / -1; padding: 6px 8px 0; text-decoration: none; }
+
+/* 크기 단계: m 은 이름 칸을 줄이고 막대 안 글자를 숨겨요, 날짜 줄은 요일 없이 */
+.mtl-grid.is-m { grid-template-columns: 100px repeat(var(--mt-days), minmax(0, 1fr)); }
+.mtl-row { min-height: 32px; }
+.mtl-grid.is-m .mtl-day, .mtl-grid.is-m .mtl-name { font-size: 11.5px; }
