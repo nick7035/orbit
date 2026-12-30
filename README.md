@@ -33,6 +33,9 @@ flowchart LR
 | 푸시 알림 | `backend/src/main/java/com/orbit/push/` |
 | 등록한 휴대폰만 외부 접속 | `backend/src/main/java/com/orbit/phonepass/`, `Caddyfile` |
 | 회의에 남은 참여자 정리 | `backend/src/main/java/com/orbit/meeting/MeetingPresence.java` |
+| 커뮤니티 (올리기 전 AI 검사, 알림, 팔로우, 콘테스트) | `backend/src/main/java/com/orbit/community/`, `frontend/community/` |
+| 1:1 대화 | `backend/src/main/java/com/orbit/dm/` |
+| 문서 편집기 | `frontend/src/features/docs/` |
 | AI 서버와 일정 비서 | `ai-server/app/`, `backend/src/main/java/com/orbit/assistant/` |
 
 외주마켓은 다른 팀원들이 만들었고, 회의실과 실시간 코딩의 바탕도 팀원이 만든 것입니다. 코드는 Claude Code 등 AI 코딩 도구를 함께 써서 작성했습니다.
